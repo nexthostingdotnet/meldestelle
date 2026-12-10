@@ -1,0 +1,101 @@
+{
+	"land": "at",
+	"name": "Österreich (HSchG)",
+	"rechtsordnung": "HinweisgeberInnenschutzgesetz (HSchG), BGBl. I Nr. 6/2023 idF BGBl. I Nr. 111/2024",
+	"version": "1.1",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "eingang",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": {
+		"tage": 14,
+		"art": "kalender"
+	},
+	"loeschung": {
+		"regel": "nach_letzter_verarbeitung",
+		"jahre": 5,
+		"ausserhalb_monate": 2,
+		"bestaetigen": false
+	},
+	"protokoll_aufbewahrung_jahre": 3,
+	"protokoll_ab": "fall_loeschung",
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Bundesamt zur Korruptionsprävention und Korruptionsbekämpfung (BAK) – allgemeine externe Stelle",
+			"url": "https://www.bak.gv.at/701/start.html"
+		},
+		{
+			"name": "Finanzmarktaufsicht (FMA) – für Finanzmarktrecht",
+			"url": "https://www.fma.gv.at"
+		},
+		{
+			"name": "Bundeswettbewerbsbehörde (BWB) – für Wettbewerbsrecht",
+			"url": "https://www.bwb.gv.at"
+		},
+		{
+			"name": "Geldwäschemeldestelle im Bundeskriminalamt",
+			"url": "https://www.bundeskriminalamt.at"
+		},
+		{
+			"name": "Abschlussprüferaufsichtsbehörde (APAB)",
+			"url": "https://www.apab.gv.at"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"works_council",
+		"at_material_scope"
+	],
+	"kategorien": [
+		"public_procurement",
+		"financial_services",
+		"money_laundering",
+		"product_safety",
+		"transport",
+		"environment",
+		"nuclear",
+		"food_safety",
+		"animal_welfare",
+		"public_health",
+		"consumer_protection",
+		"data_protection",
+		"it_security",
+		"corruption",
+		"eu_finance",
+		"internal_market",
+		"competition",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "HSchG (BGBl. I Nr. 6/2023 idF BGBl. I Nr. 111/2024) § 9 Abs. 1 (Bestätigung 7 Kalendertage), § 13 Abs. 5 (Zusammenkunft 14 Kalendertage), § 13 Abs. 9 (Rückmeldung 3 Monate ab Entgegennahme), § 8 Abs. 11 (5 Jahre ab letzter Verarbeitung/Übermittlung, länger für eingeleitete Verfahren), § 8 Abs. 12 (Protokolle bis 3 Jahre nach Entfall der Aufbewahrungspflicht), § 8 Abs. 13 (keine DSFA), § 15 (externe Stellen) – RIS, gelesen 10.12.2026",
+			"geprueft": true
+		},
+		{
+			"text": "Sachlicher Anwendungsbereich § 3 Abs. 3–6 HSchG (Arbeitsschutz, Belästigung, Diskriminierung, allgemeines Steuerrecht nicht erfasst) – RIS, gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"at_state_laws_differ"
+	]
+}

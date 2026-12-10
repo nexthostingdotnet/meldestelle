@@ -1,0 +1,76 @@
+{
+	"land": "it",
+	"name": "Italia (D.Lgs. 24/2023)",
+	"rechtsordnung": "Decreto legislativo 10 marzo 2023, n. 24",
+	"version": "1.0",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "nach_ergebnismitteilung",
+		"jahre": 5,
+		"ausserhalb_monate": 2,
+		"bestaetigen": false
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "ANAC – Autorità Nazionale Anticorruzione",
+			"url": "https://www.anticorruzione.it"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"it_unions",
+		"it_dpia_mandatory",
+		"oral_channel"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "D.Lgs. 24/2023 (GU n. 63 del 15.03.2023) Art. 4 c. 1, 3; Art. 5 c. 1 lett. a, d; Art. 7; Art. 13 c. 6; Art. 14 c. 1 – Ursprungsfassung gelesen 10.12.2026, spätere Änderungen nicht geprüft",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national"
+	]
+}

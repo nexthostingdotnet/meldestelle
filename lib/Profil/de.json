@@ -1,0 +1,100 @@
+{
+	"land": "de",
+	"name": "Deutschland (HinSchG)",
+	"rechtsordnung": "Hinweisgeberschutzgesetz (HinSchG)",
+	"version": "1.0",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "nach_abschluss",
+		"jahre": 3,
+		"ausserhalb_monate": 2,
+		"bestaetigen": false
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Bundesamt für Justiz – Externe Meldestelle des Bundes",
+			"url": "https://www.bundesjustizamt.de/DE/MeldestelledesBundes/MeldestelledesBundes_node.html"
+		},
+		{
+			"name": "Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin) – für Finanzaufsicht (§ 21 HinSchG)",
+			"url": "https://www.bafin.de"
+		},
+		{
+			"name": "Bundeskartellamt – für Wettbewerbs- und Kartellrecht (§ 22 HinSchG)",
+			"url": "https://www.bundeskartellamt.de"
+		},
+		{
+			"name": "Europäisches Amt für Betrugsbekämpfung (OLAF) – Betrug zulasten der EU",
+			"url": "https://anti-fraud.ec.europa.eu/olaf-and-you/report-fraud_de"
+		},
+		{
+			"name": "Europäische Staatsanwaltschaft (EUStA) – Straftaten zulasten der EU-Finanzen",
+			"url": "https://www.eppo.europa.eu"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"oral_channel",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"works_council"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"ai",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "HinSchG §§ 2, 3, 7–18, 33, 36, 38, 40 in der Fassung nach Art. 9 Abs. 1 G v. 25.09.2026 (BGBl. 2026 I Nr. 275); gesetze-im-internet.de, gelesen 10.12.2026",
+			"geprueft": true
+		},
+		{
+			"text": "Externe Meldestellen §§ 19–23 HinSchG; EU-Stellen nach § 13 Abs. 2 HinSchG (OLAF, EUStA); Adressen geprüft 10.12.2026",
+			"geprueft": true
+		},
+		{
+			"text": "Frist für Meldungen außerhalb des Anwendungsbereichs (2 Monate): Vorschlag, keine gesetzliche Frist (Art. 5 Abs. 1 lit. e DSGVO)",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"de_shared_channel_50_249"
+	]
+}

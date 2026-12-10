@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+// SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** @var array<string, mixed> $_ */
+/** @var \OCP\IL10N $l */
+$l = $_['l'];
+/** @var \OCA\Meldestelle\Db\Kanal $kanal */
+$kanal = $_['kanal'];
+$_['mit_js'] = true;
+$fehlerTexte = [
+	'marke' => $l->t('The form has expired or was sent too quickly. Please try again.'),
+	'drossel' => $l->t('Too many reports are arriving right now. Please try again in an hour.'),
+	'beschreibung' => $l->t('Please describe what happened (at most 20,000 characters).'),
+	'anhang' => $l->t('An attachment could not be read.'),
+	'anhang_typ' => $l->t('This file type is not accepted.'),
+	'anhang_anzahl' => $l->t('Too many attachments.'),
+	'anhang_groesse' => $l->t('An attachment is too large.'),
+	'anhang_summe' => $l->t('The attachments are too large in total.'),
+	'anhang_tag' => $l->t('This reporting channel cannot take more attachments today. Send your report without attachments or try again tomorrow.'),
+	'mail' => $l->t('The email address is not valid.'),
+];
+$fehler = $_['fehler'] ?? null;
+print_unescaped($this->inc('oeffentlich/_kopf', ['mit_js' => true]));
+?>
+<h1><?php p($l->t('Submit a report')); ?></h1>
+<?php if (is_string($fehler)): ?>
+	<div class="ms-meldung ms-meldung--fehler" role="alert"><?php p($fehlerTexte[$fehler] ?? $l->t('The report could not be sent. Please check your entries.')); ?></div>
+<?php endif; ?>
+<?php if (!$_['ohne_js']): ?>
+	<noscript><div class="ms-meldung ms-meldung--fehler"><?php p($l->t('This form needs JavaScript, because your report is encrypted in your browser before it is sent.')); ?></div></noscript>
+<?php endif; ?>
+
+<form id="ms-formular" class="ms-formular" method="post" enctype="multipart/form-data" action="<?php p($_['formular']); ?>?sprache=<?php p($_['sprache']); ?>"
+	data-senden="<?php p($_['senden_js']); ?>"
+	data-pk="<?php p($_['pk_kanal']); ?>"
+	data-pk-aw="<?php p((string)$_['pk_ausweich']); ?>"
+	data-max-mb="<?php p((string)$_['anhang_max_mb']); ?>"
+	data-anzahl="<?php p((string)$_['anhang_anzahl']); ?>"
+	data-summe-mb="<?php p((string)$_['anhang_summe_mb']); ?>"
+	data-nur-js="<?php p($_['ohne_js'] ? '0' : '1'); ?>">
+	<input type="hidden" name="marke" value="<?php p($_['marke']); ?>">
+	<div class="ms-falle" aria-hidden="true">
+		<label for="ms-website">Website</label>
+		<input id="ms-website" type="text" name="website" tabindex="-1" autocomplete="off">
+	</div>
+
+	<p class="ms-hinweis"><?php p($l->t('Fields marked with * are required. Do not include information that identifies you unless you want to.')); ?></p>
+
+	<div class="ms-feld">
+		<label for="ms-kategorie"><?php p($l->t('What is it about?')); ?></label>
+		<select id="ms-kategorie" name="kategorie">
+			<option value=""><?php p($l->t('Please choose (optional)')); ?></option>
+			<?php foreach ($_['kategorien'] as $k): ?>
+				<option value="<?php p($k['wert']); ?>"><?php p($k['text']); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</div>
+
+	<div class="ms-feld">
+		<label for="ms-beschreibung"><?php p($l->t('What happened?')); ?> *</label>
+		<textarea id="ms-beschreibung" name="beschreibung" rows="9" maxlength="20000" required aria-describedby="ms-beschreibung-hilfe"></textarea>
+		<p id="ms-beschreibung-hilfe" class="ms-hilfe"><?php p($l->t('Describe the facts as precisely as possible: what, who, how often, since when, any evidence.')); ?></p>
+	</div>
+
+	<div class="ms-feld">
+		<label for="ms-wann"><?php p($l->t('When and where did it happen?')); ?></label>
+		<input id="ms-wann" type="text" name="wann_wo" maxlength="2000">
+	</div>
+
+	<div class="ms-feld">
+		<label for="ms-beteiligte"><?php p($l->t('Who is involved?')); ?></label>
+		<input id="ms-beteiligte" type="text" name="beteiligte" maxlength="2000">
+	</div>
+
+	<fieldset class="ms-feld ms-gruppe">
+		<legend><?php p($l->t('Do you want to stay anonymous?')); ?></legend>
+		<?php if ($_['anonym']): ?>
+			<label class="ms-wahlfeld"><input type="radio" name="anonym" value="1" checked> <?php p($l->t('Yes, anonymously')); ?></label>
+		<?php endif; ?>
+		<label class="ms-wahlfeld"><input type="radio" name="anonym" value="0"<?php if (!$_['anonym']): ?> checked<?php endif; ?>> <?php p($l->t('No, I will give my name')); ?></label>
+		<div class="ms-name" id="ms-name">
+			<div class="ms-feld">
+				<label for="ms-name-feld"><?php p($l->t('Name')); ?></label>
+				<input id="ms-name-feld" type="text" name="name" maxlength="2000" autocomplete="off">
+			</div>
+			<div class="ms-feld">
+				<label for="ms-kontakt"><?php p($l->t('How can we reach you?')); ?></label>
+				<input id="ms-kontakt" type="text" name="kontakt" maxlength="2000" autocomplete="off">
+			</div>
+			<p class="ms-hilfe"><?php p($l->t('Only used if you choose "No, I will give my name".')); ?></p>
+		</div>
+	</fieldset>
+
+	<div class="ms-feld">
+		<label for="ms-anhang"><?php p($l->t('Attachments (optional)')); ?></label>
+		<input id="ms-anhang" type="file" name="anhang[]" multiple aria-describedby="ms-anhang-hilfe">
+		<p id="ms-anhang-hilfe" class="ms-hilfe"><?php p($l->n('At most %n file', 'At most %n files', (int)$_['anhang_anzahl'])); ?>, <?php p($l->t('each up to %s MB.', [(string)$_['anhang_max_mb']])); ?>
+			<?php p($l->t('At most %s MB in total.', [(string)$_['anhang_summe_mb']])); ?>
+			<?php p($l->t('Hidden data (author, location, camera) is removed from photos and office documents.')); ?>
+			<span class="ms-nur-ohne-js"><?php p($l->t('Without JavaScript, PDF files cannot be cleaned – please check them yourself.')); ?></span></p>
+		<ul id="ms-anhang-liste" class="ms-liste" aria-live="polite"></ul>
+	</div>
+
+	<?php if ($_['pk_ausweich'] !== null): ?>
+	<div class="ms-feld">
+		<label class="ms-wahlfeld"><input type="checkbox" name="ausweich" value="1" aria-describedby="ms-ausweich-hilfe"> <?php p($l->t('My report concerns the persons in charge of this channel – send it to the alternative contact instead.')); ?></label>
+		<p id="ms-ausweich-hilfe" class="ms-hilfe"><?php if ($_['ort_aw'] === \OCA\Meldestelle\Db\Kanal::ORT_BEARBEITER): ?><?php p($l->t('Only the alternative contact can read it. With JavaScript, it is encrypted end-to-end in your browser.')); ?><?php else: ?><?php p($l->t('In the app, only the alternative contact has access. The key is kept on the server, so server administrators could technically access it.')); ?><?php endif; ?></p>
+	</div>
+	<?php endif; ?>
+
+	<?php if ($_['gespraech']): ?>
+	<div class="ms-feld">
+		<label class="ms-wahlfeld"><input type="checkbox" name="gespraech" value="1"> <?php p($l->t('I would like a personal meeting.')); ?></label>
+	</div>
+	<?php endif; ?>
+
+	<?php if ($_['rueckkanal']): ?>
+	<div class="ms-feld">
+		<label for="ms-mail"><?php p($l->t('Email for a notice about new messages (optional)')); ?></label>
+		<input id="ms-mail" type="email" name="mail" maxlength="254" autocomplete="off" aria-describedby="ms-mail-hilfe">
+		<p id="ms-mail-hilfe" class="ms-hilfe"><?php p($l->t('We only send "A new message is waiting for you" – without case number or content. The server keeps this address encrypted with its own key so that it can send the notice; whoever runs the server could read it. Do not use a work address if you want to stay anonymous.')); ?></p>
+	</div>
+	<?php endif; ?>
+
+	<div class="ms-aktionen">
+		<button type="submit" class="ms-knopf ms-knopf--haupt" id="ms-senden"><?php p($l->t('Send report')); ?></button>
+		<p id="ms-status" class="ms-status" role="status" aria-live="polite"></p>
+	</div>
+</form>
+
+<template id="ms-danke">
+	<?php print_unescaped($this->inc('oeffentlich/_danke_inhalt', ['nummer' => '', 'code' => '', 'eingang' => '', 'rueckmeldung' => '', 'nicht_bereinigt' => 0, 'vorlage' => true])); ?>
+</template>
+<div hidden id="ms-texte"
+	data-verschluesseln="<?php p($l->t('Encrypting your report …')); ?>"
+	data-senden="<?php p($l->t('Sending …')); ?>"
+	data-bereinigen="<?php p($l->t('Removing hidden data from %s …', ['%s'])); ?>"
+	data-fehler="<?php p($l->t('The report could not be sent. Please try again.')); ?>"
+	data-zu-viele="<?php p($l->t('Too many attachments.')); ?>"
+	data-zu-gross="<?php p($l->t('An attachment is too large.')); ?>"
+	data-drossel="<?php p($fehlerTexte['drossel']); ?>"
+	data-anhang-tag="<?php p($fehlerTexte['anhang_tag']); ?>"
+	data-marke="<?php p($fehlerTexte['marke']); ?>"
+	data-bereinigt="<?php p($l->t('cleaned')); ?>"
+	data-nicht-bereinigt="<?php p($l->t('could not be cleaned – check it yourself')); ?>"
+	data-entfernen="<?php p($l->t('Remove')); ?>"></div>
+<?php print_unescaped($this->inc('oeffentlich/_fuss', ['mit_js' => true])); ?>

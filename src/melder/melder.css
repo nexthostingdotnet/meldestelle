@@ -1,0 +1,458 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Öffentliche Meldeseite: schlicht, gut lesbar, hell/dunkel, ab 320 px, ohne fremde Schriften.
+ */
+:root {
+	--ms-grund: #f6f7f9;
+	--ms-flaeche: #fff;
+	--ms-text: #1b1f24;
+	--ms-leise: #4f5965;
+	--ms-rand: #c9d0d8;
+	--ms-akzent: #1f5fbf;
+	--ms-akzent-text: #fff;
+	--ms-fehler: #b3261e;
+	--ms-fehler-grund: #fdecea;
+	--ms-warn-grund: #fff4d6;
+	--ms-ok-grund: #e7f3ea;
+	--ms-fokus: #f2b705;
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--ms-grund: #14171b;
+		--ms-flaeche: #1d2126;
+		--ms-text: #eceff3;
+		--ms-leise: #b3bcc6;
+		--ms-rand: #3a424c;
+		--ms-akzent: #7fb0ff;
+		--ms-akzent-text: #0c1a2e;
+		--ms-fehler: #ffb4ab;
+		--ms-fehler-grund: #3b1714;
+		--ms-warn-grund: #3a2f10;
+		--ms-ok-grund: #15301d;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--ms-grund);
+	color: var(--ms-text);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 1.0625rem;
+	line-height: 1.55;
+}
+
+a {
+	color: var(--ms-akzent);
+}
+
+:focus-visible {
+	outline: 3px solid var(--ms-fokus);
+	outline-offset: 2px;
+}
+
+.ms-skip {
+	position: absolute;
+	top: -100px;
+	inset-inline-start: 8px;
+	padding: 8px 12px;
+	background: var(--ms-flaeche);
+	color: var(--ms-text);
+	z-index: 10;
+}
+
+.ms-skip:focus {
+	top: 8px;
+}
+
+.ms-kopf {
+	background: var(--ms-flaeche);
+	border-bottom: 1px solid var(--ms-rand);
+}
+
+.ms-kopf__innen,
+.ms-fuss__innen,
+.ms-inhalt {
+	max-width: 46rem;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+.ms-kopf__innen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ms-kopf__name {
+	color: var(--ms-text);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.ms-sprachen ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ms-sprachen a[aria-current="true"] {
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--ms-text);
+}
+
+.ms-inhalt {
+	padding-top: 1.5rem;
+	padding-bottom: 2rem;
+}
+
+.ms-inhalt:focus {
+	outline: none;
+}
+
+h1 {
+	font-size: 1.75rem;
+	line-height: 1.25;
+	margin: 0 0 1rem;
+}
+
+h2 {
+	font-size: 1.25rem;
+	margin: 2rem 0 0.75rem;
+}
+
+.ms-einleitung {
+	font-size: 1.125rem;
+}
+
+.ms-vor {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.ms-klein,
+.ms-hilfe {
+	color: var(--ms-leise);
+	font-size: 0.9375rem;
+}
+
+.ms-hilfe {
+	margin: 0.25rem 0 0;
+}
+
+.ms-wahl {
+	display: grid;
+	gap: 1rem;
+	margin: 1.5rem 0;
+}
+
+@media (min-width: 640px) {
+	.ms-wahl {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.ms-karte {
+	display: block;
+	padding: 1.25rem;
+	background: var(--ms-flaeche);
+	border: 1px solid var(--ms-rand);
+	border-radius: 10px;
+	color: var(--ms-text);
+	text-decoration: none;
+}
+
+.ms-karte:hover {
+	border-color: var(--ms-akzent);
+}
+
+.ms-karte__titel {
+	display: block;
+	font-size: 1.125rem;
+	font-weight: 700;
+	color: var(--ms-akzent);
+	margin-bottom: 0.25rem;
+}
+
+.ms-formular {
+	background: var(--ms-flaeche);
+	border: 1px solid var(--ms-rand);
+	border-radius: 10px;
+	padding: 1.25rem;
+	margin: 1rem 0;
+}
+
+.ms-feld {
+	margin: 0 0 1.25rem;
+}
+
+.ms-feld > label:not(.ms-wahlfeld),
+.ms-gruppe legend {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.35rem;
+}
+
+.ms-gruppe {
+	border: 0;
+	padding: 0;
+}
+
+.ms-wahlfeld {
+	display: flex;
+	gap: 0.5rem;
+	align-items: flex-start;
+	margin: 0.35rem 0;
+	font-weight: 400;
+}
+
+.ms-wahlfeld input {
+	margin-top: 0.3rem;
+	width: 1.1rem;
+	height: 1.1rem;
+	flex: none;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--ms-rand);
+	border-radius: 6px;
+	background: var(--ms-grund);
+	color: var(--ms-text);
+	font: inherit;
+}
+
+textarea {
+	resize: vertical;
+}
+
+input[type="file"] {
+	max-width: 100%;
+	font: inherit;
+}
+
+.ms-code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	letter-spacing: 0.04em;
+}
+
+/* Code verdeckt anzeigen, ohne type="password" (sonst bieten Passwortmanager das Speichern an) */
+.ms-code--maske {
+	-webkit-text-security: disc;
+}
+
+/* „Code anzeigen“: nur CSS, damit es auch ohne JavaScript geht */
+.ms-feld:has(#ms-code-zeigen:checked) .ms-code--maske {
+	-webkit-text-security: none;
+}
+
+.ms-name {
+	margin-top: 0.75rem;
+	padding-inline-start: 1rem;
+	border-inline-start: 3px solid var(--ms-rand);
+}
+
+.ms-falle {
+	position: absolute;
+	inset-inline-start: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.ms-knopf {
+	display: inline-block;
+	min-height: 2.75rem;
+	padding: 0.55rem 1.1rem;
+	border: 1px solid var(--ms-rand);
+	border-radius: 999px;
+	background: var(--ms-flaeche);
+	color: var(--ms-text);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ms-knopf--haupt {
+	background: var(--ms-akzent);
+	border-color: var(--ms-akzent);
+	color: var(--ms-akzent-text);
+}
+
+.ms-knopf--klein {
+	min-height: 2rem;
+	padding: 0.2rem 0.7rem;
+	font-size: 0.875rem;
+}
+
+.ms-knopf:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.ms-aktionen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.ms-status {
+	margin: 0;
+	color: var(--ms-leise);
+}
+
+.ms-status--fehler {
+	color: var(--ms-fehler);
+	font-weight: 600;
+}
+
+.ms-meldung {
+	padding: 0.75rem 1rem;
+	border-radius: 8px;
+	background: var(--ms-ok-grund);
+	margin: 1rem 0;
+}
+
+.ms-meldung--fehler {
+	background: var(--ms-fehler-grund);
+	color: var(--ms-text);
+	border-inline-start: 4px solid var(--ms-fehler);
+}
+
+.ms-meldung--warnung {
+	background: var(--ms-warn-grund);
+}
+
+.ms-zugang {
+	background: var(--ms-flaeche);
+	border: 2px solid var(--ms-akzent);
+	border-radius: 10px;
+	padding: 1rem 1.25rem;
+	margin: 1.25rem 0;
+}
+
+.ms-zugang__wichtig {
+	font-weight: 700;
+	margin-top: 0;
+}
+
+.ms-zugang dd {
+	font-size: 1.35rem;
+	margin: 0 0 0.75rem;
+	overflow-wrap: anywhere;
+}
+
+.ms-eckdaten {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.25rem 1rem;
+}
+
+.ms-eckdaten dd {
+	margin: 0;
+}
+
+.ms-liste {
+	padding-inline-start: 1.25rem;
+}
+
+.ms-verlauf {
+	list-style: none;
+	padding: 0;
+	display: grid;
+	gap: 0.75rem;
+}
+
+.ms-nachricht {
+	background: var(--ms-flaeche);
+	border: 1px solid var(--ms-rand);
+	border-radius: 10px;
+	padding: 0.75rem 1rem;
+}
+
+.ms-nachricht--ich {
+	border-inline-start: 4px solid var(--ms-leise);
+}
+
+.ms-nachricht--stelle {
+	border-inline-start: 4px solid var(--ms-akzent);
+}
+
+.ms-nachricht__kopf {
+	margin: 0 0 0.35rem;
+	color: var(--ms-leise);
+	font-size: 0.9375rem;
+}
+
+.ms-abmelden {
+	margin-top: 2rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.ms-fuss {
+	border-top: 1px solid var(--ms-rand);
+	background: var(--ms-flaeche);
+}
+
+.ms-details {
+	margin: 0.5rem 0;
+}
+
+.ms-details summary {
+	cursor: pointer;
+	font-weight: 600;
+	min-height: 2rem;
+}
+
+.ms-fuss__links {
+	margin-top: 1rem;
+}
+
+.ms-nur-mit-js {
+	display: none;
+}
+
+.ms-js .ms-nur-mit-js {
+	display: flex;
+}
+
+.ms-js .ms-nur-ohne-js {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}

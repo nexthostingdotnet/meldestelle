@@ -1,0 +1,84 @@
+{
+	"land": "eu",
+	"name": "EU-Standard (Richtlinie 2019/1937)",
+	"rechtsordnung": "Richtlinie (EU) 2019/1937",
+	"version": "1.0",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "frei",
+		"jahre": 3,
+		"ausserhalb_monate": 2,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "European Anti-Fraud Office (OLAF) – fraud affecting the EU budget",
+			"url": "https://anti-fraud.ec.europa.eu/olaf-and-you/report-fraud_en"
+		},
+		{
+			"name": "European Public Prosecutor's Office (EPPO) – crimes against the EU's financial interests",
+			"url": "https://www.eppo.europa.eu"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"oral_channel",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels"
+	],
+	"kategorien": [
+		"public_procurement",
+		"financial_services",
+		"money_laundering",
+		"product_safety",
+		"transport",
+		"environment",
+		"nuclear",
+		"food_safety",
+		"animal_welfare",
+		"public_health",
+		"consumer_protection",
+		"data_protection",
+		"it_security",
+		"eu_finance",
+		"internal_market",
+		"competition",
+		"tax",
+		"corruption",
+		"fraud",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Richtlinie (EU) 2019/1937, Art. 2, 6, 8, 9, 16, 17, 18, 19, 21, 23 (konsolidierte Fassung, gelesen 10.12.2026)",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"eu_no_fixed_retention",
+		"eu_enter_national_authority"
+	]
+}

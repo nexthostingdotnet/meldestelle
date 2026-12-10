@@ -1,0 +1,108 @@
+{
+	"land": "nl",
+	"name": "Nederland (Wet bescherming klokkenluiders)",
+	"rechtsordnung": "Wet bescherming klokkenluiders",
+	"version": "1.1",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "frei",
+		"jahre": 3,
+		"ausserhalb_monate": 2,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Huis voor Klokkenluiders",
+			"url": "https://www.huisvoorklokkenluiders.nl"
+		},
+		{
+			"name": "Autoriteit Consument en Markt (ACM)",
+			"url": "https://www.acm.nl"
+		},
+		{
+			"name": "Autoriteit Financiële Markten (AFM)",
+			"url": "https://www.afm.nl"
+		},
+		{
+			"name": "Autoriteit Persoonsgegevens (AP)",
+			"url": "https://www.autoriteitpersoonsgegevens.nl"
+		},
+		{
+			"name": "De Nederlandsche Bank (DNB)",
+			"url": "https://www.dnb.nl"
+		},
+		{
+			"name": "Inspectie Gezondheidszorg en Jeugd (IGJ)",
+			"url": "https://www.igj.nl"
+		},
+		{
+			"name": "Nederlandse Zorgautoriteit (NZa)",
+			"url": "https://www.nza.nl"
+		},
+		{
+			"name": "Autoriteit Nucleaire Veiligheid en Stralingsbescherming (ANVS)",
+			"url": "https://www.autoriteitnvs.nl"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"nl_or_consent",
+		"register"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Wijzigingswet Stb. 2023, 29, in Kraft seit 18.02.2023 (Stb. 2023, 52). Art. 2 lid 1 (≥ 50 werknemers; lid 3: ohne Schwelle im Finanzsektor), lid 2 onder h, i (7 Tage, 3 Monate ab Versand der Bestätigung), onder c 3° (Gespräch binnen redelijke termijn), onder e, f (anonyme Meldungen) „nog niet in werking getreden“, lid 7 (ohne OR: Zustimmung von mehr als der Hälfte der Beschäftigten), art. 2c (zuständige Behörden) – officiele-overheidspublicaties.nl, Fassung ab 18.02.2023, gelesen 10.12.2026",
+			"geprueft": true
+		},
+		{
+			"text": "Wet bescherming klokkenluiders art. 2 lid 2 onder c, h, i; art. 2a (register, vernietigen zodra niet meer nodig) – wetten.overheid.nl, gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national",
+		"nl_anonymous_pending"
+	]
+}

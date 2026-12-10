@@ -1,0 +1,78 @@
+{
+	"land": "dk",
+	"name": "Danmark (Whistleblowerloven)",
+	"rechtsordnung": "Lov om beskyttelse af whistleblowere",
+	"version": "1.1",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "frei",
+		"jahre": 3,
+		"ausserhalb_monate": 2,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Datatilsynet – Den nationale whistleblowerordning",
+			"url": "https://whistleblower.dk"
+		},
+		{
+			"name": "Finanstilsynet – særlig whistleblowerordning for den finansielle sektor",
+			"url": "https://www.finanstilsynet.dk"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"dk_inform_staff"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Lov nr. 1436 af 29.06.2021 (Status gældende; spätere Änderung durch Lov nr. 666/2024 betrifft nur die Nachrichtendienste) § 1 stk. 1, § 9 stk. 1 (≥ 50 ansatte), § 10 (fysisk møde inden for en rimelig frist), § 12 stk. 2 (7 Tage, 3 Monate ab Bestätigung), § 17 stk. 1 (Datatilsynet), § 17 stk. 4 (sektorspezifische Stellen bleiben), § 23 stk. 2 (Aufbewahrung nur solange nötig und verhältnismäßig); keine Pflicht, anonyme Meldungen anzunehmen – retsinformation.dk, gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national"
+	]
+}

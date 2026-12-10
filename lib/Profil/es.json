@@ -1,0 +1,82 @@
+{
+	"land": "es",
+	"name": "España (Ley 2/2023)",
+	"rechtsordnung": "Ley 2/2023, de 20 de febrero",
+	"version": "1.1",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "eingang",
+		"verlaengerbar_monate": 3
+	},
+	"gespraech": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"loeschung": {
+		"regel": "ohne_untersuchung",
+		"jahre": 3,
+		"ohne_untersuchung_monate": 3,
+		"ausserhalb_monate": 0,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": true
+	},
+	"externe_stellen": [
+		{
+			"name": "Autoridad Independiente de Protección del Informante (A.A.I.)",
+			"url": "https://www.proteccioninformante.gob.es"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"es_responsable",
+		"es_authority_notice",
+		"register",
+		"oral_channel"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Ley 2/2023 Art. 7.2 (reunión presencial 7 días), 7.3 (anonym Pflicht), 8.3 (Mitteilung Responsable 10 días hábiles), 9.2 c, d (7 días naturales; 3 Monate ab Eingang, +3 bei especial complejidad), 10.1 a (≥ 50 trabajadores), 16, 24.2 (A.A.I. oder regionale Stelle, wenn der Verstoß auf eine Comunidad Autónoma beschränkt ist), 26.2 (höchstens 10 Jahre), 32.3–4 (3 Monate ohne Untersuchung löschen), 63, 65 (Bußgeld juristische Personen bis 1.000.000 €) – boe.es konsolidiert, gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national",
+		"es_anonymous_mandatory"
+	]
+}

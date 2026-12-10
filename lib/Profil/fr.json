@@ -1,0 +1,102 @@
+{
+	"land": "fr",
+	"name": "France (Loi 2022-401)",
+	"rechtsordnung": "Loi n° 2022-401 (Waserman), Décret n° 2022-1284",
+	"version": "1.1",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "werktage"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": {
+		"tage": 20,
+		"art": "werktage"
+	},
+	"loeschung": {
+		"regel": "frei",
+		"jahre": 2,
+		"ausserhalb_monate": 0,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Défenseur des droits – oriente vers l'autorité compétente",
+			"url": "https://www.defenseurdesdroits.fr"
+		},
+		{
+			"name": "Agence française anticorruption (AFA) – atteintes à la probité",
+			"url": "https://www.agence-francaise-anticorruption.gouv.fr"
+		},
+		{
+			"name": "Autorité des marchés financiers (AMF) – marchés financiers",
+			"url": "https://www.amf-france.org"
+		},
+		{
+			"name": "Autorité de contrôle prudentiel et de résolution (ACPR) – banques et assurances",
+			"url": "https://acpr.banque-france.fr"
+		},
+		{
+			"name": "Autorité de la concurrence – pratiques anticoncurrentielles",
+			"url": "https://www.autoritedelaconcurrence.fr"
+		},
+		{
+			"name": "Commission nationale de l'informatique et des libertés (CNIL) – données personnelles",
+			"url": "https://www.cnil.fr"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"fr_cse"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Décret 2022-1284: 7 jours ouvrés, 3 mois ab accusé de réception (ohne AR: ab Ablauf von 7 Tagen), Treffen 20 jours ouvrés (cms.law, banquedesterritoires.fr, CNIL-Referenzrahmen 2023; Légifrance am 10.12.2026 für Abruf gesperrt, Text selbst nicht gelesen). Schwelle ≥ 50 salariés (Art. 8 III Loi 2016-1691). Anonyme Meldungen: keine Annahmepflicht, die Procédure regelt den Umgang. Externe Stellen: Anhang des Décret 2022-1284, Défenseur des droits orientiert (Art. 8 II Loi 2016-1691); Auswahl der Behörden nach Sekundärquellen",
+			"geprueft": false
+		},
+		{
+			"text": "CNIL, référentiel alertes professionnelles (délibération n° 2023-064 du 6 juillet 2023), n° 64–65: keine feste Frist; aktiv bis zur endgültigen Entscheidung, dann Zwischenarchiv nur so lange verhältnismäßig, bei Verfahren bis Ende/Verjährung. Die 2-Monats-Regel des Referenzrahmens 2019 gilt nicht mehr – gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national",
+		"fr_anonymise"
+	]
+}

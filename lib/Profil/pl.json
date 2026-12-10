@@ -1,0 +1,83 @@
+{
+	"land": "pl",
+	"name": "Polska (Ustawa o ochronie sygnalistów)",
+	"rechtsordnung": "Ustawa z dnia 14 czerwca 2024 r. o ochronie sygnalistów",
+	"version": "1.0",
+	"stand": "2026-12-10",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": {
+		"tage": 14,
+		"art": "kalender"
+	},
+	"loeschung": {
+		"regel": "nach_jahresende_abschluss",
+		"jahre": 3,
+		"ausserhalb_monate": 2,
+		"bestaetigen": false
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [
+		{
+			"name": "Rzecznik Praw Obywatelskich",
+			"url": "https://bip.brpo.gov.pl"
+		}
+	],
+	"checkliste": [
+		"appoint",
+		"independence",
+		"staff_participation",
+		"inform_staff",
+		"privacy_notice",
+		"records_of_processing",
+		"dpia",
+		"confidentiality",
+		"emergency_key",
+		"webserver_log",
+		"backups",
+		"external_channels",
+		"pl_consultation",
+		"pl_authorisation",
+		"register"
+	],
+	"kategorien": [
+		"corruption",
+		"fraud",
+		"money_laundering",
+		"competition",
+		"tax",
+		"data_protection",
+		"it_security",
+		"environment",
+		"product_safety",
+		"health_safety",
+		"public_procurement",
+		"consumer_protection",
+		"harassment",
+		"discrimination",
+		"other"
+	],
+	"quellen": [
+		{
+			"text": "Dz.U. 2024 poz. 928: Register Pflicht, Aufbewahrung 3 Jahre nach Ende des Kalenderjahres (gov.pl)",
+			"geprueft": true
+		},
+		{
+			"text": "Dz.U. 2024 poz. 928: Art. 25 ust. 1 pkt 5, 7 (7 Tage, 3 Monate), Art. 26 ust. 6 (Gespräch 14 Tage), Art. 24 ust. 3–4 (Konsultation 5–10 Tage), Art. 8 ust. 4 (nicht benötigte Daten binnen 14 Tagen löschen), Art. 8 ust. 8–9, Art. 29 ust. 5 (Aufbewahrung) – gelesen 10.12.2026",
+			"geprueft": true
+		}
+	],
+	"hinweise": [
+		"not_adapted_national"
+	]
+}
