@@ -10,6 +10,7 @@ namespace OCA\Meldestelle\Service;
 use OCA\Meldestelle\AppInfo\Application;
 use OCA\Meldestelle\Db\Kanal;
 use OCA\Meldestelle\Plus\Plus;
+use OCP\IDateTimeFormatter;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 
@@ -28,6 +29,7 @@ class VorlagenDienst {
 		private Plus $plus,
 		private IURLGenerator $url,
 		private IFactory $l10n,
+		private IDateTimeFormatter $datumFormat,
 	) {
 	}
 
@@ -98,12 +100,12 @@ class VorlagenDienst {
 				: $l->t('Keys are held on the server; server administrators could technically read stored reports.'),
 			'externe_stellen' => $externe === [] ? '[' . $l->t('External reporting channels') . ']' : implode("\n", $externe),
 			'rechtsordnung' => $rechtsordnung,
-			'datum' => date('d.m.Y'),
+			'datum' => $this->datumFormat->formatDate(time(), 'long', null, $l),
 			'qr_code' => '![QR](qr)',
 		];
 		$text = preg_replace_callback('/\{\{([a-z_]+)\}\}/', fn (array $m) => $werte[$m[1]] ?? $m[0], $roh) ?? $roh;
 		$kopf = '> **' . $l->t('Sample without warranty. Not legal advice.') . '** '
-			. $l->t('As of: %1$s, legal system: %2$s. Please check before use and adapt to your organisation. Friedl & Friedl GbR accepts no liability for correctness, completeness and timeliness.', [$stand !== '' ? date('d.m.Y', (int)strtotime($stand)) : '', $rechtsordnung]);
+			. $l->t('As of: %1$s, legal system: %2$s. Please check before use and adapt to your organisation. Friedl & Friedl GbR accepts no liability for correctness, completeness and timeliness.', [$stand !== '' ? $this->datumFormat->formatDate((int)strtotime($stand), 'long', new \DateTimeZone('UTC'), $l) : '', $rechtsordnung]);
 		return ['name' => $name, 'sprache' => $f['sprache'], 'land' => $f['land'], 'text' => $kopf . "\n\n" . $text, 'adresse' => $adresse];
 	}
 

@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 /** Jeder Betreff der Meldestelle wird lesbar aufbereitet; gelöschte Fälle und Fremdes werden verworfen. */
 class HinweiseTest extends TestCase {
-	private function hinweise(?Fall $fall = null): Hinweise {
+	private function hinweise(?Fall $fall = null, ?\OCP\IDateTimeFormatter $format = null): Hinweise {
 		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(fn (string $s, array $p = []) => vsprintf($s, $p));
 		$l->method('n')->willReturnCallback(fn (string $a, string $b, int $n, array $p = []) => vsprintf(str_replace('%n', (string)$n, $n === 1 ? $a : $b), $p));
@@ -28,7 +28,13 @@ class HinweiseTest extends TestCase {
 		$f->method('get')->willReturn($l);
 		$faelle = $this->createMock(FallRepo::class);
 		$faelle->method('finde')->willReturn($fall);
-		return new Hinweise($f, $this->createMock(IURLGenerator::class), $faelle);
+		return new Hinweise($f, $this->createMock(IURLGenerator::class), $faelle, $format ?? $this->formatter());
+	}
+
+	private function formatter(): \OCP\IDateTimeFormatter {
+		$format = $this->createMock(\OCP\IDateTimeFormatter::class);
+		$format->method('formatDate')->willReturn('11 December 2026');
+		return $format;
 	}
 
 	/** @return array{0: INotification, 1: \ArrayObject<string, string>} */
@@ -84,6 +90,16 @@ class HinweiseTest extends TestCase {
 		[$n, $gesetzt] = $this->hinweis($betreff, $typ, $id, $parameter);
 		$this->hinweise(new Fall())->prepare($n, 'en');
 		self::assertStringContainsString($erwartet, $gesetzt['betreff'] ?? '');
+	}
+
+	/** Der Löschtag steht in der Schreibweise der Sprache der Benachrichtigung, nicht als JJJJ-MM-TT. */
+	public function testLoeschtagInDerSpracheDerBenachrichtigung(): void {
+		$format = $this->createMock(\OCP\IDateTimeFormatter::class);
+		$format->expects(self::once())->method('formatDate')->with(self::anything(), 'long', self::anything(), self::anything())->willReturn('11 December 2026');
+		[$n, $gesetzt] = $this->hinweis('ausserhalb', 'kanal', '2:ausserhalb:5:1796774400', ['kanal' => 'Nord', 'nummer' => 'MS-AAAA-BBBB', 'von' => 'anna', 'datum' => '2026-12-11']);
+		$this->hinweise(new Fall(), $format)->prepare($n, 'en');
+		self::assertStringContainsString('11 December 2026', $gesetzt['text'] ?? '');
+		self::assertStringNotContainsString('2026-12-11', $gesetzt['text'] ?? '');
 	}
 
 	public function testZweiAusweichHinweiseUnterscheidenSich(): void {

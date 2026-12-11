@@ -9,7 +9,9 @@ namespace OCA\Meldestelle\AppInfo;
 
 use OCA\Meldestelle\Db\Kanal;
 use OCA\Meldestelle\Db\KanalRepo;
+use OCA\Meldestelle\Diagnose\AppDiagnose;
 use OCA\Meldestelle\Listener\NutzerGeloescht;
+use OCA\Meldestelle\Lizenz\DiagnoseQuelle;
 use OCA\Meldestelle\Lizenz\FunktionenQuelle;
 use OCA\Meldestelle\Lizenz\Notifier;
 use OCA\Meldestelle\Lizenz\PlusMiddleware;
@@ -40,6 +42,7 @@ class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		// Lizenzpaket (lib/Lizenz, erzeugt aus pakete/lizenz): Plus-Funktionen der App und Benachrichtigungen
 		$context->registerServiceAlias(FunktionenQuelle::class, Funktionen::class);
+		$context->registerServiceAlias(DiagnoseQuelle::class, AppDiagnose::class);
 		$context->registerNotifierService(Notifier::class);
 		// Meldestelle selbst
 		$context->registerNotifierService(Hinweise::class);

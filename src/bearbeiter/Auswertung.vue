@@ -139,7 +139,7 @@
 							<td>{{ datum(l.eingang_tag) }}</td>
 							<td>{{ datum(l.abschluss_tag) }}</td>
 							<td>{{ datum(l.geloescht_am) }}</td>
-							<td>{{ l.regel }} ({{ l.art }})</td>
+							<td>{{ loeschRegelText(l.regel) }} ({{ loeschArtText(l.art) }})</td>
 							<!-- bei Art „ausserhalb“: wer die kurze Frist gesetzt hat (Prüfung 6 Nr. 130) -->
 							<td>{{ l.user_id ?? t('meldestelle', 'System') }}</td>
 						</tr>
@@ -161,7 +161,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, ref, watch } from 'vue'
 import PlusHinweis from './PlusHinweis.vue'
 import { fehlerText, holen } from './api.ts'
-import { aktionText, datum, detailsText, statusText, zeit } from './texte.ts'
+import { aktionText, datum, detailsText, loeschArtText, loeschRegelText, statusText, zeit } from './texte.ts'
 
 const props = defineProps<{ art: 'bericht' | 'loeschung' | 'protokoll', kanaele: Kanal[] }>()
 const emit = defineEmits<{ fall: [id: number] }>()

@@ -117,8 +117,9 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, reactive, ref } from 'vue'
 import { fehlerText, senden } from '../bearbeiter/api.ts'
 import PlusHinweis from '../bearbeiter/PlusHinweis.vue'
-import { checklistenText, hinweisText } from './profilTexte.ts'
+import { checklistenText, hinweisText, profilName } from './profilTexte.ts'
 import { rueckfrage } from '../bearbeiter/rueckfrage.ts'
+import { gebietsschema } from '../bearbeiter/texte.ts'
 
 const props = defineProps<{ kanal: AdminKanal, profile: Record<string, unknown>[], sprachen: string[] }>()
 const emit = defineEmits<{ gespeichert: [] }>()
@@ -128,7 +129,7 @@ const str = (v: unknown, std = '') => (typeof v === 'string' ? v : std)
 const zahl = (v: unknown, std: number) => String(typeof v === 'number' ? v : std)
 const bool = (v: unknown, std: boolean) => (typeof v === 'boolean' ? v : std)
 
-const profilOptionen = props.profile.map((p) => ({ id: String(p.land), label: String(p.name) }))
+const profilOptionen = props.profile.map((p) => ({ id: String(p.land), label: profilName(String(p.land), String(p.name)) }))
 const statusOptionen = [
 	{ id: 'aktiv', label: t('meldestelle', 'active') },
 	{ id: 'pause', label: t('meldestelle', 'paused') },
@@ -200,7 +201,7 @@ const profilCheckliste = computed(() => liste(gewaehltesProfil.value.checkliste)
 const profilStand = computed(() => {
 	const stand = str(gewaehltesProfil.value.stand)
 	const d = /^\d{4}-\d{2}-\d{2}$/.test(stand) ? new Date(stand + 'T12:00:00') : null
-	return d ? d.toLocaleDateString(getLanguage()) : stand
+	return d ? new Intl.DateTimeFormat(gebietsschema(), { dateStyle: 'medium' }).format(d) : stand
 })
 const fristBestaetigung = ref(props.kanal.fristen.bestaetigung_tage == null ? '' : String(props.kanal.fristen.bestaetigung_tage))
 const fristRueckmeldung = ref(props.kanal.fristen.rueckmeldung_monate == null ? '' : String(props.kanal.fristen.rueckmeldung_monate))

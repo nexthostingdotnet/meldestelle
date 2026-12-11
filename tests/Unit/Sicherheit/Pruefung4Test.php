@@ -95,7 +95,7 @@ class Pruefung4Test extends SicherheitTestCase {
 		$n->method('getSubject')->willReturn('nachricht');
 		$n->method('getSubjectParameters')->willReturn(['nummer' => 'MS-AAAA-0005', 'kanal' => 'Nord', 'von' => 'anna']);
 		$n->method('setParsedSubject')->willReturnSelf();
-		return [$n, new Hinweise($fab, $this->createMock(IURLGenerator::class), $faelle)];
+		return [$n, new Hinweise($fab, $this->createMock(IURLGenerator::class), $faelle, $this->createMock(\OCP\IDateTimeFormatter::class))];
 	}
 
 	public function testNr97AlteHinweiseWerdenBeimAnzeigenVerworfen(): void {

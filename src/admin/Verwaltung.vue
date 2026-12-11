@@ -24,7 +24,7 @@
 						{{ t('meldestelle', 'check value {wert}', { wert: kn.pruefwert }) }}
 					</p>
 
-					<NcNoteCard v-if="kn.wechsel" type="warning" :text="t('meldestelle', 'A person was removed from this end-to-end encrypted channel. A case handler should change the channel key under „Keys“, so that the removed person cannot read new reports.')" />
+					<NcNoteCard v-if="kn.wechsel" type="warning" :text="t('meldestelle', 'A person was removed from this end-to-end encrypted channel. A case handler should change the channel key under “Keys”, so that the removed person cannot read new reports.')" />
 					<h4>{{ t('meldestelle', 'Persons in charge') }}</h4>
 					<ul class="ms-liste">
 						<li v-for="r in kn.rollen" :key="r.id">
@@ -97,7 +97,7 @@
 
 		<NcSettingsSection v-if="stand" :name="t('meldestelle', 'General')">
 			<NcCheckboxRadioSwitch :model-value="stand.einstellungen.menue_link" type="switch" @update:model-value="(an: boolean) => einstellung('menue_link', an)">
-				{{ t('meldestelle', 'Show „Report a concern“ in the app menu for all users') }}
+				{{ t('meldestelle', 'Show “Report a concern” in the app menu for all users') }}
 			</NcCheckboxRadioSwitch>
 			<!-- Prüfung 6 Nr. 132: Wer über den Menü-Link kommt, ist angemeldet und damit nicht anonym -->
 			<NcNoteCard :type="stand.einstellungen.menue_link ? 'warning' : 'info'" :text="t('meldestelle', 'Users who open the reporting page while signed in to Nextcloud are not anonymous: Nextcloud records when their account is active. The reporting page warns them and recommends a private browser window or signing out first.')" />
@@ -137,6 +137,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, onMounted, reactive, ref } from 'vue'
 import KanalEinstellungen from './KanalEinstellungen.vue'
 import { beiPlusWechsel } from './plusWechsel.ts'
+import { profilName as profilAnzeigeName } from './profilTexte.ts'
 import { fehlerText, holen, senden } from '../bearbeiter/api.ts'
 import PlusHinweis from '../bearbeiter/PlusHinweis.vue'
 import { rolleText } from '../bearbeiter/texte.ts'
@@ -150,7 +151,7 @@ const nutzerTreffer = ref<{ user_id: string, name: string }[]>([])
 const neueRolle = reactive<Record<number, { nutzer: { user_id: string, name: string } | null, rolle: { id: string, label: string } }>>({})
 
 const rollenOptionen = ['bearbeiter', 'vertretung', 'pruefer', 'ausweich'].map((r) => ({ id: r, label: rolleText(r) }))
-const profilOptionen = computed(() => (stand.value?.profile ?? []).map((p) => ({ id: String(p.land), label: String(p.name) })))
+const profilOptionen = computed(() => (stand.value?.profile ?? []).map((p) => ({ id: String(p.land), label: profilAnzeigeName(String(p.land), String(p.name)) })))
 const aktive = computed(() => stand.value?.kanaele.filter((k) => k.status !== 'archiv').length ?? 0)
 
 function profilName(land: string): string {
@@ -184,7 +185,7 @@ function checkText(p: string): string {
 		apps: t('meldestelle', 'These apps can record IP addresses or activity.'),
 		ip_schutz: t('meldestelle', 'Switched on: IP addresses are kept for 15 minutes by Nextcloud.'),
 		pdf_ohne_js: t('meldestelle', 'Reporters without JavaScript upload PDFs uncleaned. With JavaScript the browser cleans them.'),
-		angemeldet: t('meldestelle', 'Employees who report while signed in to Nextcloud in the same browser are not anonymous: Nextcloud records when their account is active, and whoever can read the database can compare that with the time of a report. The reporting page warns signed-in users. Tell employees to use a private browser window or a private device. The menu link „Report a concern“ (General) leads signed-in users straight to the form.'),
+		angemeldet: t('meldestelle', 'Employees who report while signed in to Nextcloud in the same browser are not anonymous: Nextcloud records when their account is active, and whoever can read the database can compare that with the time of a report. The reporting page warns signed-in users. Tell employees to use a private browser window or a private device. The menu link “Report a concern” (General) leads signed-in users straight to the form.'),
 		webserver_log: t('meldestelle', 'Switch off IP logging for /apps/meldestelle/m/ or anonymise it. Times in the app are rounded to the full hour, but case and attachment numbers count up in order – together with a log that keeps the order of requests, they can still point to a request.'),
 		proxy: t('meldestelle', 'Reverse proxies and CDNs often log IP addresses.'),
 		php_upload: t('meldestelle', 'Uploaded files pass the PHP temp directory; it should be on encrypted storage.'),

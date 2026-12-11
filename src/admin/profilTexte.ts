@@ -9,7 +9,7 @@ export function hinweisText(schl: string): string {
 		de_shared_channel_50_249: t('meldestelle', 'Organisations with 50 to 249 employees may run a joint reporting office. Remedial action and feedback remain the duty of each organisation (Section 14(2) HinSchG).'),
 		es_anonymous_mandatory: t('meldestelle', 'Spain: anonymous reports must be accepted (Art. 7(3) Ley 2/2023), so they cannot be switched off.'),
 		eu_no_fixed_retention: t('meldestelle', 'The EU Directive sets no fixed retention period. Keep data only as long as necessary and proportionate (Art. 18 of the Directive) and check the suggested deletion rule.'),
-		eu_enter_national_authority: t('meldestelle', 'Enter the competent authority of your country under „Note on external reporting channels“. The Directive requires information on external reporting procedures (Art. 9(1)(g)).'),
+		eu_enter_national_authority: t('meldestelle', 'Enter the competent authority of your country under “Note on external reporting channels”. The Directive requires information on external reporting procedures (Art. 9(1)(g)).'),
 		fr_anonymise: t('meldestelle', 'France: after the retention period, delete the data or keep it only in anonymised form (CNIL guidance).'),
 		nl_anonymous_pending: t('meldestelle', 'Netherlands: the duty to accept anonymous reports has been adopted but is not yet in force. Check the current status.'),
 		not_adapted_national: t('meldestelle', 'This country uses the general EU templates. They are not adapted to national law; check them before use.'),
@@ -45,4 +45,19 @@ export function checklistenText(schl: string): string {
 		pl_consultation: t('meldestelle', 'Poland: consult the internal procedure with the trade unions or employee representatives (5 to 10 days)'),
 		pl_authorisation: t('meldestelle', 'Poland: give the persons handling reports a written authorisation'),
 	} as Record<string, string>)[schl] ?? schl
+}
+
+/** Name eines Länderprofils (lib/Profil/<land>.json, Feld „name“) in der Sprache des Nutzers. Gesetzeskürzel bleiben unverändert. Unbekannt: der gespeicherte Name. */
+export function profilName(land: string, name: string): string {
+	return ({
+		de: t('meldestelle', 'Germany (HinSchG)'),
+		at: t('meldestelle', 'Austria (HSchG)'),
+		dk: t('meldestelle', 'Denmark (Whistleblowerloven)'),
+		es: t('meldestelle', 'Spain (Ley 2/2023)'),
+		eu: t('meldestelle', 'EU standard (Directive 2019/1937)'),
+		fr: t('meldestelle', 'France (Loi 2022-401)'),
+		it: t('meldestelle', 'Italy (D.Lgs. 24/2023)'),
+		nl: t('meldestelle', 'Netherlands (Wet bescherming klokkenluiders)'),
+		pl: t('meldestelle', 'Poland (Ustawa o ochronie sygnalistów)'),
+	} as Record<string, string>)[land] ?? name
 }

@@ -76,7 +76,7 @@
 							<span class="ms-leise">{{ t('meldestelle', 'Your roles: {rollen}', { rollen: kn.rollen.map((r) => rolleText(r.rolle) + (r.status === 'wartet' ? ' (' + t('meldestelle', 'waiting for approval') + ')' : '')).join(', ') }) }}</span>
 						</li>
 					</ul>
-					<NcNoteCard v-if="brauchtSchluessel" type="info" :text="t('meldestelle', 'One of your channels is end-to-end encrypted. Set up your report key under „Keys“.')" />
+					<NcNoteCard v-if="brauchtSchluessel" type="info" :text="t('meldestelle', 'One of your channels is end-to-end encrypted. Set up your report key under “Keys”.')" />
 				</div>
 			</template>
 		</NcAppContent>

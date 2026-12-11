@@ -1,6 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { translate as t } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
+import { profilName } from '../admin/profilTexte.ts'
+
+/** Gebietsschema des Nutzers in Nextcloud (nicht das des Browsers), z. B. „de-DE“; Unbekanntes fällt auf Englisch zurück. */
+export function gebietsschema(): string {
+	try {
+		const l = getCanonicalLocale()
+		return Intl.DateTimeFormat.supportedLocalesOf([l]).length > 0 ? l : 'en'
+	} catch {
+		return 'en'
+	}
+}
 
 export function statusText(s: string): string {
 	return ({
@@ -105,11 +116,74 @@ export function detailsText(details: string | null | undefined): string {
 	if (typeof d !== 'object' || d === null || Array.isArray(d)) {
 		return ''
 	}
-	const wert = (v: unknown) => (v === null || v === undefined || v === '' ? '–' : String(v))
+	const wert = (schl: string, v: unknown) => (v === null || v === undefined || v === '' ? '–' : kanalWertText(schl, v))
 	return Object.entries(d as Record<string, unknown>)
 		.filter((e): e is [string, unknown[]] => Array.isArray(e[1]) && e[1].length === 2)
-		.map(([schl, [alt, neu]]) => `${schl}: ${wert(alt)} → ${wert(neu)}`)
+		.map(([schl, [alt, neu]]) => `${kanalSchluesselText(schl)}: ${wert(schl, alt)} → ${wert(schl, neu)}`)
 		.join(', ')
+}
+
+/** Name eines Kanalwerts (Schlüssel im Protokoll „kanal“) in Worten; Unbekanntes bleibt der Schlüssel. */
+export function kanalSchluesselText(schl: string): string {
+	return ({
+		profil: t('meldestelle', 'Country profile'),
+		bestaetigung_tage: t('meldestelle', 'Confirmation of receipt (days)'),
+		bestaetigung_art: t('meldestelle', 'Confirmation of receipt (type of days)'),
+		rueckmeldung_monate: t('meldestelle', 'Feedback to reporter (months)'),
+		rueckmeldung_ab: t('meldestelle', 'Feedback period starts'),
+		verlaengerbar_monate: t('meldestelle', 'Feedback extendable by (months)'),
+		gespraech_tage: t('meldestelle', 'Meeting (days)'),
+		gespraech_art: t('meldestelle', 'Meeting (type of days)'),
+		loesch_regel: t('meldestelle', 'Deletion rule'),
+		loesch_jahre: t('meldestelle', 'Deletion period (years)'),
+		ohne_untersuchung_monate: t('meldestelle', 'Deletion without investigation (months)'),
+		ausserhalb_monate: t('meldestelle', 'Deletion outside the scope (months)'),
+		protokoll_jahre: t('meldestelle', 'Protocol retention (years)'),
+		protokoll_ab: t('meldestelle', 'Protocol retention starts'),
+		anonym_pflicht: t('meldestelle', 'Anonymous reports mandatory'),
+	} as Record<string, string>)[schl] ?? schl
+}
+
+/** Wert eines Kanalwerts in Worten (Regeln, Tagesarten, Ja/Nein); Zahlen und Unbekanntes bleiben, wie sie sind. */
+export function kanalWertText(schl: string, v: unknown): string {
+	if (typeof v === 'boolean') {
+		return v ? t('meldestelle', 'yes') : t('meldestelle', 'no')
+	}
+	const s = String(v)
+	switch (schl) {
+	case 'profil': return profilName(s, s)
+	case 'loesch_regel': return loeschRegelText(s)
+	case 'bestaetigung_art':
+	case 'gespraech_art':
+		return ({ kalender: t('meldestelle', 'calendar days'), werktage: t('meldestelle', 'working days') } as Record<string, string>)[s] ?? s
+	case 'rueckmeldung_ab':
+		return ({ bestaetigung: t('meldestelle', 'confirmation of receipt'), eingang: t('meldestelle', 'receipt of the report') } as Record<string, string>)[s] ?? s
+	case 'protokoll_ab':
+		return ({ eintrag: t('meldestelle', 'each entry'), fall_loeschung: t('meldestelle', 'deletion of the case') } as Record<string, string>)[s] ?? s
+	default: return s
+	}
+}
+
+/** Löschregel eines Kanals in Worten. */
+export function loeschRegelText(regel: string): string {
+	return ({
+		frei: t('meldestelle', 'as soon as no longer needed'),
+		nach_abschluss: t('meldestelle', 'after the case is closed'),
+		nach_jahresende_abschluss: t('meldestelle', 'after the end of the calendar year of closing'),
+		nach_letzter_verarbeitung: t('meldestelle', 'after the last processing'),
+		nach_ergebnismitteilung: t('meldestelle', 'after the outcome was communicated'),
+		ohne_untersuchung: t('meldestelle', 'without investigation: after a short period'),
+		unbekannt: t('meldestelle', 'unknown'),
+	} as Record<string, string>)[regel] ?? regel
+}
+
+/** Art einer Löschung im Löschprotokoll. */
+export function loeschArtText(art: string): string {
+	return ({
+		auto: t('meldestelle', 'automatic'),
+		hand: t('meldestelle', 'by hand'),
+		ausserhalb: t('meldestelle', 'outside the scope'),
+	} as Record<string, string>)[art] ?? art
 }
 
 export function datum(tag: string | null): string {
@@ -117,11 +191,11 @@ export function datum(tag: string | null): string {
 		return '–'
 	}
 	const [j, m, d] = tag.split('-')
-	return new Date(Number(j), Number(m) - 1, Number(d)).toLocaleDateString()
+	return new Intl.DateTimeFormat(gebietsschema(), { dateStyle: 'medium' }).format(new Date(Number(j), Number(m) - 1, Number(d)))
 }
 
 export function zeit(sekunden: number): string {
-	return new Date(sekunden * 1000).toLocaleString()
+	return new Intl.DateTimeFormat(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(sekunden * 1000))
 }
 
 /** Zeit eines Eintrags: Einträge der hinweisgebenden Person sind absichtlich auf die Stunde gerundet – dort nur der Tag. */

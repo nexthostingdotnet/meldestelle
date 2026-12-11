@@ -9,6 +9,8 @@ namespace OCA\Meldestelle\Notification;
 
 use OCA\Meldestelle\AppInfo\Application;
 use OCA\Meldestelle\Db\FallRepo;
+use OCP\IDateTimeFormatter;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
@@ -25,6 +27,7 @@ class Hinweise implements INotifier {
 		private IFactory $l10nFactory,
 		private IURLGenerator $url,
 		private FallRepo $faelle,
+		private IDateTimeFormatter $datumFormat,
 	) {
 	}
 
@@ -118,7 +121,7 @@ class Hinweise implements INotifier {
 				break;
 			case 'ausserhalb':
 				$notification->setParsedSubject($l->t('%1$s closed case %2$s in channel "%3$s" as outside the scope', [self::text($p, 'von'), $nummer, $kanal]));
-				$notification->setParsedMessage($l->t('The case will be deleted from %s. Set a deletion hold if this was not agreed.', [self::text($p, 'datum')]));
+				$notification->setParsedMessage($l->t('The case will be deleted from %s. Set a deletion hold if this was not agreed.', [$this->tag(self::text($p, 'datum'), $l)]));
 				break;
 			case 'anhang_grenze':
 				$notification->setParsedSubject($l->t('Channel "%s" has reached its daily limit for attachments', [$kanal]));
@@ -170,6 +173,14 @@ class Hinweise implements INotifier {
 			return null;
 		}
 		return $id > 0 ? $id : null;
+	}
+
+	/** Tag „JJJJ-MM-TT“ in der Schreibweise der Sprache der Benachrichtigung; Unlesbares bleibt, wie es ist. */
+	private function tag(string $tag, IL10N $l): string {
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $tag, $m) !== 1 || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+			return $tag;
+		}
+		return $this->datumFormat->formatDate(gmmktime(12, 0, 0, (int)$m[2], (int)$m[3], (int)$m[1]), 'long', new \DateTimeZone('UTC'), $l);
 	}
 
 	private static function text(array $p, string $k): string {

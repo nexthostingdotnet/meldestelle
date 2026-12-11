@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 – 2026-12-11
+
+- New: diagnostic report under Administration settings → Whistleblowing Channel → Plus. It collects versions, settings and counts for support, never content of reports, names or keys, and is only shown to you. Nothing is sent automatically.
+- New: anonymous usage statistics, off by default. When an administrator switches them on, the app sends version numbers and rounded counts once a week (no reports, no names, no IP address stored). Example data can be viewed before switching on; switching off deletes the local identifier.
+- Country profiles, deletion log and change details now show readable names instead of internal keys. Dates follow the user's language, also in notifications and templates. English texts use English quotation marks.
+
 ## 0.9.3 – 2026-12-11
 
 - Security review 6: disabling or removing the app never deletes data any more (the switch "delete all reports when the app is removed" is gone; use the "Delete all data" button or `occ meldestelle:daten-loeschen`). No lock per case after wrong mailbox codes (the channel limit stays, admins are notified when it applies). Deletion and protocol periods have a minimum of 1, changes need password confirmation, are logged with old and new value and announced to everyone in charge. Closing a case as outside the scope needs the deletion right and password confirmation and is announced. Hidden cases stay invisible in the annual report, register and notices. Reporters who are signed in to Nextcloud are warned that they are not anonymous.
