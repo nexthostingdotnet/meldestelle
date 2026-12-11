@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.0 – 2026-12-11
+
+- New: channels for security vulnerabilities (EU Cyber Resilience Act, Regulation 2024/2847), separate from whistleblowing channels. Public form with product, version, steps to reproduce, impact and "is it being exploited", same encryption and anonymous return channel. Finders choose whether they may be named.
+- New: vulnerability assessment per case (title, CVE, CWE, CVSS 3.1 calculator or CVSS 4.0 score, affected and fixed versions, measures), encrypted in the browser with the case key.
+- New: deadline clock for actively exploited vulnerabilities and severe incidents (early warning 24 hours, notification 72 hours, final report 14 days after a fix or one month after the notification) with reminders to everyone in charge and a countdown in the navigation. Free, without Plus.
+- New: fill-in aid for the single reporting platform (copy or download), CSAF 2.0 advisory download and a security.txt template (RFC 9116). Nothing is submitted to ENISA or a CSIRT by the app.
+- CRA add-on (paid): more than one product, maintained deadline profile, timestamp anchors for deadline events (only a hash is sent, can be switched off).
+- Plus: country profiles are kept up to date by Nexthosting. With Plus the app fetches signed, checked profiles (deadlines, deletion rules, external reporting offices, sources) once a day; the channel settings show when an updated profile is used. Without Plus or without a connection the built-in profiles apply, nothing changes for existing channels.
+- New: daily proof of the processing log. Every night the app seals the log of the previous day with a hash chain (free); with Plus each seal also gets a signed timestamp from Nexthosting (only a hash value, the day and a running number are sent). Check it under Administration settings or with `occ meldestelle:nachweis`. Entries deleted after the retention period are shown as such, changed or inserted entries as a deviation. If the server cannot be reached, the app retries for up to seven days.
+- The proof keeps a hash of every log entry, so a changed, inserted or back-dated entry is found even on a day where other entries were deleted. Entries may only be missing after the shortest retention period (one year). A timestamp only counts if it was issued on its day or shortly after; timestamps with an unknown key and removed timestamps are reported as a deviation (the app remembers outside the database which days were anchored). Timestamps can be switched off under Administration settings.
+- Updated country profiles never shorten deletion periods or change the deletion rule; shorter periods can only be set by an administrator in the channel settings.
+- The Plus page lists the maintained content packages with their state and has an "Update now" button; the box "What this app sends to us" names the extra values sent for content packages and timestamps.
+
 ## 0.10.0 – 2026-12-11
 
 - New: diagnostic report under Administration settings → Whistleblowing Channel → Plus. It collects versions, settings and counts for support, never content of reports, names or keys, and is only shown to you. Nothing is sent automatically.

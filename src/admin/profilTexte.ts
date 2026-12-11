@@ -12,6 +12,9 @@ export function hinweisText(schl: string): string {
 		eu_enter_national_authority: t('meldestelle', 'Enter the competent authority of your country under “Note on external reporting channels”. The Directive requires information on external reporting procedures (Art. 9(1)(g)).'),
 		fr_anonymise: t('meldestelle', 'France: after the retention period, delete the data or keep it only in anonymised form (CNIL guidance).'),
 		nl_anonymous_pending: t('meldestelle', 'Netherlands: the duty to accept anonymous reports has been adopted but is not yet in force. Check the current status.'),
+		cra_no_legal_advice: t('meldestelle', 'The vulnerability module helps you meet deadlines. Whether a vulnerability or incident must be reported is your decision; the app gives no legal advice.'),
+		cra_submit_yourself: t('meldestelle', 'Reports to the coordinating CSIRT and ENISA are made by you on the single reporting platform. The app only prepares the fields and records when you submitted.'),
+		cra_deadlines_suggestion: t('meldestelle', 'The deadline profile shows the deadlines of Art. 14 of Regulation (EU) 2024/2847 with its date. Check it against the current law and guidance.'),
 		not_adapted_national: t('meldestelle', 'This country uses the general EU templates. They are not adapted to national law; check them before use.'),
 	} as Record<string, string>)[schl] ?? schl
 }
@@ -34,6 +37,13 @@ export function checklistenText(schl: string): string {
 		external_channels: t('meldestelle', 'Inform about external reporting channels'),
 		works_council: t('meldestelle', 'Inform the works council and check its co-determination rights'),
 		register: t('meldestelle', 'Keep a register of reports'),
+		cra_products: t('meldestelle', 'Enter the products with digital elements that this channel covers'),
+		cra_contact: t('meldestelle', 'Publish a single point of contact for vulnerability reports (e.g. this channel and security.txt)'),
+		cra_policy: t('meldestelle', 'Publish a coordinated vulnerability disclosure policy'),
+		cra_security_txt: t('meldestelle', 'Publish security.txt under /.well-known/ on your website'),
+		cra_srp_account: t('meldestelle', 'Set up access to the single reporting platform of ENISA in good time'),
+		cra_coordinator: t('meldestelle', 'Determine the CSIRT designated as coordinator (usually where your main establishment is)'),
+		cra_roles: t('meldestelle', 'Name who decides on reports and who submits them, also at weekends'),
 		at_material_scope: t('meldestelle', 'Austria: check the material scope (Section 3 HSchG). Topics such as occupational safety, harassment, discrimination or general tax law are not covered; accept them only as own categories of the channel.'),
 		dk_inform_staff: t('meldestelle', 'Denmark: give employees clear information on the internal and external reporting procedures'),
 		es_responsable: t('meldestelle', 'Spain: have the governing body appoint the system manager (Responsable del Sistema, Art. 8 Ley 2/2023)'),
@@ -50,6 +60,7 @@ export function checklistenText(schl: string): string {
 /** Name eines Länderprofils (lib/Profil/<land>.json, Feld „name“) in der Sprache des Nutzers. Gesetzeskürzel bleiben unverändert. Unbekannt: der gespeicherte Name. */
 export function profilName(land: string, name: string): string {
 	return ({
+		cra: t('meldestelle', 'Vulnerabilities (CRA, Regulation 2024/2847)'),
 		de: t('meldestelle', 'Germany (HinSchG)'),
 		at: t('meldestelle', 'Austria (HSchG)'),
 		dk: t('meldestelle', 'Denmark (Whistleblowerloven)'),

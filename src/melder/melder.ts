@@ -133,15 +133,28 @@ async function senden(f: HTMLFormElement, dateien: File[], melden: (t: string, f
 	const daten = new FormData()
 	daten.append('marke', feld(f, 'marke'))
 	daten.append('website', feld(f, 'website'))
-	daten.append('kopf', k.jsonVerschluesseln(s, { v: 1, kategorie: feld(f, 'kategorie'), titel: '', anonym }, fallSchl))
+	// CRA-Kanal (Sicherheitslücke): gleiche Felder wie der Server ohne JavaScript (MeldungDienst::craFelder)
+	const cra = f.dataset.art === 'cra'
+		? {
+			produkt: feld(f, 'produkt'),
+			version: feld(f, 'version').trim(),
+			schritte: feld(f, 'schritte').trim(),
+			auswirkung: feld(f, 'auswirkung').trim(),
+			ausgenutzt: ['ja', 'nein'].includes(feld(f, 'ausgenutzt')) ? feld(f, 'ausgenutzt') : 'unbekannt',
+			cvss: feld(f, 'cvss').trim(),
+			nennung: !anonym && feld(f, 'nennung') === '1',
+		}
+		: null
+	daten.append('kopf', k.jsonVerschluesseln(s, { v: 1, kategorie: cra === null ? feld(f, 'kategorie') : '', titel: '', anonym, ...(cra === null ? {} : { art: 'cra' }) }, fallSchl))
 	daten.append('meldung', k.jsonVerschluesseln(s, {
 		v: 1,
 		beschreibung: feld(f, 'beschreibung').trim(),
-		wann_wo: feld(f, 'wann_wo').trim(),
-		beteiligte: feld(f, 'beteiligte').trim(),
+		wann_wo: cra === null ? feld(f, 'wann_wo').trim() : '',
+		beteiligte: cra === null ? feld(f, 'beteiligte').trim() : '',
 		name: anonym ? '' : feld(f, 'name').trim(),
 		kontakt: anonym ? '' : feld(f, 'kontakt').trim(),
-		gespraech: feld(f, 'gespraech') === '1',
+		gespraech: cra === null && feld(f, 'gespraech') === '1',
+		...(cra === null ? {} : { art: 'cra', cra }),
 	}, fallSchl))
 	daten.append('h_fall', k.versiegeln(s, fallSchl, pk))
 	daten.append('h_dialog', k.versiegeln(s, dialogSchl, pk))

@@ -81,6 +81,7 @@ class HinweiseTest extends TestCase {
 			'Postfach-Drossel' => ['postfach_drossel', 'kanal', '2:postfach_drossel:20796', ['kanal' => 'Nord'], 'mailbox logins are paused'],
 			'Regeln geändert' => ['regeln_geaendert', 'kanal', '2:regeln:1796774400', ['kanal' => 'Nord', 'von' => 'anna'], 'anna changed the deletion or protocol rules of channel "Nord"'],
 			'Außerhalb' => ['ausserhalb', 'kanal', '2:ausserhalb:5:1796774400', ['kanal' => 'Nord', 'nummer' => 'MS-AAAA-BBBB', 'von' => 'anna', 'datum' => '2026-12-11'], 'anna closed case MS-AAAA-BBBB in channel "Nord" as outside the scope'],
+			'Fristuhr geändert' => ['cra_uhr', 'kanal', '2:cra_uhr:5:1796774400', ['kanal' => 'Produkte', 'nummer' => 'MS-AAAA-BBBB', 'von' => 'anna'], 'anna changed the deadline clock of case MS-AAAA-BBBB in channel "Produkte"'],
 			'Wechsel empfohlen' => ['wechsel_empfohlen', 'kanal', '2:wechsel_empfohlen:kanal', ['kanal' => 'Nord'], 'change the channel key'],
 		];
 	}

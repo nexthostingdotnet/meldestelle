@@ -16,7 +16,7 @@ use OCA\Meldestelle\Lizenz\Lizenz;
  * @psalm-api
  */
 class Plus {
-	public const FUNKTIONEN = ['fristen', 'rueckkanal', 'rollen', 'e2e', 'loeschung', 'berichte', 'vorlagen', 'kanaele'];
+	public const FUNKTIONEN = ['fristen', 'rueckkanal', 'rollen', 'e2e', 'loeschung', 'berichte', 'vorlagen', 'kanaele', 'cra'];
 
 	public function __construct(
 		private Lizenz $lizenz,
@@ -39,6 +39,17 @@ class Plus {
 		}
 		$p = $this->lizenz->plaetze();
 		return $p ?? 1;
+	}
+
+	/**
+	 * Höchstzahl der Produkte in CRA-Kanälen (alle zusammen): ohne Zusatzbaustein 1; Baustein „cra“ 1, mit „cra_p5“ 5,
+	 * mit „cra_pu“ unbegrenzt (0). Die Stufen liefert der Lizenzserver als Funktionsnamen.
+	 */
+	public function craProduktGrenze(): int {
+		if ($this->hat('cra_pu')) {
+			return 0;
+		}
+		return $this->hat('cra_p5') ? 5 : 1;
 	}
 
 	public function plusAn(): bool {

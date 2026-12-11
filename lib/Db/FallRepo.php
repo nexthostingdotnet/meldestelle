@@ -116,6 +116,22 @@ class FallRepo {
 		return array_map(fn (array $z) => Fall::ausZeile($z), Zeile::alle($qb->executeQuery()));
 	}
 
+	/** @return list<Fall> Fälle mit laufender CRA-Fristuhr (Beginn gesetzt) */
+	public function mitCraUhr(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from('ms_fall')->where($qb->expr()->isNotNull('cra_beginn'))->orderBy('id');
+		return array_map(fn (array $z) => Fall::ausZeile($z), Zeile::alle($qb->executeQuery()));
+	}
+
+	/** Nur die Erinnerungsmarken der CRA-Fristuhr schreiben (Fristjob, Prüfung CRA-5). */
+	public function craErinnertSetzen(int $id, ?string $wert): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('ms_fall')
+			->set('cra_erinnert', $qb->createNamedParameter($wert, $wert === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_STR))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
 	/** @return list<Fall> Fälle mit Löschdatum bis einschließlich $tag */
 	public function loeschfaellig(string $tag): array {
 		$qb = $this->db->getQueryBuilder();
@@ -164,7 +180,7 @@ class FallRepo {
 
 	/** Löscht einen Fall mit allen Zeilen (Dateien löscht der Aufrufer). */
 	public function loeschen(int $fallId): void {
-		foreach (['ms_fall_schl', 'ms_eintrag', 'ms_anhang', 'ms_ausschluss', 'ms_freigabe', 'ms_postfach_sitz'] as $tabelle) {
+		foreach (['ms_fall_schl', 'ms_eintrag', 'ms_anhang', 'ms_ausschluss', 'ms_freigabe', 'ms_postfach_sitz', 'ms_cra_anker'] as $tabelle) {
 			$qb = $this->db->getQueryBuilder();
 			$qb->delete($tabelle)->where($qb->expr()->eq('fall_id', $qb->createNamedParameter($fallId, IQueryBuilder::PARAM_INT)));
 			$qb->executeStatement();

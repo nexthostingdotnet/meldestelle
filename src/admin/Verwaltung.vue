@@ -16,7 +16,11 @@
 				<PlusHinweis funktion="kanaele" :text="t('meldestelle', 'More than one channel (e.g. per subsidiary) comes with Plus.')" />
 
 				<div v-for="kn in stand.kanaele" :key="kn.id" class="ms-kanal">
-					<h3>{{ kn.name }} <span class="ms-leise">· {{ statusName(kn.status) }} · {{ profilName(kn.profil) }}</span></h3>
+					<h3>
+						{{ kn.name }}
+						<span v-if="kn.art === 'cra'" class="ms-art">{{ t('meldestelle', 'Vulnerabilities') }}</span>
+						<span class="ms-leise">· {{ statusName(kn.status) }} · {{ profilName(kn.profil) }}</span>
+					</h3>
 					<p><a :href="kn.adresse" target="_blank" rel="noopener noreferrer">{{ kn.adresse }}</a></p>
 					<p class="ms-leise">
 						{{ t('meldestelle', 'Open: {offen} · closed: {zu}', { offen: kn.zaehler.offen, zu: kn.zaehler.abgeschlossen }) }} ·
@@ -57,6 +61,10 @@
 					</div>
 					<PlusHinweis funktion="rollen" :text="t('meldestelle', 'Deputies, auditors, the alternative contact and a second case handler come with Plus.')" />
 
+					<details v-if="kn.art === 'cra'" class="ms-details">
+						<summary>{{ t('meldestelle', 'Products, disclosure and security.txt') }}</summary>
+						<KanalCra :kanal="kn" :cra="stand.cra" @gespeichert="laden" />
+					</details>
 					<details class="ms-details">
 						<summary>{{ t('meldestelle', 'Settings of this channel') }}</summary>
 						<KanalEinstellungen :kanal="kn"
@@ -68,8 +76,14 @@
 
 				<h3>{{ t('meldestelle', 'New channel') }}</h3>
 				<div class="ms-zeile">
+					<NcSelect v-model="neuArt"
+						:options="artOptionen"
+						:input-label="t('meldestelle', 'Type of channel')"
+						:clearable="false"
+						label="label" />
 					<NcTextField v-model="neuName" :label="t('meldestelle', 'Name (e.g. company name)')" />
-					<NcSelect v-model="neuProfil"
+					<NcSelect v-if="neuArt.id === 'hinweis'"
+						v-model="neuProfil"
 						:options="profilOptionen"
 						:input-label="t('meldestelle', 'Country profile')"
 						:clearable="false"
@@ -78,7 +92,36 @@
 						{{ t('meldestelle', 'Create channel') }}
 					</NcButton>
 				</div>
+				<p v-if="neuArt.id === 'cra'" class="ms-leise">
+					{{ t('meldestelle', 'A vulnerability channel receives reports about security vulnerabilities in your products (Cyber Resilience Act). It is separate from whistleblowing reports: own address, own persons in charge, own keys.') }}
+				</p>
 			</template>
+		</NcSettingsSection>
+
+		<NcSettingsSection v-if="stand && (craKanaele > 0 || stand.cra.plus)"
+			:name="t('meldestelle', 'Vulnerability module (CRA)')"
+			:description="t('meldestelle', 'Deadline clock for actively exploited vulnerabilities and severe incidents under Art. 14 of Regulation (EU) 2024/2847.')">
+			<NcNoteCard type="warning" :text="t('meldestelle', 'The app does not report anything to ENISA or a CSIRT. It prepares the fields; you submit them yourself on the single reporting platform and record the time in the case.')" />
+			<p>
+				{{ t('meldestelle', 'Deadline profile as of {stand} (version {version}): early warning {fw} h, notification {mel} h, final report {ab} days after a corrective measure is available.', {
+					stand: datum(stand.cra.profil.stand), version: stand.cra.profil.version,
+					fw: stand.cra.profil.schwachstelle.fruehwarnung_stunden, mel: stand.cra.profil.schwachstelle.meldung_stunden, ab: stand.cra.profil.schwachstelle.abschluss_tage }) }}
+			</p>
+			<p class="ms-leise">
+				{{ stand.cra.profil.quelle === 'signiert'
+					? t('meldestelle', 'Source: signed deadline profile from the licence server.')
+					: t('meldestelle', 'Source: profile shipped with the app. Check it against the current law.') }}
+			</p>
+			<PlusHinweis funktion="cra" :text="t('meldestelle', 'More than one product, a maintained signed deadline profile and timestamp anchors come with the CRA add-on to Plus.')" />
+			<NcCheckboxRadioSwitch v-if="stand.cra.plus"
+				:model-value="stand.einstellungen.cra_server"
+				type="switch"
+				@update:model-value="(an: boolean) => einstellung('cra_server', an)">
+				{{ t('meldestelle', 'Anchor deadline events at the licence server (timestamp anchors)') }}
+			</NcCheckboxRadioSwitch>
+			<p v-if="stand.cra.plus" class="ms-leise">
+				{{ t('meldestelle', 'Off by default. Once a day, timestamp anchors send a single hash value over the deadline events of that day and your licence key to the licence server; no case content and no names. The server signs the time of receipt, so you can later prove when you recorded a deadline event. It does see on which days there were deadline events.') }}
+			</p>
 		</NcSettingsSection>
 
 		<NcSettingsSection v-if="stand"
@@ -93,6 +136,33 @@
 					</NcCheckboxRadioSwitch>
 				</li>
 			</ul>
+		</NcSettingsSection>
+
+		<NcSettingsSection v-if="stand"
+			:name="t('meldestelle', 'Proof of the processing log')"
+			:description="t('meldestelle', 'Every night the app seals the processing log of the previous day with a hash chain. With Plus, each seal also gets a signed timestamp from Nexthosting. Only a hash value is sent, no content.')">
+			<p v-if="stand.nachweis.tage.length">
+				{{ t('meldestelle', 'Last sealed day: {tag}', { tag: stand.nachweis.tage[0].tag }) }}
+				·
+				{{ n('meldestelle', '%n of the last days has a timestamp', '%n of the last days have a timestamp', stand.nachweis.tage.filter(x => x.verankert).length) }}
+			</p>
+			<p v-else class="ms-leise">
+				{{ t('meldestelle', 'No day sealed yet. The first seal follows tonight.') }}
+			</p>
+			<NcNoteCard v-if="stand.nachweis.anker && stand.einstellungen.nachweis_anker && stand.nachweis.fehler" type="warning" :text="t('meldestelle', 'The last timestamp could not be fetched. The app tries again automatically for up to seven days.')" />
+			<NcCheckboxRadioSwitch v-if="stand.nachweis.anker"
+				:model-value="stand.einstellungen.nachweis_anker"
+				type="switch"
+				@update:model-value="(an: boolean) => einstellung('nachweis_anker', an)">
+				{{ t('meldestelle', 'Fetch signed timestamps from Nexthosting (sends the day, a running number and a hash value)') }}
+			</NcCheckboxRadioSwitch>
+			<PlusHinweis v-if="!stand.nachweis.anker" funktion="anker" :text="t('meldestelle', 'Signed timestamps for the daily seal come with Plus.')" />
+			<div class="ms-zeile">
+				<NcButton @click="nachweisPruefen">
+					{{ t('meldestelle', 'Check now') }}
+				</NcButton>
+				<span v-if="nachweisErgebnis" aria-live="polite" :class="nachweisErgebnis.ok ? '' : 'ms-fehlertext'">{{ nachweisErgebnis.text }}</span>
+			</div>
 		</NcSettingsSection>
 
 		<NcSettingsSection v-if="stand" :name="t('meldestelle', 'General')">
@@ -125,7 +195,7 @@
 
 <script setup lang="ts">
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { confirmPassword } from '@nextcloud/password-confirmation'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
@@ -135,27 +205,41 @@ import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, onMounted, reactive, ref } from 'vue'
+import KanalCra from './KanalCra.vue'
 import KanalEinstellungen from './KanalEinstellungen.vue'
 import { beiPlusWechsel } from './plusWechsel.ts'
 import { profilName as profilAnzeigeName } from './profilTexte.ts'
 import { fehlerText, holen, senden } from '../bearbeiter/api.ts'
 import PlusHinweis from '../bearbeiter/PlusHinweis.vue'
-import { rolleText } from '../bearbeiter/texte.ts'
+import { gebietsschema, rolleText } from '../bearbeiter/texte.ts'
 import type { AdminStand } from './typen.ts'
 
 const stand = ref<AdminStand | null>(null)
 const neuName = ref('')
 const neuProfil = ref<{ id: string, label: string } | null>(null)
+const artOptionen = [
+	{ id: 'hinweis', label: t('meldestelle', 'Whistleblowing') },
+	{ id: 'cra', label: t('meldestelle', 'Security vulnerabilities (CRA)') },
+]
+const neuArt = ref(artOptionen[0]!)
 const loeschText = ref('')
 const nutzerTreffer = ref<{ user_id: string, name: string }[]>([])
 const neueRolle = reactive<Record<number, { nutzer: { user_id: string, name: string } | null, rolle: { id: string, label: string } }>>({})
 
 const rollenOptionen = ['bearbeiter', 'vertretung', 'pruefer', 'ausweich'].map((r) => ({ id: r, label: rolleText(r) }))
-const profilOptionen = computed(() => (stand.value?.profile ?? []).map((p) => ({ id: String(p.land), label: profilAnzeigeName(String(p.land), String(p.name)) })))
-const aktive = computed(() => stand.value?.kanaele.filter((k) => k.status !== 'archiv').length ?? 0)
+const alleProfile = computed(() => (stand.value?.profile ?? []).map((p) => ({ id: String(p.land), label: profilAnzeigeName(String(p.land), String(p.name)) })))
+const profilOptionen = computed(() => (stand.value?.profile ?? []).filter((p) => p.land !== 'cra').map((p) => ({ id: String(p.land), label: profilAnzeigeName(String(p.land), String(p.name)) })))
+// Nur Hinweisgeber-Kanäle zählen gegen die Kanal-Grenze; CRA-Kanäle haben ihre eigene Grenze
+const aktive = computed(() => stand.value?.kanaele.filter((k) => k.status !== 'archiv' && k.art !== 'cra').length ?? 0)
+const craKanaele = computed(() => stand.value?.kanaele.filter((k) => k.art === 'cra').length ?? 0)
 
 function profilName(land: string): string {
-	return profilOptionen.value.find((p) => p.id === land)?.label ?? land
+	return alleProfile.value.find((p) => p.id === land)?.label ?? land
+}
+
+function datum(stand: string): string {
+	const d = /^\d{4}-\d{2}-\d{2}$/.test(stand) ? new Date(stand + 'T12:00:00') : null
+	return d ? new Intl.DateTimeFormat(gebietsschema(), { dateStyle: 'medium' }).format(d) : stand
 }
 
 function statusName(s: string): string {
@@ -206,6 +290,40 @@ async function laden() {
 	}
 }
 
+interface NachweisPruefung { tage: number, verankert: number, ohne_beleg: number, geloescht: string[], abweichung: string[], nicht_pruefbar: string[], hinweise: string[], kette_ok: boolean, belegt_bis: string | null }
+
+const nachweisErgebnis = ref<{ ok: boolean, text: string } | null>(null)
+
+async function nachweisPruefen() {
+	try {
+		const p = await senden<NachweisPruefung>('post', '/api/admin/nachweis')
+		const ok = p.kette_ok && p.abweichung.length === 0
+		let text = ok
+			? n('meldestelle', 'In order: %n sealed day checked.', 'In order: %n sealed days checked.', p.tage)
+			: (p.abweichung.length > 0
+				? t('meldestelle', 'Deviation found on: {tage}', { tage: p.abweichung.join(', ') })
+				: t('meldestelle', 'Deviation found: the chain was shortened or its record cannot be read.'))
+		if (p.nicht_pruefbar.length > 0) {
+			text += ' ' + t('meldestelle', 'Some timestamps use a key this version does not know. Update the app.')
+		}
+		if (ok && p.belegt_bis) {
+			text += ' ' + n('meldestelle', '%n day has a valid timestamp, the last one {tag}.', '%n days have a valid timestamp, the last one {tag}.', p.verankert, { tag: p.belegt_bis })
+		} else if (ok && p.tage > 0) {
+			text += ' ' + t('meldestelle', 'Without timestamps the chain is only checked arithmetically.')
+		}
+		if (ok && p.belegt_bis && p.ohne_beleg > 0) {
+			text += ' ' + n('meldestelle', '%n day has no timestamp (before Plus or while the server could not be reached).', '%n days have no timestamp (before Plus or while the server could not be reached).', p.ohne_beleg)
+		}
+		if (ok && p.geloescht.length > 0) {
+			text += ' ' + n('meldestelle', 'On %n day, entries were deleted after the retention period.', 'On %n days, entries were deleted after the retention period.', p.geloescht.length)
+		}
+		nachweisErgebnis.value = { ok, text }
+		await laden()
+	} catch (e) {
+		showError(fehlerText(e))
+	}
+}
+
 async function aktion(fn: () => Promise<unknown>, erfolg: string) {
 	try {
 		await fn()
@@ -226,7 +344,9 @@ function nutzerSuchen(suche: string) {
 
 function kanalAnlegen() {
 	aktion(async () => {
-		await senden('post', '/api/admin/kanal', { name: neuName.value.trim(), profil: neuProfil.value?.id ?? 'eu' })
+		await senden('post', '/api/admin/kanal', neuArt.value.id === 'cra'
+			? { name: neuName.value.trim(), art: 'cra' }
+			: { name: neuName.value.trim(), profil: neuProfil.value?.id ?? 'eu', art: 'hinweis' })
 		neuName.value = ''
 	}, t('meldestelle', 'Channel created'))
 }
@@ -281,6 +401,10 @@ beiPlusWechsel(() => { laden() })
 	overflow-wrap: anywhere;
 }
 
+.ms-fehlertext {
+	color: var(--color-error-text);
+}
+
 .ms-zeile {
 	display: flex;
 	flex-wrap: wrap;
@@ -295,6 +419,16 @@ beiPlusWechsel(() => { laden() })
 
 .ms-leise {
 	color: var(--color-text-maxcontrast);
+}
+
+.ms-art {
+	display: inline-block;
+	font-size: 0.8em;
+	font-weight: normal;
+	padding: 1px 8px;
+	border-radius: var(--border-radius-pill);
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 }
 
 .ms-details summary {

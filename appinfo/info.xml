@@ -8,40 +8,36 @@
 	<id>meldestelle</id>
 	<name>Whistleblowing Channel</name>
 	<summary>Encrypted internal reporting channel for whistleblowers – helps with the EU Directive 2019/1937</summary>
-	<description><![CDATA[An internal reporting channel inside your Nextcloud: a report form that can also accept anonymous reports, a case list for the persons in charge, confirmations of receipt and deadline tracking. It helps you implement the duties of the EU Whistleblower Directive 2019/1937 and of the national laws based on it; country profiles provide deadlines and deletion rules as presets. Not included: a telephone channel, the appointment of the persons in charge, consultation of employee representatives and the investigation itself. Whether your organisation meets its legal duties remains your responsibility. The app provides tools; it is not legal advice.
+	<description><![CDATA[**A secure whistleblowing channel – inside your own Nextcloud.**
 
-## Plus and licence check
+Give employees and partners a safe way to report misconduct, without handing sensitive reports to an outside platform.
 
-The free features work without any connection to us. Plus is a paid subscription from Nexthosting (nexthosting.net) and is unlocked with a key; a 30-day trial can be started directly in the app.
+- 📝 **Reporting page without a Nextcloud account** – named or anonymous
+- 🔑 **Case number and personal code** for the reporter to check for replies later
+- 📋 **Case list for the persons in charge** with status, history and confirmation of receipt
+- 🌍 **Country profiles** (e.g. Germany, Austria) set the legal deadlines
+- 🛡️ **Security vulnerability channel** for the EU Cyber Resilience Act: report form, CVSS assessment and a deadline clock for 24 h / 72 h / 14 days
+- 🏠 **Reports stay on your server** – Nexthosting never sees them
 
-Without a key and without a trial this app sends nothing to us.
-With a key or trial it checks once a day with lizenz.nexthosting.net (server in Germany) and sends only:
-- the key
-- an identifier of this Nextcloud (a hash of the internal instance number and the address; we cannot read the address or the number from it)
-- the address of this Nextcloud (host and path) in plain text, so that your customer account shows where the key is used
-- the app and its version, the Nextcloud version
-- a random number so that the answer belongs to this request
+**Plus** – subscription from Nexthosting, 30-day free trial in the app:
+- ⏰ Deadline tracking with reminders and escalation
+- 💬 Two-way mailbox with the whistleblower
+- 🔐 End-to-end encryption, keys only with the case handlers
+- 👥 Several case handlers, deputies and reviewers
+- 🗑️ Automatic deletion by country profile, profiles kept up to date by Nexthosting
+- 📊 Register export, annual report and statistics
+- 📄 Templates for privacy notice, procedure description and poster
+- 🏢 Several reporting channels, e.g. one per site
+- 🧾 Daily signed timestamp for the processing log
 
-When the trial starts it additionally sends a hash of the address only, so that the trial runs once per address. We do not see the address itself, but we could check whether an address known to us matches.
-Like every request on the internet, our server sees the IP address. The web server log keeps it shortened for at most 7 days; the licence database never stores the IP address, only a checksum of the shortened network (at most 30 days, for trials 12 months).
-The licence check never sends: content, files, user names, email addresses, user counts.
-If our server cannot be reached, Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
+**CRA add-on:** more products, a maintained deadline profile, CSAF 2.0 advisories and a fill-in aid for the reporting platform. The app submits nothing to ENISA or a CSIRT.
 
-## Anonymous usage statistics (off unless you switch it on)
+Helps you implement the EU Whistleblower Directive 2019/1937, national laws and the reporting duties of the Cyber Resilience Act. The app provides tools; it is not legal advice.
 
-Nothing is sent for statistics unless an administrator switches on "Send anonymous usage statistics" in the administration settings of the app; "Show example" there shows exactly what would be sent. When switched on, the app sends at most once a week to lizenz.nexthosting.net:
-- a random identifier created only for this (not derived from this Nextcloud, its address or a key; it can be renewed at any time)
-- the app and its version, the main versions of Nextcloud and PHP, the database type and the default language
-- whether Plus is active
-- the number of users and of objects of this app only as a rough range (for example 11-50)
-- which functions of the app are set up (yes or no)
+**Privacy:** Without a key and without a trial this app sends nothing to us. With a key or trial it checks the licence once a day with lizenz.nexthosting.net (server in Germany) – never reports, files or user names. Timestamps send only a hash value. Anonymous usage statistics stay off unless an admin switches them on. [Details](https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/)
 
-Our server does not store the IP address of this request and deletes the data after 13 months. Switching off stops the sending at once and deletes the identifier.
-
-The administration settings also offer a diagnostic report for support (versions, settings, background jobs, recent errors of the app). It is only shown to the administrator, contains no names, addresses, contents, passwords or keys, and is never sent automatically.
-
-Support: support@nexthosting.net]]></description>
-	<version>0.10.0</version>
+[Prices and ordering](https://nexthosting.net/en/apps/whistleblowing) · [Documentation](https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
+	<version>0.11.0</version>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>
@@ -58,6 +54,7 @@ Support: support@nexthosting.net]]></description>
 	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/fall-bearbeiten.webp</screenshot>
 	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/kanal-einrichten.webp</screenshot>
 	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/eingangsbestaetigung.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/schwachstelle-bewerten.webp</screenshot>
 	<dependencies>
 		<php min-version="8.2"/>
 		<nextcloud min-version="34" max-version="35"/>
@@ -68,6 +65,8 @@ Support: support@nexthosting.net]]></description>
 		<job>OCA\Meldestelle\BackgroundJob\LoeschJob</job>
 		<job>OCA\Meldestelle\BackgroundJob\AufraeumJob</job>
 		<job>OCA\Meldestelle\BackgroundJob\BenachrichtigungJob</job>
+		<job>OCA\Meldestelle\BackgroundJob\CraJob</job>
+		<job>OCA\Meldestelle\BackgroundJob\NachweisJob</job>
 	</background-jobs>
 	<repair-steps>
 		<uninstall>
@@ -79,11 +78,13 @@ Support: support@nexthosting.net]]></description>
 		<command>OCA\Meldestelle\Lizenz\Command\Status</command>
 		<command>OCA\Meldestelle\Lizenz\Command\Setzen</command>
 		<command>OCA\Meldestelle\Lizenz\Command\Pruefen</command>
+		<command>OCA\Meldestelle\Lizenz\Command\InhalteHolen</command>
 		<command>OCA\Meldestelle\Lizenz\Command\Entfernen</command>
 		<command>OCA\Meldestelle\Command\KanalListe</command>
 		<command>OCA\Meldestelle\Command\Loeschlauf</command>
 		<command>OCA\Meldestelle\Command\DatenLoeschen</command>
 		<command>OCA\Meldestelle\Command\Check</command>
+		<command>OCA\Meldestelle\Command\NachweisPruefen</command>
 	</commands>
 	<settings>
 		<admin>OCA\Meldestelle\Settings\AdminSettings</admin>

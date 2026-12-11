@@ -13,10 +13,14 @@ use OCA\Meldestelle\Db\KanalRepo;
 use OCA\Meldestelle\Lizenz\Gratis;
 use OCA\Meldestelle\Plus\Plus;
 use OCA\Meldestelle\Service\CheckDienst;
+use OCA\Meldestelle\Service\CraDienst;
+use OCA\Meldestelle\Service\CraProfil;
+use OCA\Meldestelle\Service\CraServer;
 use OCA\Meldestelle\Service\Fehler;
 use OCA\Meldestelle\Service\KanalDienst;
 use OCA\Meldestelle\Service\Krypto;
 use OCA\Meldestelle\Service\LoeschDienst;
+use OCA\Meldestelle\Service\NachweisDienst;
 use OCA\Meldestelle\Service\ProfilDienst;
 use OCA\Meldestelle\Service\WechselEmpfehlung;
 use OCA\Meldestelle\Settings\AdminSettings;
@@ -57,6 +61,10 @@ class VerwaltungController extends Controller {
 		private IUserManager $nutzer,
 		private IURLGenerator $url,
 		private WechselEmpfehlung $wechsel,
+		private CraDienst $cra,
+		private CraProfil $craProfil,
+		private CraServer $craServer,
+		private ?NachweisDienst $nachweis = null,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -77,7 +85,7 @@ class VerwaltungController extends Controller {
 					'rolle' => $r->rolle, 'status' => $r->status, 'von' => $r->aktivVon, 'bis' => $r->aktivBis];
 			}
 			$kanaele[] = [
-				'id' => $k->id, 'name' => $k->name, 'profil' => $k->profil, 'status' => $k->status,
+				'id' => $k->id, 'name' => $k->name, 'art' => $k->art, 'profil' => $k->profil, 'status' => $k->status,
 				'adresse' => $this->url->getAbsoluteURL($this->url->linkToRoute(Application::APP_ID . '.melder.start', ['kanal' => $k->token])),
 				'ort' => $k->schluesselOrt, 'ort_aw' => $k->ortAw, 'ausweich' => $k->pkAusweich !== null,
 				'notfall' => $k->pkNotfall !== null,
@@ -89,10 +97,19 @@ class VerwaltungController extends Controller {
 		}
 		return new JSONResponse([
 			'kanaele' => $kanaele,
-			'profile' => $this->profile->alle(),
+			// Das CRA-Profil (Hinweise, Checkliste) steht mit in der Liste; die Länderauswahl blendet es aus
+			'profile' => [...$this->profile->alle(), $this->profile->profil(ProfilDienst::CRA)],
 			'grenze' => $this->plus->kanalGrenze(),
+			'cra' => [
+				'plus' => $this->plus->hat('cra'),
+				'grenze' => $this->plus->craProduktGrenze(),
+				'genutzt' => $this->cra->produkteGenutzt(),
+				'profil' => $this->craProfil->profil(),
+				'server' => $this->craServer->an(),
+			],
 			'einstellungen' => $this->einstellungen(),
 			'check' => $this->check->ergebnis(),
+			'nachweis' => $this->nachweisStand(),
 			'sprachen' => KanalDienst::SPRACHEN,
 			'typen' => KanalDienst::STANDARD_TYPEN,
 		]);
@@ -103,12 +120,15 @@ class VerwaltungController extends Controller {
 	 * beim Deaktivieren und bei Upgrades aus. Gelöscht wird nur über „Alle Daten löschen“ (echte Admins) oder
 	 * occ meldestelle:daten-loeschen.
 	 *
-	 * @return array{menue_link: bool, ip_schutz: bool}
+	 * @return array{cra_server: bool, menue_link: bool, ip_schutz: bool, nachweis_anker: bool}
 	 */
 	private function einstellungen(): array {
 		return [
+			'cra_server' => $this->craServer->an(),
 			'menue_link' => $this->appConfig->getValueBool(Application::APP_ID, 'menue_link', false),
 			'ip_schutz' => $this->appConfig->getValueBool(Application::APP_ID, 'ip_schutz', false),
+			// Zeitstempel für den Tagesnachweis holen (Plus „anker“; eigene Übertragung, daher abschaltbar)
+			'nachweis_anker' => $this->appConfig->getValueBool(Application::APP_ID, 'nachweis_anker', true),
 		];
 	}
 
@@ -116,8 +136,8 @@ class VerwaltungController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/admin/kanal')]
 	#[Gratis]
-	public function kanalAnlegen(string $name, string $profil = 'eu'): JSONResponse {
-		$k = $this->kanalDienst->anlegen($name, $profil, $this->uid());
+	public function kanalAnlegen(string $name, string $profil = 'eu', string $art = 'hinweis'): JSONResponse {
+		$k = $this->kanalDienst->anlegen($name, $profil, $this->uid(), $art);
 		return new JSONResponse(['id' => $k->id]);
 	}
 
@@ -185,6 +205,28 @@ class VerwaltungController extends Controller {
 		return new JSONResponse($this->kanalDienst->nutzerSuchen($suche));
 	}
 
+	/** @return array{tage: list<array{tag: string, anzahl: int, verankert: bool}>, anker: bool, fehler: ?string} */
+	private function nachweisStand(): array {
+		return [
+			'tage' => $this->nachweis?->liste(14) ?? [],
+			'anker' => $this->plus->hat('anker'),
+			'fehler' => $this->nachweis?->letzterFehler(),
+		];
+	}
+
+	/** Tagesnachweis des Bearbeitungsprotokolls prüfen (gratis; Anker-Belege mit Plus). Nur Zahlen und Tage, keine Inhalte. */
+	#[UserRateLimit(limit: 10, period: 3600)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/admin/nachweis')]
+	#[Gratis]
+	public function nachweisPruefen(): JSONResponse {
+		if ($this->nachweis === null) {
+			return new JSONResponse(['fehler' => 'nicht_verfuegbar'], 503);
+		}
+		$this->nachweis->siegeln();
+		return new JSONResponse($this->nachweis->pruefen());
+	}
+
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/admin/check')]
 	#[Gratis]
@@ -197,8 +239,11 @@ class VerwaltungController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/admin/einstellungen')]
 	#[Gratis]
-	public function einstellungenSetzen(?bool $menue_link = null, ?bool $ip_schutz = null): JSONResponse {
-		foreach (['menue_link' => $menue_link, 'ip_schutz' => $ip_schutz] as $k => $v) {
+	public function einstellungenSetzen(?bool $menue_link = null, ?bool $ip_schutz = null, ?bool $cra_server = null, ?bool $nachweis_anker = null): JSONResponse {
+		if ($cra_server !== null) {
+			$this->craServer->schalten($cra_server, $this->uid());
+		}
+		foreach (['menue_link' => $menue_link, 'ip_schutz' => $ip_schutz, 'nachweis_anker' => $nachweis_anker] as $k => $v) {
 			if ($v !== null) {
 				$this->appConfig->setValueBool(Application::APP_ID, $k, $v);
 			}

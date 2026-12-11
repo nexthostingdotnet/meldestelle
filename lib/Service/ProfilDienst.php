@@ -9,15 +9,22 @@ namespace OCA\Meldestelle\Service;
 
 use OCA\Meldestelle\Db\Json;
 use OCA\Meldestelle\Db\Kanal;
+use OCA\Meldestelle\Lizenz\Inhalte;
 
 /**
  * Länderprofile (lib/Profil/<land>.json): Fristen, Löschregel, externe Stellen, Checkliste, Kategorien.
  * Vorschläge mit Quelle und Stand, keine Rechtsberatung. Jeder Wert ist je Kanal überschreibbar (Kanal::$fristen).
  *
+ * Mit Plus „fristen“ kommen gepflegte Profile vom Lizenzserver (Inhaltspaket „laenderprofile“, SCHNITTSTELLE 3.15):
+ * Ein Profil daraus gilt, wenn sein Stand nicht älter ist als der mitgelieferte. Ohne Plus, ohne Server oder mit
+ * abgelaufenem Paket gilt das mitgelieferte Profil (herkunft „app“), nie ein leeres.
+ *
  * @psalm-api
  */
 class ProfilDienst {
 	public const LAENDER = ['eu', 'de', 'at', 'fr', 'nl', 'pl', 'it', 'es', 'dk'];
+	/** Profil der CRA-Kanäle (Sicherheitslücken); kein Länderprofil, nur für Kanäle der Art „cra“ */
+	public const CRA = 'cra';
 	public const PROTOKOLL_AB_EINTRAG = 'eintrag';
 	public const PROTOKOLL_AB_FALL = 'fall_loeschung';
 	/**
@@ -31,16 +38,108 @@ class ProfilDienst {
 	/** @var array<string, array<string, mixed>> */
 	private array $cache = [];
 
+	public function __construct(
+		private ?Inhalte $inhalte = null,
+	) {
+	}
+
 	/** @return array<string, mixed> */
 	public function profil(string $land): array {
-		if (!in_array($land, self::LAENDER, true)) {
+		if (!in_array($land, self::LAENDER, true) && $land !== self::CRA) {
 			$land = 'eu';
 		}
 		if (!isset($this->cache[$land])) {
-			$text = file_get_contents(__DIR__ . '/../Profil/' . $land . '.json');
-			$this->cache[$land] = Json::objekt($text === false ? null : $text);
+			$p = self::eingebaut($land);
+			$p['herkunft'] = 'app';
+			$gepflegt = $this->gepflegt($land);
+			/** @var mixed $eigenStand */
+			$eigenStand = $p['stand'] ?? null;
+			if ($gepflegt !== null && is_string($eigenStand) && strcmp((string)$gepflegt['stand'], $eigenStand) >= 0) {
+				$p = self::loeschWerteSichern($gepflegt, $p);
+				$p['herkunft'] = 'plus';
+			}
+			$this->cache[$land] = $p;
 		}
 		return $this->cache[$land];
+	}
+
+	/**
+	 * Prüfung Plus-Server, Befund 6: Ein gepflegtes Profil darf Löschfristen nie verkürzen und die Löschregel nicht
+	 * ändern – sonst löschte ein fehlerhaftes oder untergeschobenes Paket in der nächsten Nacht Meldungen oder Protokoll
+	 * bei allen Kunden, ohne dass ein Admin etwas getan hat. Längere Fristen dürfen kommen (Daten bleiben länger);
+	 * kürzere stellt nur ein Admin im Kanal ein (mit Protokoll und Benachrichtigung). Erinnerungsfristen (Bestätigung,
+	 * Rückmeldung) kommen unverändert.
+	 *
+	 * @param array<string, mixed> $plus
+	 * @param array<string, mixed> $eingebaut
+	 * @return array<string, mixed>
+	 */
+	public static function loeschWerteSichern(array $plus, array $eingebaut): array {
+		/** @var array<string, mixed> $le */
+		$le = is_array($eingebaut['loeschung'] ?? null) ? $eingebaut['loeschung'] : [];
+		/** @var array<string, mixed> $lp */
+		$lp = is_array($plus['loeschung'] ?? null) ? $plus['loeschung'] : [];
+		// Untergrenze: Wert des mitgelieferten Profils, sonst der Standard aus werte()
+		foreach (['jahre' => 3, 'ohne_untersuchung_monate' => 3, 'ausserhalb_monate' => 2] as $k => $standard) {
+			/** @var mixed $minRoh */
+			$minRoh = $le[$k] ?? null;
+			$min = is_int($minRoh) ? $minRoh : $standard;
+			/** @var mixed $lpRoh */
+			$lpRoh = $lp[$k] ?? null;
+			$lp[$k] = is_int($lpRoh) ? max($lpRoh, $min) : $min;
+		}
+		if (array_key_exists('regel', $le)) {
+			/** @psalm-suppress MixedAssignment Wert der Löschregel wird unverändert übernommen */
+			$lp['regel'] = $le['regel'];
+		} else {
+			unset($lp['regel']);
+		}
+		$plus['loeschung'] = $lp;
+		/** @var mixed $pe */
+		$pe = $eingebaut['protokoll_aufbewahrung_jahre'] ?? null;
+		/** @var mixed $pp */
+		$pp = $plus['protokoll_aufbewahrung_jahre'] ?? null;
+		if (!is_int($pe)) {
+			$plus['protokoll_aufbewahrung_jahre'] = null; // eingebaut: Standard der App (10 Jahre) – nicht verkürzen
+		} else {
+			$plus['protokoll_aufbewahrung_jahre'] = is_int($pp) ? max($pp, $pe) : $pe;
+		}
+		if (array_key_exists('protokoll_ab', $eingebaut)) {
+			/** @psalm-suppress MixedAssignment Wert wird unverändert übernommen */
+			$plus['protokoll_ab'] = $eingebaut['protokoll_ab'];
+		} else {
+			unset($plus['protokoll_ab']);
+		}
+		return $plus;
+	}
+
+	/** @return array<string, mixed> mitgeliefertes Profil (lib/Profil/<land>.json) */
+	public static function eingebaut(string $land): array {
+		if (!in_array($land, self::LAENDER, true)) {
+			$land = 'eu';
+		}
+		$text = file_get_contents(__DIR__ . '/../Profil/' . $land . '.json');
+		return Json::objekt($text === false ? null : $text);
+	}
+
+	/**
+	 * Gepflegtes Profil aus dem Inhaltspaket, schon geprüft (Signatur, Bindung, Schema in ProfilPruefung). Ein Fehler
+	 * dort darf das Melden nie stören: dann gilt das mitgelieferte Profil.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function gepflegt(string $land): ?array {
+		try {
+			$paket = $this->inhalte?->aktuell('laenderprofile');
+		} catch (\Throwable) {
+			return null;
+		}
+		$p = is_array($paket) && is_array($paket['laender'] ?? null) ? ($paket['laender'][$land] ?? null) : null;
+		if (!is_array($p) || !ProfilPruefung::profilGueltig($land, $p)) {
+			return null;
+		}
+		/** @var array<string, mixed> $p */
+		return $p;
 	}
 
 	/** @return list<array<string, mixed>> */

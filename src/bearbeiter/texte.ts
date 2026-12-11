@@ -96,6 +96,9 @@ export function aktionText(a: string): string {
 		schluessel_abweichung: t('meldestelle', 'Key mismatch reported'),
 		ausweich: t('meldestelle', 'Alternative contact added'),
 		ausweich_schluessel: t('meldestelle', 'Key of the alternative contact created'),
+		cra_triage: t('meldestelle', 'Vulnerability assessment saved'),
+		cra_uhr: t('meldestelle', 'Deadline clock changed'),
+		cra_server: t('meldestelle', 'Timestamp anchors switched on or off'),
 	} as Record<string, string>)[a] ?? a
 }
 
@@ -141,6 +144,20 @@ export function kanalSchluesselText(schl: string): string {
 		protokoll_jahre: t('meldestelle', 'Protocol retention (years)'),
 		protokoll_ab: t('meldestelle', 'Protocol retention starts'),
 		anonym_pflicht: t('meldestelle', 'Anonymous reports mandatory'),
+		// CRA: Fristuhr und öffentliche Angaben des Kanals
+		art: t('meldestelle', 'Kind'),
+		beginn: t('meldestelle', 'Became aware'),
+		massnahme: t('meldestelle', 'Fix or mitigation available'),
+		fw: t('meldestelle', 'Early warning submitted'),
+		mel: t('meldestelle', 'Notification submitted'),
+		ab: t('meldestelle', 'Final report submitted'),
+		cra_server: t('meldestelle', 'Timestamp anchors'),
+		cra_produkte: t('meldestelle', 'Products'),
+		cra_hersteller: t('meldestelle', 'Manufacturer'),
+		cra_kontakt: t('meldestelle', 'Security contact'),
+		cra_richtlinie: t('meldestelle', 'Disclosure policy'),
+		cra_csaf_ns: t('meldestelle', 'CSAF namespace'),
+		cra_koordinator: t('meldestelle', 'Coordinator (CSIRT)'),
 	} as Record<string, string>)[schl] ?? schl
 }
 
@@ -149,8 +166,12 @@ export function kanalWertText(schl: string, v: unknown): string {
 	if (typeof v === 'boolean') {
 		return v ? t('meldestelle', 'yes') : t('meldestelle', 'no')
 	}
+	if (typeof v === 'number' && ['beginn', 'massnahme', 'fw', 'mel', 'ab'].includes(schl)) {
+		return zeit(v)
+	}
 	const s = String(v)
 	switch (schl) {
+	case 'art': return ({ schwachstelle: t('meldestelle', 'Actively exploited vulnerability'), vorfall: t('meldestelle', 'Severe incident') } as Record<string, string>)[s] ?? s
 	case 'profil': return profilName(s, s)
 	case 'loesch_regel': return loeschRegelText(s)
 	case 'bestaetigung_art':

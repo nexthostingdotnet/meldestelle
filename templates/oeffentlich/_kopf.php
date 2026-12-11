@@ -20,7 +20,7 @@ $namen = ['de' => 'Deutsch', 'en' => 'English', 'pl' => 'Polski', 'fr' => 'Fran�
 	<meta name="robots" content="noindex, nofollow, noarchive">
 	<meta name="referrer" content="no-referrer">
 	<meta name="color-scheme" content="light dark">
-	<title><?php p($_['titel'] ?? $l->t('Report a concern')); ?> – <?php p($_['organisation']); ?></title>
+	<title><?php p($_['titel'] ?? ($kanal->istCra() ? $l->t('Report a security vulnerability') : $l->t('Report a concern'))); ?> – <?php p($_['organisation']); ?></title>
 	<link rel="stylesheet" href="<?php p($_['css']); ?>">
 </head>
 <body>

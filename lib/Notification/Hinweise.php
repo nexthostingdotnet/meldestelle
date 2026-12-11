@@ -78,6 +78,18 @@ class Hinweise implements INotifier {
 					? $l->t('Case %1$s: deadline for %2$s has passed', [$nummer, $art])
 					: $l->n('Case %1$s: deadline for %2$s in %n day', 'Case %1$s: deadline for %2$s in %n days', $tage, [$nummer, $art]));
 				break;
+			case 'cra_frist':
+				$minuten = self::zahl($p, 'minuten');
+				$stufe = match ($p['stufe'] ?? '') {
+					'fruehwarnung' => $l->t('early warning'),
+					'meldung' => $l->t('vulnerability or incident notification'),
+					default => $l->t('final report'),
+				};
+				$notification->setParsedSubject($minuten < 0
+					? $l->t('Case %1$s: the deadline for the %2$s has passed', [$nummer, $stufe])
+					: $l->n('Case %1$s: %2$s due in %n hour', 'Case %1$s: %2$s due in %n hours', max(1, intdiv($minuten + 59, 60)), [$nummer, $stufe]));
+				$notification->setParsedMessage($l->t('Submit it yourself on the reporting platform and then record the time in the case. The app does not send anything to authorities.'));
+				break;
 			case 'loeschung_bald':
 				$anzahl = self::zahl($p, 'anzahl');
 				$notification->setParsedSubject($l->n('%n case will be deleted within 30 days', '%n cases will be deleted within 30 days', $anzahl));
@@ -118,6 +130,10 @@ class Hinweise implements INotifier {
 			case 'regeln_geaendert':
 				$notification->setParsedSubject($l->t('%1$s changed the deletion or protocol rules of channel "%2$s"', [self::text($p, 'von'), $kanal]));
 				$notification->setParsedMessage($l->t('The protocol shows the old and new values. Check it if this was not agreed.'));
+				break;
+			case 'cra_uhr':
+				$notification->setParsedSubject($l->t('%1$s changed the deadline clock of case %2$s in channel "%3$s"', [self::text($p, 'von'), $nummer, $kanal]));
+				$notification->setParsedMessage($l->t('A deadline was ended, moved or marked as submitted. Check the change in the case and in the activity log.'));
 				break;
 			case 'ausserhalb':
 				$notification->setParsedSubject($l->t('%1$s closed case %2$s in channel "%3$s" as outside the scope', [self::text($p, 'von'), $nummer, $kanal]));
@@ -167,7 +183,7 @@ class Hinweise implements INotifier {
 		$teile = explode(':', $objektId);
 		if ($typ === 'fall') {
 			$id = (int)$teile[0];
-		} elseif (in_array($teile[1] ?? '', ['ausschluss', 'ausserhalb'], true) && isset($teile[2])) {
+		} elseif (in_array($teile[1] ?? '', ['ausschluss', 'ausserhalb', 'cra_uhr'], true) && isset($teile[2])) {
 			$id = (int)$teile[2];
 		} else {
 			return null;

@@ -44,10 +44,12 @@ class KanalRepo {
 		return array_map(fn (array $z) => Kanal::ausZeile($z), Zeile::alle($qb->executeQuery()));
 	}
 
-	public function zaehleAktive(): int {
+	/** Nicht archivierte Kanäle einer Art (Standard: Hinweisgeber-Kanäle; nur sie zählen gegen die Plätze der Stufe). */
+	public function zaehleAktive(string $art = Kanal::ART_HINWEIS): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'n'))->from('ms_kanal')
-			->where($qb->expr()->neq('status', $qb->createNamedParameter(Kanal::ARCHIV)));
+			->where($qb->expr()->neq('status', $qb->createNamedParameter(Kanal::ARCHIV)))
+			->andWhere($qb->expr()->eq('art', $qb->createNamedParameter($art)));
 		$z = Zeile::eine($qb->executeQuery());
 		return $z === null ? 0 : Zeile::int($z, 'n');
 	}

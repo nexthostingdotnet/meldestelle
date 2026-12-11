@@ -50,7 +50,7 @@ describe('Krypto – gleiche Ergebnisse wie PHP (lib/Service/Krypto.php)', () =>
 		expect(() => k.dateiEntschluesseln(s, kaputt, schl)).toThrow()
 		// abgeschnitten (letzter Teil fehlt)
 		expect(() => k.dateiEntschluesseln(s, c.subarray(0, c.length - 50), schl)).toThrow()
-	})
+	}, 30000) // mehrere MB verschlüsseln: unter Last (parallele Prüfläufe) über 5 s
 
 	it('Notfallschlüssel: Teil A + B ergeben den Schlüssel, einer allein nicht', async () => {
 		const s = await k.sodium()

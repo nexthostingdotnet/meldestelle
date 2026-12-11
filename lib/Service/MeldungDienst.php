@@ -107,7 +107,7 @@ class MeldungDienst {
 	/**
 	 * Meldung ohne JavaScript (Klartext über TLS).
 	 *
-	 * @param array{kategorie: string, beschreibung: string, wann_wo: string, beteiligte: string, anonym: bool, name: string, kontakt: string, ausweich: bool, gespraech: bool, mail: string} $e
+	 * @param array{kategorie: string, beschreibung: string, wann_wo: string, beteiligte: string, anonym: bool, name: string, kontakt: string, ausweich: bool, gespraech: bool, mail: string, cra?: array{produkt: string, version: string, schritte: string, auswirkung: string, ausgenutzt: string, cvss: string, nennung: bool}|null} $e
 	 * @param list<array{tmp: string, groesse: int}> $dateien
 	 * @return array{nummer: string, code: string, eingang: string, rueckmeldung: string, nicht_bereinigt: int}
 	 */
@@ -123,7 +123,7 @@ class MeldungDienst {
 	}
 
 	/**
-	 * @param array{kategorie: string, beschreibung: string, wann_wo: string, beteiligte: string, anonym: bool, name: string, kontakt: string, ausweich: bool, gespraech: bool, mail: string} $e
+	 * @param array{kategorie: string, beschreibung: string, wann_wo: string, beteiligte: string, anonym: bool, name: string, kontakt: string, ausweich: bool, gespraech: bool, mail: string, cra?: array{produkt: string, version: string, schritte: string, auswirkung: string, ausgenutzt: string, cvss: string, nennung: bool}|null} $e
 	 * @param list<array{tmp: string, groesse: int}> $dateien
 	 * @return array{nummer: string, code: string, eingang: string, rueckmeldung: string, nicht_bereinigt: int}
 	 */
@@ -148,16 +148,17 @@ class MeldungDienst {
 		$zweck = $this->zweck($k, $e['ausweich']);
 		$pk = Krypto::unb64((string)$k->pk($zweck));
 
-		$kopf = Krypto::jsonVerschluesseln(['v' => 1, 'kategorie' => $e['kategorie'], 'titel' => '', 'anonym' => $anonym], $fallSchl);
+		$cra = $k->istCra() ? self::craFelder($k, $e['cra'] ?? null, $anonym) : null;
+		$kopf = Krypto::jsonVerschluesseln(['v' => 1, 'kategorie' => $cra === null ? $e['kategorie'] : '', 'titel' => '', 'anonym' => $anonym] + ($cra === null ? [] : ['art' => 'cra']), $fallSchl);
 		$meldung = Krypto::jsonVerschluesseln([
 			'v' => 1,
 			'beschreibung' => $beschreibung,
-			'wann_wo' => trim($e['wann_wo']),
-			'beteiligte' => trim($e['beteiligte']),
+			'wann_wo' => $cra === null ? trim($e['wann_wo']) : '',
+			'beteiligte' => $cra === null ? trim($e['beteiligte']) : '',
 			'name' => $anonym ? '' : trim($e['name']),
 			'kontakt' => $anonym ? '' : trim($e['kontakt']),
-			'gespraech' => $e['gespraech'],
-		], $fallSchl);
+			'gespraech' => $cra === null && $e['gespraech'],
+		] + ($cra === null ? [] : ['art' => 'cra', 'cra' => $cra]), $fallSchl);
 
 		// Anhänge erst beim Speichern lesen, bereinigen, verschlüsseln und schreiben – eine Datei nach der anderen
 		$anhaenge = [];
@@ -194,6 +195,39 @@ class MeldungDienst {
 			'eingang' => $fall->eingangTag,
 			'rueckmeldung' => (string)$fall->rueckmFaellig,
 			'nicht_bereinigt' => $nichtBereinigt,
+		];
+	}
+
+	/**
+	 * Zusatzfelder einer Meldung im CRA-Kanal (ohne JavaScript). Mit JavaScript baut der Browser dieselbe Struktur.
+	 *
+	 * @param array{produkt: string, version: string, schritte: string, auswirkung: string, ausgenutzt: string, cvss: string, nennung: bool}|null $c
+	 * @return array{produkt: string, version: string, schritte: string, auswirkung: string, ausgenutzt: string, cvss: string, nennung: bool}
+	 */
+	public static function craFelder(Kanal $k, ?array $c, bool $anonym): array {
+		if ($c === null) {
+			throw Fehler::ungueltig('produkt');
+		}
+		$ids = array_map(fn (array $p) => $p['id'] ?? null, $k->einstellungListeObjekte('cra_produkte'));
+		if ($c['produkt'] !== 'andere' && !in_array($c['produkt'], $ids, true)) {
+			throw Fehler::ungueltig('produkt');
+		}
+		if (mb_strlen($c['schritte']) > self::MAX_TEXT) {
+			throw Fehler::ungueltig('schritte');
+		}
+		foreach (['version' => 200, 'auswirkung' => 2000, 'cvss' => 200] as $f => $max) {
+			if (mb_strlen($c[$f]) > $max) {
+				throw Fehler::ungueltig($f);
+			}
+		}
+		return [
+			'produkt' => $c['produkt'],
+			'version' => trim($c['version']),
+			'schritte' => trim($c['schritte']),
+			'auswirkung' => trim($c['auswirkung']),
+			'ausgenutzt' => in_array($c['ausgenutzt'], ['ja', 'nein'], true) ? $c['ausgenutzt'] : 'unbekannt',
+			'cvss' => trim($c['cvss']),
+			'nennung' => !$anonym && $c['nennung'],
 		];
 	}
 
@@ -412,7 +446,8 @@ class MeldungDienst {
 		// Eingangsbestätigung erfolgt sofort auf dem Bildschirm
 		$f->bestaetigtTag = $heute;
 		$f->rueckmFaellig = $this->fristen->rueckmeldungFaellig($heute, $heute, $w);
-		if ($gespraech && $this->plus->hat('fristen')) {
+		// Prüfung CRA-10: CRA-Kanäle kennen kein Gespräch (das Formular hat das Feld nicht, auch ein Admin-Profil ändert das nicht)
+		if ($gespraech && !$k->istCra() && $this->plus->hat('fristen')) {
 			$f->gespraechFaellig = $this->fristen->gespraechFaellig($heute, $w);
 		}
 		$f->letzteVerarbTag = $heute;

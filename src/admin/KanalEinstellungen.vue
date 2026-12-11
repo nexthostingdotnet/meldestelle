@@ -6,7 +6,8 @@
 	<form class="ms-formular" @submit.prevent="speichern">
 		<NcTextField v-model="name" :label="t('meldestelle', 'Name')" />
 		<div class="ms-zeile">
-			<NcSelect v-model="profil"
+			<NcSelect v-if="!istCra"
+				v-model="profil"
 				:options="profilOptionen"
 				:input-label="t('meldestelle', 'Country profile')"
 				:clearable="false"
@@ -19,14 +20,19 @@
 		</div>
 		<div class="ms-profil">
 			<p v-if="profilStand" class="ms-profil__stand">
-				{{ t('meldestelle', 'Country profile as of {stand}: suggestions with sources, not legal advice.', { stand: profilStand }) }}
+				{{ istCra
+					? t('meldestelle', 'Deadline profile as of {stand}: suggestions with sources, not legal advice.', { stand: profilStand })
+					: t('meldestelle', 'Country profile as of {stand}: suggestions with sources, not legal advice.', { stand: profilStand }) }}
+				<template v-if="gewaehltesProfil.herkunft === 'plus'">
+					{{ t('meldestelle', 'Updated through Plus (version {version}).', { version: str(gewaehltesProfil.version) }) }}
+				</template>
 			</p>
 			<NcNoteCard v-for="h in profilHinweise"
 				:key="h.schl"
 				:type="h.warnung ? 'warning' : 'info'"
 				:text="h.text" />
 			<details v-if="profilCheckliste.length" class="ms-profil__liste">
-				<summary>{{ t('meldestelle', 'Introduction checklist of the country profile') }}</summary>
+				<summary>{{ istCra ? t('meldestelle', 'Introduction checklist for vulnerability handling') : t('meldestelle', 'Introduction checklist of the country profile') }}</summary>
 				<ul>
 					<li v-for="c in profilCheckliste" :key="c.schl">
 						{{ c.text }}
@@ -57,7 +63,10 @@
 			:options="sprachOptionen"
 			:multiple="true"
 			:input-label="t('meldestelle', 'Languages of the reporting page')" />
-		<NcTextArea v-model="kategorien" :label="t('meldestelle', 'Own categories (one per line; empty = categories of the country profile)')" rows="4" />
+		<NcTextArea v-if="!istCra"
+			v-model="kategorien"
+			:label="t('meldestelle', 'Own categories (one per line; empty = categories of the country profile)')"
+			rows="4" />
 
 		<h4>{{ t('meldestelle', 'Texts on the reporting page') }}</h4>
 		<NcSelect v-model="textSpracheAuswahl"
@@ -129,7 +138,9 @@ const str = (v: unknown, std = '') => (typeof v === 'string' ? v : std)
 const zahl = (v: unknown, std: number) => String(typeof v === 'number' ? v : std)
 const bool = (v: unknown, std: boolean) => (typeof v === 'boolean' ? v : std)
 
-const profilOptionen = props.profile.map((p) => ({ id: String(p.land), label: profilName(String(p.land), String(p.name)) }))
+const istCra = props.kanal.art === 'cra'
+// CRA-Kanäle haben das feste Profil „cra“; Hinweisgeber-Kanäle wählen nur Länderprofile
+const profilOptionen = props.profile.filter((p) => p.land !== 'cra').map((p) => ({ id: String(p.land), label: profilName(String(p.land), String(p.name)) }))
 const statusOptionen = [
 	{ id: 'aktiv', label: t('meldestelle', 'active') },
 	{ id: 'pause', label: t('meldestelle', 'paused') },
@@ -143,7 +154,7 @@ const textNamen = [
 ]
 
 const name = ref(props.kanal.name)
-const profil = ref(profilOptionen.find((p) => p.id === props.kanal.profil) ?? profilOptionen[0]!)
+const profil = ref(istCra ? { id: 'cra', label: profilName('cra', 'CRA') } : (profilOptionen.find((p) => p.id === props.kanal.profil) ?? profilOptionen[0]!))
 const status = ref(statusOptionen.find((s) => s.id === props.kanal.status) ?? statusOptionen[0]!)
 const organisation = ref(str(e.organisation))
 const stelle = ref(str(e.stelle))
@@ -226,7 +237,7 @@ async function speichern() {
 		await confirmPassword()
 		await senden('put', `/api/admin/kanal/${props.kanal.id}`, {
 			name: name.value.trim(),
-			profil: profil.value.id,
+			...(istCra ? {} : { profil: profil.value.id }),
 			status: status.value.id,
 			einstellungen: {
 				organisation: organisation.value,

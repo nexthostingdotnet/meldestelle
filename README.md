@@ -23,6 +23,12 @@ database stores only a checksum of the shortened network (at most 30 days, for t
 address only. The licence check never sends: content, files, user names, email addresses, user counts. If our server cannot be reached,
 Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
 
+### Maintained content and timestamps (Plus)
+
+With Plus the app fetches **country profiles** (deadlines, deletion rules, external reporting offices, sources) from lizenz.nexthosting.net once a day. The requests use the same fields as the licence check plus the package name and the version the app already has. Each package is signed by Nexthosting; the app checks the signature, that the package is meant for this app, this Nextcloud and this key, and its form before it uses it, and keeps the last good package. If our server cannot be reached the stored package keeps working; if Plus ends the app goes back to its built-in content. Nothing you created (channels, classes, findings) is changed or removed.
+
+The app seals the processing log every night (free, local hash chain). With Plus each daily seal also gets a **signed timestamp** from Nexthosting (can be switched off in the same section). For timestamps the app sends only the day, a running number and a hash value (SHA-256) of the log chain — never content, names or addresses — and stores the signed receipt next to the chain. If the server cannot be reached, the app retries for up to seven days. Check the proof under Administration settings → Whistleblowing Channel or with `occ meldestelle:nachweis`; `occ meldestelle:lizenz:inhalte` shows the state of the packages.
+
 ### Diagnostic report and anonymous usage statistics
 
 Both are in the administration settings of the app (Nextcloud administrators only).

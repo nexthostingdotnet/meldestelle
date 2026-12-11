@@ -78,7 +78,9 @@ class MelderSeite {
 			'sprache' => $sprache,
 			'sprachen' => $k->einstellungListe('sprachen'),
 			'kanal' => $k,
-			'organisation' => (string)$k->einstellung('organisation', '') ?: $this->theming->getName(),
+			// CRA-Kanal: Produkte des eingetragenen Herstellers (wie im Advisory), sonst Organisation bzw. Instanzname
+			'organisation' => ($k->istCra() ? (string)$k->einstellung('cra_hersteller', '') : '')
+				?: ((string)$k->einstellung('organisation', '') ?: $this->theming->getName()),
 			'css' => $this->url->linkTo(Application::APP_ID, 'css/meldestelle-melder.css') . '?v=' . $version,
 			'js' => $this->url->linkTo(Application::APP_ID, 'js/meldestelle-melder.mjs') . '?v=' . $version,
 			'farbe' => $this->theming->getColorPrimary(),
@@ -96,6 +98,8 @@ class MelderSeite {
 			// Prüfung 6 Nr. 132: Wer im selben Browser bei Nextcloud angemeldet ist, ist nicht anonym (Nextcloud schreibt die
 			// Aktivität der Sitzung fort). Die Seiten warnen dann deutlich; gespeichert wird davon nichts.
 			'angemeldet' => $this->session->isLoggedIn(),
+			// CRA-Kanal: Link zur Offenlegungsrichtlinie (nur https, geprüft in KanalDienst)
+			'richtlinie' => $k->istCra() && is_string($k->einstellung('cra_richtlinie', '')) ? (string)$k->einstellung('cra_richtlinie', '') : '',
 		];
 		$antwort = new StilleSeite(Application::APP_ID, 'oeffentlich/' . $vorlage, array_merge($basis, $daten), TemplateResponse::RENDER_AS_BLANK);
 		$antwort->setStatus($status);

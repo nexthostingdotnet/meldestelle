@@ -44,6 +44,7 @@ class FallDienst {
 		private IUserManager $nutzer,
 		private SchluesselDienst $schluessel,
 		private AusschlussAntrag $antraege,
+		private CraDienst $cra,
 	) {
 	}
 
@@ -78,6 +79,7 @@ class FallDienst {
 		$daten['melder_zugang'] = $f->melderAuth !== null;
 		$daten['mail_hinweis'] = $f->mailHinweis !== null;
 		$daten['verlaengerung_max'] = $this->fristen->verlaengerungBis($f, $this->profile->werte($k));
+		$daten['cra'] = $k->istCra() ? $this->cra->fallDaten($f) : null;
 		if ($f->ungelesen && $this->zugriff->darfFall($uid, $f, 'bearbeiten')) {
 			$f->ungelesen = false;
 			$this->faelle->speichern($f);
@@ -116,6 +118,7 @@ class FallDienst {
 			'ampel' => $this->plus->hat('fristen') ? $this->fristen->ampel($f, $w, $this->zugriff->heute()) : null,
 			'rechte' => array_values(array_filter(ZugriffDienst::FALL_RECHTE, fn (string $r) => $this->zugriff->darfFall($uid, $f, $r))),
 			'nur_freigabe' => $nurFreigabe,
+			'cra_uhr' => $k->istCra() ? $this->cra->uhr($f) : null,
 		];
 	}
 

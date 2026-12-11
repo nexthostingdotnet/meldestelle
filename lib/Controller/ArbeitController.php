@@ -100,6 +100,16 @@ class ArbeitController extends Controller {
 				'kategorien' => $this->kategorien->fuerKanal($k, $this->l),
 				'bearbeiter' => $this->mitglieder($k),
 				'sprachen' => $k->einstellungListe('sprachen'),
+				'art' => $k->art,
+				// CRA-Kanal: Angaben für Triage und Exporte (ENISA-Ausfüllhilfe, CSAF) im Browser
+				'cra' => $k->istCra() ? [
+					'produkte' => $k->einstellungListeObjekte('cra_produkte'),
+					'hersteller' => (string)$k->einstellung('cra_hersteller', ''),
+					'kontakt' => (string)$k->einstellung('cra_kontakt', ''),
+					'csaf_ns' => (string)$k->einstellung('cra_csaf_ns', ''),
+					'koordinator' => (string)$k->einstellung('cra_koordinator', ''),
+					'offenlegung_tage' => $k->einstellungInt('cra_offenlegung_tage', 90),
+				] : null,
 			];
 		}
 		$mein = $this->schluessel->meiner($uid);

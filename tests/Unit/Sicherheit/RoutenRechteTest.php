@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\Meldestelle\Tests\Unit\Sicherheit;
 
 use OCA\Meldestelle\Controller\ArbeitController;
+use OCA\Meldestelle\Controller\CraController;
 use OCA\Meldestelle\Controller\FallController;
 use OCA\Meldestelle\Controller\MelderController;
 use OCA\Meldestelle\Controller\SeiteController;
@@ -58,6 +59,8 @@ class RoutenRechteTest extends TestCase {
 		'FallController::detail GET /api/faelle/{id}' => self::NUTZER,
 		'FallController::vonHand POST /api/faelle' => self::NUTZER,
 		'FallController::status POST /api/faelle/{id}/status' => self::NUTZER,
+		'CraController::triage POST /api/faelle/{id}/cra/triage' => self::NUTZER,
+		'CraController::uhr POST /api/faelle/{id}/cra/uhr' => self::NUTZER,
 		'FallController::ausserhalb POST /api/faelle/{id}/ausserhalb' => self::NUTZER,
 		'FallController::kopf POST /api/faelle/{id}/kopf' => self::NUTZER,
 		'FallController::eintrag POST /api/faelle/{id}/eintrag' => self::NUTZER,
@@ -109,12 +112,14 @@ class RoutenRechteTest extends TestCase {
 		'VerwaltungController::rolleEntfernen DELETE /api/admin/kanal/{id}/rolle/{rolle}' => self::ADMIN,
 		'VerwaltungController::nutzer GET /api/admin/nutzer' => self::ADMIN,
 		'VerwaltungController::check POST /api/admin/check' => self::ADMIN,
+		'VerwaltungController::nachweisPruefen POST /api/admin/nachweis' => self::ADMIN,
 		'VerwaltungController::einstellungenSetzen POST /api/admin/einstellungen' => self::ADMIN,
 		'VerwaltungController::datenLoeschen POST /api/admin/daten-loeschen' => self::ADMIN,
 	];
 
 	/** Kritische Aktionen: Nextcloud fragt erneut nach dem Passwort. */
 	private const PASSWORT = [
+		'CraController::uhr',
 		'FallController::loeschen',
 		'FallController::ausserhalb',
 		'FallController::eintragLoeschen',
@@ -140,7 +145,7 @@ class RoutenRechteTest extends TestCase {
 	/** @return array<string, array{0: \ReflectionMethod, 1: string}> */
 	private static function gefunden(): array {
 		$aus = [];
-		foreach ([MelderController::class, SeiteController::class, FallController::class, ArbeitController::class, VerwaltungController::class] as $klasse) {
+		foreach ([MelderController::class, SeiteController::class, FallController::class, ArbeitController::class, VerwaltungController::class, CraController::class] as $klasse) {
 			foreach ((new \ReflectionClass($klasse))->getMethods(\ReflectionMethod::IS_PUBLIC) as $m) {
 				foreach ($m->getAttributes(FrontpageRoute::class) as $a) {
 					/** @var array{verb?: string, url?: string} $arg */
@@ -272,7 +277,7 @@ class RoutenRechteTest extends TestCase {
 		$echt = str_starts_with($klasse, 'OCA\\Meldestelle\\Controller\\') || str_starts_with($klasse, 'OCA\\Meldestelle\\Service\\')
 			&& !in_array($klasse, ['OCA\\Meldestelle\\Service\\Benachrichtigung', 'OCA\\Meldestelle\\Service\\AnhangSpeicher', 'OCA\\Meldestelle\\Service\\MelderSeite',
 				// braucht IDBConnection (deren Attrappe zieht Doctrine nach, das es im Unit-Test nicht gibt)
-				'OCA\\Meldestelle\\Service\\LoeschDienst'], true);
+				'OCA\\Meldestelle\\Service\\LoeschDienst', 'OCA\\Meldestelle\\Service\\CraServer'], true);
 		if (!$echt) {
 			return $this->teile[$klasse] = $this->createMock($klasse);
 		}

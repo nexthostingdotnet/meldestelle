@@ -113,7 +113,12 @@ class MelderController extends Controller {
 		if ($k->status !== Kanal::AKTIV) {
 			return $this->seite->seite('pause', $k, $s, []);
 		}
-		return $this->seite->seite('formular', $k, $s, $this->formularDaten($k));
+		return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k));
+	}
+
+	/** Formular je Kanal-Art: Hinweisgeber oder Sicherheitslücke (CRA). */
+	private static function vorlage(Kanal $k): string {
+		return $k->istCra() ? 'formular_cra' : 'formular';
 	}
 
 	/** @return array<string, mixed> */
@@ -131,6 +136,8 @@ class MelderController extends Controller {
 			'anhang_summe_mb' => intdiv(MeldungDienst::summeGrenze($k), 1048576),
 			'anonym' => $k->einstellungBool('anonym', true),
 			'ohne_js' => $k->einstellungBool('ohne_js', true),
+			'produkte' => $k->istCra() ? array_map(fn (array $p) => ['id' => is_string($p['id'] ?? null) ? $p['id'] : '', 'name' => is_string($p['name'] ?? null) ? $p['name'] : ''], $k->einstellungListeObjekte('cra_produkte')) : [],
+			'dank' => $k->istCra() && $k->einstellungBool('cra_dank', true),
 		];
 	}
 
@@ -146,11 +153,11 @@ class MelderController extends Controller {
 		$dateien = $this->dateien('anhang');
 		if (!$k->einstellungBool('ohne_js', true) || $this->text('website') !== '' || !$this->meldung->markeGueltig($k, $this->text('marke'))) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite('formular', $k, $s, $this->formularDaten($k) + ['fehler' => 'marke'], Http::STATUS_BAD_REQUEST);
+			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => 'marke'], Http::STATUS_BAD_REQUEST);
 		}
 		if (!$this->meldung->drosselOk($k)) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite('formular', $k, $s, $this->formularDaten($k) + ['fehler' => 'drossel'], Http::STATUS_TOO_MANY_REQUESTS);
+			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => 'drossel'], Http::STATUS_TOO_MANY_REQUESTS);
 		}
 		try {
 			$erg = $this->meldung->ohneJs($k, [
@@ -164,10 +171,19 @@ class MelderController extends Controller {
 				'ausweich' => $this->text('ausweich') === '1',
 				'gespraech' => $this->text('gespraech') === '1',
 				'mail' => $this->text('mail'),
+				'cra' => $k->istCra() ? [
+					'produkt' => $this->text('produkt'),
+					'version' => $this->text('version'),
+					'schritte' => $this->text('schritte'),
+					'auswirkung' => $this->text('auswirkung'),
+					'ausgenutzt' => $this->text('ausgenutzt'),
+					'cvss' => $this->text('cvss'),
+					'nennung' => $this->text('nennung') === '1',
+				] : null,
 			], $dateien);
 		} catch (Fehler $f) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite('formular', $k, $s, $this->formularDaten($k) + ['fehler' => $f->kuerzel], Http::STATUS_BAD_REQUEST);
+			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => $f->kuerzel], Http::STATUS_BAD_REQUEST);
 		}
 		return $this->seite->seite('danke', $k, $s, $erg);
 	}

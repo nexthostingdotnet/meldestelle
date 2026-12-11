@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Lizenzpaket 1.0.0 – erzeugt aus pakete/lizenz/ui/plusTexte.ts, nicht hier ändern (node ops/lizenz-kopieren.mjs)
+// Lizenzpaket 1.1.0 – erzeugt aus pakete/lizenz/ui/plusTexte.ts, nicht hier ändern (node ops/lizenz-kopieren.mjs)
 //
 // Ein Satz je Fehler- bzw. Ablehnungsgrund (Quelltexte Englisch, übersetzt über l10n-quelle). Gründe siehe
 // docs/SCHNITTSTELLE.md (grund) und LizenzFehler im PHP-Teil.
@@ -84,6 +84,29 @@ export function hinweisText(hinweis: string): string {
 		return t('meldestelle', 'Please update this app soon.')
 	default:
 		return ''
+	}
+}
+
+/** Anzeigename eines Inhaltspakets; unbekannte Pakete mit ihrem Namen */
+export function inhaltName(paket: string): string {
+	switch (paket) {
+	case 'laenderprofile': return t('meldestelle', 'Country profiles')
+	case 'codelisten': return t('meldestelle', 'Code lists')
+	case 'aufbewahrung': return t('meldestelle', 'Retention suggestions')
+	default: return paket
+	}
+}
+
+/** Zustand eines Inhaltspakets in einem Satz */
+export function inhaltZustand(i: { zustand: string, version: number | null, stand: string | null }): string {
+	const werte = { version: String(i.version ?? ''), stand: datum(i.stand) }
+	switch (i.zustand) {
+	case 'aktuell': return t('meldestelle', 'up to date (version {version} of {stand})', werte)
+	case 'veraltet': return t('meldestelle', 'in use (version {version} of {stand}), a newer check is due', werte)
+	case 'abgelaufen': return t('meldestelle', 'not renewed for too long, the built-in content is used')
+	case 'ohne_plus': return t('meldestelle', 'not included, the built-in content is used')
+	case 'ungueltig': return t('meldestelle', 'stored copy failed the check, it will be fetched again')
+	default: return t('meldestelle', 'not fetched yet, the built-in content is used')
 	}
 }
 

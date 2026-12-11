@@ -86,6 +86,13 @@
 				</dl>
 			</section>
 
+			<CraTriage v-if="fall.cra"
+				:fall="fall"
+				:kanal="kanal"
+				:fall-schl="fallSchl"
+				:meldung="craMeldung"
+				@geaendert="craGeaendert" />
+
 			<section v-if="darf('bearbeiten')" class="ms-block">
 				<h3>{{ t('meldestelle', 'Status') }}</h3>
 				<div class="ms-zeile">
@@ -138,6 +145,27 @@
 								{{ e.meldung.beschreibung }}
 							</p>
 							<dl class="ms-daten">
+								<template v-if="e.meldung.art === 'cra' && e.meldung.cra">
+									<dt>{{ t('meldestelle', 'Product') }}</dt><dd>{{ produktName(e.meldung.cra.produkt) }}</dd>
+									<template v-if="e.meldung.cra.version">
+										<dt>{{ t('meldestelle', 'Version') }}</dt><dd>{{ e.meldung.cra.version }}</dd>
+									</template>
+									<template v-if="e.meldung.cra.schritte">
+										<dt>{{ t('meldestelle', 'Steps to reproduce') }}</dt><dd class="ms-text">
+											{{ e.meldung.cra.schritte }}
+										</dd>
+									</template>
+									<template v-if="e.meldung.cra.auswirkung">
+										<dt>{{ t('meldestelle', 'Impact') }}</dt><dd>{{ e.meldung.cra.auswirkung }}</dd>
+									</template>
+									<dt>{{ t('meldestelle', 'Actively exploited') }}</dt><dd>{{ jaNein(e.meldung.cra.ausgenutzt) }}</dd>
+									<template v-if="e.meldung.cra.cvss">
+										<dt>CVSS</dt><dd>{{ e.meldung.cra.cvss }}</dd>
+									</template>
+									<template v-if="e.meldung.cra.nennung">
+										<dt>{{ t('meldestelle', 'Credit') }}</dt><dd>{{ t('meldestelle', 'Reporter wants to be credited by name') }}</dd>
+									</template>
+								</template>
 								<template v-if="e.meldung.wann_wo">
 									<dt>{{ t('meldestelle', 'When and where') }}</dt><dd>{{ e.meldung.wann_wo }}</dd>
 								</template>
@@ -333,6 +361,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import axios from '@nextcloud/axios'
 import { strToU8, zipSync } from 'fflate'
 import { computed, ref, watch } from 'vue'
+import CraTriage from './CraTriage.vue'
 import Entsperren from './Entsperren.vue'
 import PlusHinweis from './PlusHinweis.vue'
 import { bereinigen, sichererName } from '../bereinigung/bereinigung.ts'
@@ -406,6 +435,30 @@ function name(uid: string): string {
 
 function kategorieText(wert: string): string {
 	return kanal.value?.kategorien.find((x) => x.wert === wert)?.text ?? wert
+}
+
+function produktName(id: string): string {
+	return id === 'andere' ? t('meldestelle', 'Other product') : (kanal.value?.cra?.produkte.find((p) => p.id === id)?.name ?? id)
+}
+
+function jaNein(w: string): string {
+	return ({ ja: t('meldestelle', 'yes'), nein: t('meldestelle', 'no'), unbekannt: t('meldestelle', 'unknown') } as Record<string, string>)[w] ?? w
+}
+
+/** Angaben der ersten Meldung (Vorbelegung der Triage) */
+const craMeldung = computed(() => eintraege.value.find((e) => e.meldung?.art === 'cra')?.meldung?.cra ?? null)
+
+/** Nach Änderungen an Uhr oder Triage nur die CRA-Daten neu holen (ohne Ladeanzeige, ungesicherte Eingaben bleiben) */
+async function craGeaendert() {
+	emit('geaendert')
+	try {
+		const neu = await holen<FallDetail>(`/api/faelle/${props.id}`)
+		if (fall.value && neu.id === fall.value.id) {
+			fall.value = { ...fall.value, cra: neu.cra, ampel: neu.ampel }
+		}
+	} catch (e) {
+		showError(fehlerText(e))
+	}
 }
 
 function bereinigtText(s: string): string {

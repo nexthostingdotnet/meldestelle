@@ -28,7 +28,7 @@ class Funktionen implements FunktionenQuelle {
 	#[\Override]
 	public function plusFunktionen(): array {
 		return [
-			'fristen' => $this->l->t('Deadline tracking with reminders and escalation'),
+			'fristen' => $this->l->t('Deadline tracking with reminders and escalation, country profiles kept up to date'),
 			'rueckkanal' => $this->l->t('Two-way mailbox with the reporter'),
 			'rollen' => $this->l->t('Several case handlers, deputies and reviewers'),
 			'e2e' => $this->l->t('End-to-end encryption (keys only with case handlers)'),
@@ -36,6 +36,8 @@ class Funktionen implements FunktionenQuelle {
 			'berichte' => $this->l->t('Register export, annual report and statistics'),
 			'vorlagen' => $this->l->t('Template generator (privacy notice, procedure, poster)'),
 			'kanaele' => $this->l->t('Several reporting channels'),
+			'anker' => $this->l->t('Tamper-evident processing record with a daily signed timestamp'),
+			'cra' => $this->l->t('CRA add-on: maintained signed deadline profile, timestamp anchors and more products'),
 		];
 	}
 

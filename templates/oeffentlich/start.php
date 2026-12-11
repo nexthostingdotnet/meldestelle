@@ -13,9 +13,18 @@ $kanal = $_['kanal'];
 $begruessung = $kanal->text('begruessung', $_['sprache']);
 print_unescaped($this->inc('oeffentlich/_kopf'));
 ?>
+<?php if ($kanal->istCra()): ?>
+<h1><?php p($l->t('Report a security vulnerability')); ?></h1>
+<?php else: ?>
 <h1><?php p($l->t('Report a concern')); ?></h1>
+<?php endif; ?>
 <?php if ($begruessung !== ''): ?>
 	<p class="ms-vor ms-einleitung"><?php p($begruessung); ?></p>
+<?php elseif ($kanal->istCra()): ?>
+	<p class="ms-einleitung"><?php p($l->t('Here you can report security vulnerabilities in products of %s – encrypted and, if you wish, anonymously. You receive a case number and a code to follow up on your report.', [$_['organisation']])); ?></p>
+	<?php if ($_['richtlinie'] !== ''): ?>
+		<p><a href="<?php p($_['richtlinie']); ?>" rel="noopener noreferrer" target="_blank"><?php p($l->t('Read our vulnerability disclosure policy')); ?></a></p>
+	<?php endif; ?>
 <?php else: ?>
 	<?php if ($kanal->einstellungBool('anonym', true)): ?>
 		<p class="ms-einleitung"><?php p($l->t('Here you can report violations of the law or serious misconduct in %s – confidentially and, if you wish, anonymously.', [$_['organisation']])); ?></p>

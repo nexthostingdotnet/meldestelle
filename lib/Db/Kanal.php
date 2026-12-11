@@ -19,10 +19,15 @@ class Kanal {
 	public const ARCHIV = 'archiv';
 	public const ORT_SERVER = 'server';
 	public const ORT_BEARBEITER = 'bearbeiter';
+	/** Art: Hinweisgeber (Richtlinie 2019/1937, alle Kanäle bis 0.10) oder Sicherheitslücken (CRA, Verordnung 2024/2847) */
+	public const ART_HINWEIS = 'hinweis';
+	public const ART_CRA = 'cra';
+	public const ARTEN = [self::ART_HINWEIS, self::ART_CRA];
 
 	public int $id = 0;
 	public string $token = '';
 	public string $name = '';
+	public string $art = self::ART_HINWEIS;
 	public string $profil = 'eu';
 	public string $status = self::AKTIV;
 	public string $schluesselOrt = self::ORT_SERVER;
@@ -48,6 +53,7 @@ class Kanal {
 		$k->id = Zeile::int($z, 'id');
 		$k->token = Zeile::str($z, 'token');
 		$k->name = Zeile::str($z, 'name');
+		$k->art = Zeile::str($z, 'art') === self::ART_CRA ? self::ART_CRA : self::ART_HINWEIS;
 		$k->profil = Zeile::str($z, 'profil');
 		$k->status = Zeile::str($z, 'status');
 		$k->schluesselOrt = Zeile::str($z, 'schluessel_ort');
@@ -72,6 +78,7 @@ class Kanal {
 		return [
 			'token' => $this->token,
 			'name' => $this->name,
+			'art' => $this->art,
 			'profil' => $this->profil,
 			'status' => $this->status,
 			'schluessel_ort' => $this->schluesselOrt,
@@ -89,6 +96,10 @@ class Kanal {
 			'created_at' => $this->createdAt,
 			'updated_at' => $this->updatedAt,
 		];
+	}
+
+	public function istCra(): bool {
+		return $this->art === self::ART_CRA;
 	}
 
 	/** Öffentlicher Schlüssel und Generation für einen Zweck (kanal|ausweich). */
@@ -130,6 +141,23 @@ class Kanal {
 		/** @var mixed $e */
 		foreach ($v as $e) {
 			if (is_string($e) && $e !== '') {
+				$aus[] = $e;
+			}
+		}
+		return $aus;
+	}
+
+	/** @return list<array<string, mixed>> Liste von Objekten (z. B. cra_produkte); anderes wird übersprungen */
+	public function einstellungListeObjekte(string $name): array {
+		$v = $this->einstellung($name, []);
+		if (!is_array($v)) {
+			return [];
+		}
+		$aus = [];
+		/** @var mixed $e */
+		foreach ($v as $e) {
+			if (is_array($e)) {
+				/** @var array<string, mixed> $e */
 				$aus[] = $e;
 			}
 		}

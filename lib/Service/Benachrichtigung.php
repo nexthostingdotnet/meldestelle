@@ -173,6 +173,15 @@ class Benachrichtigung {
 		$this->senden($this->ohneAusgeschlossene($f, $an), 'frist', ['nummer' => $f->nummer, 'art' => $art, 'tage' => $tage], 'fall', $f->id . ':' . $art);
 	}
 
+	/**
+	 * CRA-Fristuhr: Stufe (fruehwarnung|meldung|abschluss) läuft in $minuten ab (negativ: überschritten).
+	 *
+	 * @param list<string> $an
+	 */
+	public function craFrist(array $an, Fall $f, string $stufe, int $minuten): void {
+		$this->senden($this->ohneAusgeschlossene($f, $an), 'cra_frist', ['nummer' => $f->nummer, 'stufe' => $stufe, 'minuten' => $minuten], 'fall', $f->id . ':cra_' . $stufe);
+	}
+
 	public function loeschungBald(Kanal $k, int $anzahl): void {
 		$this->senden($this->empfaenger($k, 'kanal', [Rolle::BEARBEITER]), 'loeschung_bald', ['anzahl' => $anzahl], 'kanal', $k->id . ':loeschung');
 	}
@@ -214,6 +223,15 @@ class Benachrichtigung {
 	public function ausserhalb(Kanal $k, Fall $f, string $von): void {
 		$an = $this->fallEmpfaenger($k, $f, $von);
 		$this->senden($an, 'ausserhalb', ['kanal' => $k->name, 'nummer' => $f->nummer, 'von' => $von, 'datum' => $f->loeschenAb ?? ''], 'kanal', $k->id . ':ausserhalb:' . $f->id . ':' . $this->zeit->getTime());
+	}
+
+	/**
+	 * CRA-Fristuhr beendet oder verlängert (Prüfung CRA-1): Beginn/Abhilfe gelöscht oder später, Art gewechselt, Stufe als
+	 * übermittelt eingetragen oder gelöscht. An alle Zuständigen und Admins ohne Auslöser und ohne Ausgeschlossene.
+	 */
+	public function craUhr(Kanal $k, Fall $f, string $von): void {
+		$an = $this->fallEmpfaenger($k, $f, $von);
+		$this->senden($an, 'cra_uhr', ['kanal' => $k->name, 'nummer' => $f->nummer, 'von' => $von], 'kanal', $k->id . ':cra_uhr:' . $f->id . ':' . $this->zeit->getTime());
 	}
 
 	/**

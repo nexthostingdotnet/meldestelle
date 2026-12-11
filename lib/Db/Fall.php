@@ -53,6 +53,15 @@ class Fall {
 	/** anonymisierter Statistik-Rest (Jahr, Kategorie-Schlüssel, Ergebnis), vom Browser beim Abschluss geliefert */
 	public ?string $rest = null;
 	public int $updatedAt = 0;
+	/** CRA-Kanal: Triage als Chiffrat (Fallschlüssel); Zeitpunkte der Fristuhr in Unix-Sekunden */
+	public ?string $cra = null;
+	public ?string $craArt = null;
+	public ?int $craBeginn = null;
+	public ?int $craMassnahme = null;
+	public ?int $craFw = null;
+	public ?int $craMel = null;
+	public ?int $craAb = null;
+	public ?string $craErinnert = null;
 
 	/** @param array<string, mixed> $z */
 	public static function ausZeile(array $z): self {
@@ -86,6 +95,14 @@ class Fall {
 		$f->erinnert = Zeile::strN($z, 'erinnert');
 		$f->rest = Zeile::strN($z, 'rest');
 		$f->updatedAt = Zeile::int($z, 'updated_at');
+		$f->cra = Zeile::strN($z, 'cra');
+		$f->craArt = Zeile::strN($z, 'cra_art');
+		$f->craBeginn = Zeile::intN($z, 'cra_beginn');
+		$f->craMassnahme = Zeile::intN($z, 'cra_massnahme');
+		$f->craFw = Zeile::intN($z, 'cra_fw');
+		$f->craMel = Zeile::intN($z, 'cra_mel');
+		$f->craAb = Zeile::intN($z, 'cra_ab');
+		$f->craErinnert = Zeile::strN($z, 'cra_erinnert');
 		return $f;
 	}
 
@@ -120,6 +137,14 @@ class Fall {
 			'erinnert' => $this->erinnert,
 			'rest' => $this->rest,
 			'updated_at' => $this->updatedAt,
+			'cra' => $this->cra,
+			'cra_art' => $this->craArt,
+			'cra_beginn' => $this->craBeginn,
+			'cra_massnahme' => $this->craMassnahme,
+			'cra_fw' => $this->craFw,
+			'cra_mel' => $this->craMel,
+			'cra_ab' => $this->craAb,
+			'cra_erinnert' => $this->craErinnert,
 		];
 	}
 

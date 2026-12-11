@@ -17,6 +17,7 @@ use OCA\Meldestelle\Service\AnhangSpeicher;
 use OCA\Meldestelle\Service\AusschlussAntrag;
 use OCA\Meldestelle\Service\Benachrichtigung;
 use OCA\Meldestelle\Service\Bereinigung;
+use OCA\Meldestelle\Service\CraDienst;
 use OCA\Meldestelle\Service\DrosselDienst;
 use OCA\Meldestelle\Service\FallDienst;
 use OCA\Meldestelle\Service\FristDienst;
@@ -193,7 +194,7 @@ class FachlogikTest extends TestCase {
 		$d = new FallDienst($zugriff, $faelle, $kanaele, new ProfilDienst(), new FristDienst(), new LoeschRegel(), $loeschen,
 			$this->createMock(AnhangSpeicher::class), $this->createMock(ProtokollDienst::class), $this->createMock(Benachrichtigung::class),
 			$this->createMock(Plus::class), $this->createMock(ITimeFactory::class), $this->createMock(IUserManager::class), $this->createMock(SchluesselDienst::class),
-			$this->createMock(AusschlussAntrag::class));
+			$this->createMock(AusschlussAntrag::class), $this->createMock(CraDienst::class));
 		$d->exportiert('anna', 5);
 		self::assertSame('2029-01-10', $f->letzteVerarbTag);
 		self::assertSame('2034-01-10', $f->loeschenAb);

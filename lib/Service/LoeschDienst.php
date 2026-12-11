@@ -25,7 +25,8 @@ use OCP\IDBConnection;
  */
 class LoeschDienst {
 	public const TABELLEN = ['ms_kanal', 'ms_bearbeiter', 'ms_nutzer_schl', 'ms_kanal_schl', 'ms_fall', 'ms_fall_schl', 'ms_eintrag', 'ms_anhang',
-		'ms_ausschluss', 'ms_freigabe', 'ms_protokoll', 'ms_loeschprot', 'ms_postfach_sitz', 'ms_drossel'];
+		'ms_ausschluss', 'ms_freigabe', 'ms_protokoll', 'ms_loeschprot', 'ms_postfach_sitz', 'ms_drossel', 'ms_cra_anker',
+		'ms_nachweis', 'ms_nachweis_eintrag'];
 	/** Protokoll-Aufbewahrung ohne Profilwert (Jahre ab Eintrag). */
 	public const PROTOKOLL_JAHRE = 10;
 	/** Bei Aufbewahrung ab Fall-Löschung: Einträge ohne Fallbezug oder ohne bekannten Löschtag (Jahre ab Eintrag). */
@@ -42,6 +43,7 @@ class LoeschDienst {
 		private ITimeFactory $zeit,
 		private IDBConnection $db,
 		private IAppConfig $appConfig,
+		private ?NachweisDienst $nachweis = null,
 	) {
 	}
 
@@ -169,6 +171,8 @@ class LoeschDienst {
 			$qb = $this->db->getQueryBuilder();
 			$qb->delete($t)->executeStatement();
 		}
+		// sonst meldete die Prüfung danach „Quittungen entfernt“ für die neue, leere Kette
+		$this->nachweis?->verzeichnisLoeschen();
 		$this->appZustandLoeschen();
 	}
 

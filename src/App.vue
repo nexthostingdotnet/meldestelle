@@ -30,7 +30,13 @@
 						<span class="ms-punkt" :class="'ms-punkt--' + (f.ampel?.ampel ?? 'aus')" :title="ampelText(f)" />
 					</template>
 					<template #counter>
-						<span class="ms-leise">{{ statusText(f.status) }}</span>
+						<span v-if="craNaechste(f)"
+							class="ms-cra-uhr"
+							:class="{ 'ms-cra-uhr--rot': craNaechste(f)!.zustand === 'ueberfaellig' }"
+							:title="t('meldestelle', 'CRA deadline')">
+							{{ craKurz(craNaechste(f)!) }}
+						</span>
+						<span v-else class="ms-leise">{{ statusText(f.status) }}</span>
 					</template>
 				</NcAppNavigationItem>
 				<NcAppNavigationItem v-if="start && !sichtbare.length && !laden"
@@ -125,6 +131,19 @@ const darfErfassen = computed(() => start.value?.kanaele.some((x) => x.rollen.so
 const kanaeleMitRecht = computed(() => start.value?.kanaele.filter((x) => x.rollen.some((r) => r.gilt)) ?? [])
 const brauchtSchluessel = computed(() => start.value !== null && start.value.schluessel === null && start.value.kanaele.some((x) => x.ort === 'bearbeiter' || x.ort_aw === 'bearbeiter'))
 
+/** nächste offene oder überfällige Stufe der CRA-Fristuhr */
+function craNaechste(f: Fall): { bis: number | null, zustand: string } | null {
+	return f.cra_uhr?.stufen.find((s) => s.zustand === 'ueberfaellig' || s.zustand === 'offen') ?? null
+}
+
+function craKurz(s: { bis: number | null, zustand: string }): string {
+	if (s.zustand === 'ueberfaellig' || s.bis === null) {
+		return t('meldestelle', 'overdue')
+	}
+	const std = Math.max(0, Math.floor((s.bis * 1000 - Date.now()) / 3600000))
+	return std < 48 ? t('meldestelle', '{n} h', { n: std }) : t('meldestelle', '{n} d', { n: Math.floor(std / 24) })
+}
+
 function ampelText(f: Fall): string {
 	if (!f.ampel || f.ampel.ampel === 'aus') {
 		return ''
@@ -170,6 +189,15 @@ onMounted(() => { neuLaden() })
 </script>
 
 <style scoped>
+.ms-cra-uhr {
+	font-weight: bold;
+	color: var(--color-warning-text);
+}
+
+.ms-cra-uhr--rot {
+	color: var(--color-error-text);
+}
+
 .ms-filter {
 	margin: 4px 8px;
 }

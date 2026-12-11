@@ -28,6 +28,12 @@ $datenschutz = $kanal->text('datenschutz', $_['sprache']);
 				<p><?php p($l->t('Reports are deleted when the retention period set for this reporting channel has ended.')); ?></p>
 			<?php endif; ?>
 		</details>
+		<?php if ($kanal->istCra()): ?>
+		<details class="ms-details">
+			<summary><?php p($l->t('Other ways to report')); ?></summary>
+			<p><?php p($l->t('You can also report a vulnerability voluntarily to a national CSIRT or to ENISA (Art. 15 of Regulation (EU) 2024/2847).')); ?></p>
+		</details>
+		<?php else: ?>
 		<details class="ms-details">
 			<summary><?php p($l->t('External reporting channels')); ?></summary>
 			<?php if (is_string($_['externe'])): ?>
@@ -41,6 +47,7 @@ $datenschutz = $kanal->text('datenschutz', $_['sprache']);
 				</ul>
 			<?php endif; ?>
 		</details>
+		<?php endif; ?>
 		<details class="ms-details">
 			<summary><?php p($l->t('How anonymous is this?')); ?></summary>
 			<ul>

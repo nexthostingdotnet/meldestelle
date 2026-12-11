@@ -44,7 +44,58 @@ class KanalDienst {
 		private WechselEmpfehlung $wechsel,
 		private FallRepo $faelle,
 		private ProtokollRepo $protokolle,
+		private CraDienst $cra,
 	) {
+	}
+
+	/**
+	 * Standardwerte nur für CRA-Kanäle (Sicherheitslücken).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function craEinstellungen(): array {
+		return [
+			'sprachen' => ['en', 'de'],
+			'cra_produkte' => [],
+			'cra_hersteller' => '',
+			'cra_kontakt' => '',
+			'cra_richtlinie' => '',
+			'cra_csaf_ns' => '',
+			'cra_koordinator' => '',
+			'cra_offenlegung_tage' => 90,
+			'cra_dank' => true,
+		];
+	}
+
+	/**
+	 * Angaben eines CRA-Kanals fürs Protokoll; Produkte als Kennung und Name.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function craProtokollWerte(Kanal $k): array {
+		$aus = [];
+		foreach (['cra_hersteller', 'cra_kontakt', 'cra_richtlinie', 'cra_csaf_ns', 'cra_koordinator'] as $schl) {
+			/** @var mixed $v */
+			$v = $k->einstellungen[$schl] ?? '';
+			$aus[$schl] = is_string($v) ? $v : '';
+		}
+		$produkte = [];
+		foreach ($k->einstellungListeObjekte('cra_produkte') as $p) {
+			/** @var mixed $id */
+			$id = $p['id'] ?? '';
+			/** @var mixed $name */
+			$name = $p['name'] ?? '';
+			$produkte[] = (is_string($id) ? $id : '') . ' (' . (is_string($name) ? $name : '') . ')';
+		}
+		$aus['cra_produkte'] = implode(', ', $produkte);
+		return $aus;
+	}
+
+	/** Ohne Plus-Baustein „cra“ ein aktiver CRA-Kanal, mit Baustein beliebig viele (begrenzt sind die Produkte). */
+	private function craGrenzePruefen(): void {
+		if ($this->repo->zaehleAktive(Kanal::ART_CRA) >= 1 && !$this->plus->hat('cra')) {
+			throw new \OCA\Meldestelle\Lizenz\PlusNoetig('cra');
+		}
 	}
 
 	/** @return array<string, mixed> */
@@ -69,32 +120,45 @@ class KanalDienst {
 		];
 	}
 
-	public function anlegen(string $name, string $profil, string $userId): Kanal {
+	/**
+	 * Neuer Kanal. Art „cra“ (Sicherheitslücken): eigenes Fristprofil „cra“, zählt nicht gegen die Plätze der
+	 * Hinweisgeber-Stufe; ohne Plus-Baustein „cra“ ist ein aktiver CRA-Kanal möglich.
+	 */
+	public function anlegen(string $name, string $profil, string $userId, string $art = Kanal::ART_HINWEIS): Kanal {
 		$name = trim($name);
 		if ($name === '' || mb_strlen($name) > 200) {
 			throw Fehler::ungueltig('name');
 		}
-		if (!in_array($profil, ProfilDienst::LAENDER, true)) {
-			throw Fehler::ungueltig('profil');
+		if (!in_array($art, Kanal::ARTEN, true)) {
+			throw Fehler::ungueltig('art');
 		}
-		$grenze = $this->plus->kanalGrenze();
-		if ($this->repo->zaehleAktive() >= 1 && !$this->plus->hat('kanaele')) {
-			throw new \OCA\Meldestelle\Lizenz\PlusNoetig('kanaele');
-		}
-		if ($grenze !== 0 && $this->repo->zaehleAktive() >= $grenze) {
-			throw Fehler::konflikt('kanal_grenze');
+		if ($art === Kanal::ART_CRA) {
+			$profil = ProfilDienst::CRA;
+			$this->craGrenzePruefen();
+		} else {
+			if (!in_array($profil, ProfilDienst::LAENDER, true)) {
+				throw Fehler::ungueltig('profil');
+			}
+			$grenze = $this->plus->kanalGrenze();
+			if ($this->repo->zaehleAktive() >= 1 && !$this->plus->hat('kanaele')) {
+				throw new \OCA\Meldestelle\Lizenz\PlusNoetig('kanaele');
+			}
+			if ($grenze !== 0 && $this->repo->zaehleAktive() >= $grenze) {
+				throw Fehler::konflikt('kanal_grenze');
+			}
 		}
 		$paar = Krypto::schluesselpaar();
 		$k = new Kanal();
 		$k->token = $this->zufall->generate(22, ISecureRandom::CHAR_ALPHANUMERIC);
 		$k->name = $name;
+		$k->art = $art;
 		$k->profil = $profil;
 		$k->status = Kanal::AKTIV;
 		$k->schluesselOrt = Kanal::ORT_SERVER;
 		$k->pkKanal = Krypto::b64($paar['pk']);
 		$k->skServer = $this->crypto->encrypt(Krypto::b64($paar['sk']));
 		$k->gen = 1;
-		$k->einstellungen = self::standardEinstellungen();
+		$k->einstellungen = $art === Kanal::ART_CRA ? self::craEinstellungen() + self::standardEinstellungen() : self::standardEinstellungen();
 		if ($this->profile->werte($k)['anonym_pflicht']) {
 			$k->einstellungen['anonym'] = true;
 		}
@@ -114,6 +178,7 @@ class KanalDienst {
 		$k = $this->kanal($id);
 		$vorher = $this->profile->werte($k);
 		$profilVorher = $k->profil;
+		$craVorher = $k->istCra() ? self::craProtokollWerte($k) : [];
 		if (isset($eingabe['name']) && is_string($eingabe['name'])) {
 			$n = trim($eingabe['name']);
 			if ($n === '' || mb_strlen($n) > 200) {
@@ -121,8 +186,9 @@ class KanalDienst {
 			}
 			$k->name = $n;
 		}
-		if (isset($eingabe['profil']) && is_string($eingabe['profil'])) {
-			if (!in_array($eingabe['profil'], ProfilDienst::LAENDER, true)) {
+		if (isset($eingabe['profil']) && is_string($eingabe['profil']) && $eingabe['profil'] !== $k->profil) {
+			// CRA-Kanäle behalten ihr Profil; Hinweisgeber-Kanäle nehmen nur Länderprofile
+			if ($k->istCra() || !in_array($eingabe['profil'], ProfilDienst::LAENDER, true)) {
 				throw Fehler::ungueltig('profil');
 			}
 			$k->profil = $eingabe['profil'];
@@ -132,7 +198,11 @@ class KanalDienst {
 				throw Fehler::ungueltig('status');
 			}
 			// Archivierten Kanal wieder öffnen zählt als neuer aktiver Kanal
-			if ($k->status === Kanal::ARCHIV && $eingabe['status'] !== Kanal::ARCHIV) {
+			if ($k->status === Kanal::ARCHIV && $eingabe['status'] !== Kanal::ARCHIV && $k->istCra()) {
+				$this->craGrenzePruefen();
+				// Prüfung CRA-3: Produkte des wieder geöffneten Kanals zählen gegen die Grenze des Bausteins
+				$this->cra->produktGrenzePruefen($k->id, count($k->einstellungListeObjekte('cra_produkte')));
+			} elseif ($k->status === Kanal::ARCHIV && $eingabe['status'] !== Kanal::ARCHIV) {
 				$grenze = $this->plus->kanalGrenze();
 				if ($grenze !== 0 && $this->repo->zaehleAktive() >= $grenze) {
 					throw $this->repo->zaehleAktive() >= 1 && !$this->plus->hat('kanaele') ? new \OCA\Meldestelle\Lizenz\PlusNoetig('kanaele') : Fehler::konflikt('kanal_grenze');
@@ -176,6 +246,12 @@ class KanalDienst {
 		foreach ($nachher as $schl => $neu) {
 			if ($vorher[$schl] !== $neu) {
 				$details[$schl] = [$vorher[$schl], $neu];
+			}
+		}
+		// Prüfung CRA-10: öffentliche Angaben eines CRA-Kanals (Formular, Advisory, security.txt) mit Alt- und Neuwert
+		foreach ($k->istCra() ? self::craProtokollWerte($k) : [] as $schl => $neu) {
+			if (($craVorher[$schl] ?? null) !== $neu) {
+				$details[$schl] = [$craVorher[$schl] ?? null, $neu];
 			}
 		}
 		$this->protokoll->schreiben($k->id, null, $userId, 'kanal', null, $details);
@@ -254,7 +330,65 @@ class KanalDienst {
 			}
 			$aus['texte'] = $texte;
 		}
+		if ($k->istCra()) {
+			$aus = $this->craEinstellungenPruefen($k, $e, $aus + self::craEinstellungen());
+		}
 		return $aus;
+	}
+
+	/**
+	 * Einstellungen eines CRA-Kanals: Produkte (begrenzt nach Plus-Stufe), Hersteller, Kontakt für security.txt,
+	 * Offenlegungsrichtlinie, CSAF-Namensraum, koordinierendes CSIRT, Offenlegungsfrist, Dank an Meldende.
+	 *
+	 * @param array<array-key, mixed> $e
+	 * @param array<string, mixed> $aus
+	 * @return array<string, mixed>
+	 */
+	private function craEinstellungenPruefen(Kanal $k, array $e, array $aus): array {
+		if (array_key_exists('cra_produkte', $e)) {
+			$aus['cra_produkte'] = $this->cra->produktePruefen($k, $e['cra_produkte']);
+		}
+		foreach (['cra_hersteller' => 200, 'cra_koordinator' => 200] as $n => $max) {
+			if (array_key_exists($n, $e)) {
+				$v = $e[$n];
+				if (!is_string($v) || mb_strlen($v) > $max || preg_match('/[\x00-\x1f\x7f]/', $v) === 1) {
+					throw Fehler::ungueltig($n);
+				}
+				$aus[$n] = trim($v);
+			}
+		}
+		if (array_key_exists('cra_kontakt', $e)) {
+			$v = is_string($e['cra_kontakt']) ? trim($e['cra_kontakt']) : null;
+			if ($v === null || strlen($v) > 254 || ($v !== '' && !self::istMail($v) && !self::istHttps($v))) {
+				throw Fehler::ungueltig('cra_kontakt');
+			}
+			$aus['cra_kontakt'] = $v;
+		}
+		foreach (['cra_richtlinie', 'cra_csaf_ns'] as $n) {
+			if (array_key_exists($n, $e)) {
+				$v = is_string($e[$n]) ? trim($e[$n]) : null;
+				if ($v === null || strlen($v) > 255 || ($v !== '' && !self::istHttps($v))) {
+					throw Fehler::ungueltig($n);
+				}
+				$aus[$n] = $v;
+			}
+		}
+		if (isset($e['cra_offenlegung_tage']) && is_int($e['cra_offenlegung_tage'])) {
+			$aus['cra_offenlegung_tage'] = max(0, min(365, $e['cra_offenlegung_tage']));
+		}
+		if (isset($e['cra_dank']) && is_bool($e['cra_dank'])) {
+			$aus['cra_dank'] = $e['cra_dank'];
+		}
+		return $aus;
+	}
+
+	private static function istMail(string $v): bool {
+		return filter_var($v, FILTER_VALIDATE_EMAIL) !== false && preg_match('/[\s<>"]/', $v) !== 1;
+	}
+
+	/** Nur https-Adressen ohne Leerzeichen, Anführungszeichen, spitze Klammern oder Backslash (landen in security.txt und CSAF). */
+	public static function istHttps(string $v): bool {
+		return preg_match('#^https://[^\s<>"\\\\]+$#D', $v) === 1 && filter_var($v, FILTER_VALIDATE_URL) !== false;
 	}
 
 	/**

@@ -4,12 +4,25 @@
 		"_%n case will be deleted within 30 days_::_%n cases will be deleted within 30 days_": {
 			"plural": true,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:83"
+				"lib/Notification/Hinweise.php:95"
+			]
+		},
+		"_%n day has a valid timestamp, the last one {tag}._::_%n days have a valid timestamp, the last one {tag}._": {
+			"plural": true,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:310"
+			]
+		},
+		"_%n day has no timestamp (before Plus or while the server could not be reached)._::_%n days have no timestamp (before Plus or while the server could not be reached)._": {
+			"plural": true,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:315"
 			]
 		},
 		"_%n day left_::_%n days left_": {
 			"plural": true,
 			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:315",
 				"src/bearbeiter/FallAnsicht.vue:46"
 			]
 		},
@@ -19,16 +32,34 @@
 				"lib/Service/VorlagenDienst.php:95"
 			]
 		},
+		"_%n hour left_::_%n hours left_": {
+			"plural": true,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:315"
+			]
+		},
+		"_%n minute left_::_%n minutes left_": {
+			"plural": true,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:312"
+			]
+		},
 		"_%n month_::_%n months_": {
 			"plural": true,
 			"fundstellen": [
 				"lib/Service/VorlagenDienst.php:96"
 			]
 		},
+		"_%n of the last days has a timestamp_::_%n of the last days have a timestamp_": {
+			"plural": true,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:147"
+			]
+		},
 		"_%n open case_::_%n open cases_": {
 			"plural": true,
 			"fundstellen": [
-				"src/App.vue:68"
+				"src/App.vue:74"
 			]
 		},
 		"_%n person receives the key._::_%n persons receive the key._": {
@@ -70,13 +101,32 @@
 		"_At most %n file_::_At most %n files_": {
 			"plural": true,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:101"
+				"templates/oeffentlich/formular.php:101",
+				"templates/oeffentlich/formular_cra.php:132"
+			]
+		},
+		"_Case %1$s: %2$s due in %n hour_::_Case %1$s: %2$s due in %n hours_": {
+			"plural": true,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:90"
 			]
 		},
 		"_Case %1$s: deadline for %2$s in %n day_::_Case %1$s: deadline for %2$s in %n days_": {
 			"plural": true,
 			"fundstellen": [
 				"lib/Notification/Hinweise.php:79"
+			]
+		},
+		"_In order: %n sealed day checked._::_In order: %n sealed days checked._": {
+			"plural": true,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:302"
+			]
+		},
+		"_On %n day, entries were deleted after the retention period._::_On %n days, entries were deleted after the retention period._": {
+			"plural": true,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:318"
 			]
 		},
 		"{aktion} – concerns {person}": {
@@ -91,88 +141,112 @@
 				"src/bearbeiter/Schluessel.vue:66"
 			]
 		},
+		"{n} d": {
+			"plural": false,
+			"fundstellen": [
+				"src/App.vue:144"
+			]
+		},
+		"{n} h": {
+			"plural": false,
+			"fundstellen": [
+				"src/App.vue:144"
+			]
+		},
 		"{name} – excluded by others": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:274"
+				"src/bearbeiter/FallAnsicht.vue:302"
 			]
 		},
 		"{name} – excluded themselves": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:274"
+				"src/bearbeiter/FallAnsicht.vue:302"
 			]
 		},
 		"{name} until {datum}": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:301"
+				"src/bearbeiter/FallAnsicht.vue:329"
 			]
 		},
 		"{name} will no longer see this case. Continue?": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:601"
+				"src/bearbeiter/FallAnsicht.vue:654"
 			]
 		},
 		"{name} will see this case again. Continue?": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:623"
+				"src/bearbeiter/FallAnsicht.vue:676"
 			]
 		},
 		"%1$s added %2$s as %3$s in channel \"%4$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:103"
+				"lib/Notification/Hinweise.php:115"
+			]
+		},
+		"%1$s changed the deadline clock of case %2$s in channel \"%3$s\"": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:135"
 			]
 		},
 		"%1$s changed the deletion or protocol rules of channel \"%2$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:119"
+				"lib/Notification/Hinweise.php:131"
 			]
 		},
 		"%1$s changed the key of channel \"%2$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:150"
+				"lib/Notification/Hinweise.php:166"
 			]
 		},
 		"%1$s closed case %2$s in channel \"%3$s\" as outside the scope": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:123"
+				"lib/Notification/Hinweise.php:139"
 			]
 		},
 		"%1$s deleted case %2$s in channel \"%3$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:139"
+				"lib/Notification/Hinweise.php:155"
 			]
 		},
 		"%1$s excluded a person from case %2$s in channel \"%3$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:131"
+				"lib/Notification/Hinweise.php:147"
 			]
 		},
 		"%1$s lifted an exclusion from case %2$s in channel \"%3$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:147"
+				"lib/Notification/Hinweise.php:163"
 			]
 		},
 		"%1$s requests lifting an exclusion from case %2$s in channel \"%3$s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:135"
+				"lib/Notification/Hinweise.php:151"
 			]
 		},
 		"3 months after receipt if no investigation is started, otherwise after the case is closed": {
 			"plural": false,
 			"fundstellen": [
 				"lib/Service/VorlagenDienst.php:120"
+			]
+		},
+		"A deadline was ended, moved or marked as submitted. Check the change in the case and in the activity log.": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:136"
 			]
 		},
 		"A new channel key and a new emergency key are created. Persons removed from the channel can no longer read new reports. The old emergency key parts stop working. Continue?": {
@@ -184,19 +258,19 @@
 		"A new message is waiting for you": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Service/Benachrichtigung.php:295"
+				"lib/Service/Benachrichtigung.php:313"
 			]
 		},
 		"A new message is waiting for you.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Service/Benachrichtigung.php:296"
+				"lib/Service/Benachrichtigung.php:314"
 			]
 		},
 		"A person was removed from channel \"%s\": change the channel key": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:154"
+				"lib/Notification/Hinweise.php:170"
 			]
 		},
 		"A person was removed from this channel and may still know the channel key. Change the key so that they cannot read new reports.": {
@@ -208,13 +282,19 @@
 		"A person was removed from this end-to-end encrypted channel. A case handler should change the channel key under “Keys”, so that the removed person cannot read new reports.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:27"
+				"src/admin/Verwaltung.vue:31"
 			]
 		},
 		"A second person with access to the case must confirm it. Do not confirm if the excluded person may be involved in the report.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:136"
+				"lib/Notification/Hinweise.php:152"
+			]
+		},
+		"A vulnerability channel receives reports about security vulnerabilities in your products (Cyber Resilience Act). It is separate from whistleblowing reports: own address, own persons in charge, own keys.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:96"
 			]
 		},
 		"Access approved": {
@@ -239,13 +319,13 @@
 		"Access to this case": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:270"
+				"src/bearbeiter/FallAnsicht.vue:298"
 			]
 		},
 		"Account": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:45"
+				"src/admin/Verwaltung.vue:49"
 			]
 		},
 		"Action": {
@@ -257,9 +337,9 @@
 		"active": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:72",
-				"src/admin/KanalEinstellungen.vue:134",
-				"src/admin/Verwaltung.vue:162"
+				"src/App.vue:78",
+				"src/admin/KanalEinstellungen.vue:145",
+				"src/admin/Verwaltung.vue:246"
 			]
 		},
 		"Active channels: {anzahl} (no limit)": {
@@ -277,56 +357,140 @@
 		"active reporting channels": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Plus/Funktionen.php:55"
+				"lib/Plus/Funktionen.php:57"
+			]
+		},
+		"Actively exploited": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:141",
+				"src/bearbeiter/CraTriage.vue:515",
+				"src/bearbeiter/FallAnsicht.vue:161"
+			]
+		},
+		"Actively exploited vulnerability": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:266",
+				"src/bearbeiter/texte.ts:174"
 			]
 		},
 		"Activity log": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:43",
+				"src/App.vue:49",
 				"src/bearbeiter/Auswertung.vue:178"
 			]
 		},
 		"Add": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:55"
+				"src/admin/Verwaltung.vue:59"
 			]
 		},
 		"Add attachment (hidden data is removed before encryption)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:228"
+				"src/bearbeiter/FallAnsicht.vue:256"
+			]
+		},
+		"Add product": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:25"
 			]
 		},
 		"Add the reporting channel to the record of processing activities": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:28"
+				"src/admin/profilTexte.ts:31"
+			]
+		},
+		"Address of your acknowledgments page (https, optional)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:61"
+			]
+		},
+		"Address of your CSAF provider-metadata.json (https, optional)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:60"
+			]
+		},
+		"Address of your vulnerability disclosure policy (https)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:32"
+			]
+		},
+		"Address where the file will be published (https, optional)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:57"
+			]
+		},
+		"Advisory": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:185"
+			]
+		},
+		"Advisory ID": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:187",
+				"src/bearbeiter/CraTriage.vue:603"
+			]
+		},
+		"Advisory status": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:190"
+			]
+		},
+		"Affected product": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:60"
+			]
+		},
+		"Affected version(s)": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:70"
+			]
+		},
+		"Affected versions": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:89",
+				"src/bearbeiter/CraTriage.vue:513",
+				"src/bearbeiter/CraTriage.vue:602"
 			]
 		},
 		"after the case is closed": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:171"
+				"src/bearbeiter/texte.ts:192"
 			]
 		},
 		"after the end of the calendar year of closing": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:172"
+				"src/bearbeiter/texte.ts:193"
 			]
 		},
 		"after the last processing": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:173"
+				"src/bearbeiter/texte.ts:194"
 			]
 		},
 		"after the outcome was communicated": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:174"
+				"src/bearbeiter/texte.ts:195"
 			]
 		},
 		"After the switch, only case handlers with an approved key can read reports of this channel. Nobody – not even administrators – can recover them without a key or the emergency key. Continue?": {
@@ -338,8 +502,8 @@
 		"All channels": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:119",
-				"src/App.vue:121"
+				"src/App.vue:125",
+				"src/App.vue:127"
 			]
 		},
 		"All check values match": {
@@ -351,26 +515,26 @@
 		"All data deleted": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:266"
+				"src/admin/Verwaltung.vue:386"
 			]
 		},
 		"All deadlines met": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:132",
+				"src/App.vue:151",
 				"src/bearbeiter/FallAnsicht.vue:49"
 			]
 		},
 		"Allow anonymous reports": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:42"
+				"src/admin/KanalEinstellungen.vue:48"
 			]
 		},
 		"Allow reports without JavaScript (the server encrypts them immediately)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:45"
+				"src/admin/KanalEinstellungen.vue:51"
 			]
 		},
 		"Alternative contact": {
@@ -389,20 +553,35 @@
 		"An attachment could not be read.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:18"
+				"templates/oeffentlich/formular.php:18",
+				"templates/oeffentlich/formular_cra.php:20"
 			]
 		},
 		"An attachment is too large.": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/formular.php:21",
-				"templates/oeffentlich/formular.php:144"
+				"templates/oeffentlich/formular.php:144",
+				"templates/oeffentlich/formular_cra.php:23",
+				"templates/oeffentlich/formular_cra.php:169"
 			]
 		},
 		"An error occurred on a report page (%s)": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:143"
+				"lib/Notification/Hinweise.php:159"
+			]
+		},
+		"Anchor deadline events at the licence server (timestamp anchors)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:120"
+			]
+		},
+		"anchored at {zeit}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:61"
 			]
 		},
 		"Animal health and welfare": {
@@ -426,25 +605,31 @@
 		"Anonymity check": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:85"
+				"src/admin/Verwaltung.vue:128"
 			]
 		},
 		"anonymous": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:149"
+				"src/bearbeiter/FallAnsicht.vue:177"
 			]
 		},
 		"Anonymous reports mandatory": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:143"
+				"src/bearbeiter/texte.ts:146"
+			]
+		},
+		"Another product or not sure": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:65"
 			]
 		},
 		"Appoint the persons in charge and a deputy": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:22"
+				"src/admin/profilTexte.ts:25"
 			]
 		},
 		"Approve": {
@@ -456,15 +641,15 @@
 		"Apps that record access": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:169"
+				"src/admin/Verwaltung.vue:253"
 			]
 		},
 		"archived": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:72",
-				"src/admin/KanalEinstellungen.vue:136",
-				"src/admin/Verwaltung.vue:162"
+				"src/App.vue:78",
+				"src/admin/KanalEinstellungen.vue:147",
+				"src/admin/Verwaltung.vue:246"
 			]
 		},
 		"Artificial intelligence (AI Act)": {
@@ -482,7 +667,7 @@
 		"as soon as no longer needed": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:170"
+				"src/bearbeiter/texte.ts:191"
 			]
 		},
 		"as soon as the data is no longer needed": {
@@ -491,22 +676,30 @@
 				"lib/Service/VorlagenDienst.php:121"
 			]
 		},
+		"Assessment": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:74",
+				"src/bearbeiter/CraTriage.vue:75"
+			]
+		},
 		"Assign": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:119"
+				"src/bearbeiter/FallAnsicht.vue:126"
 			]
 		},
 		"At most %s MB in total.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:102"
+				"templates/oeffentlich/formular.php:102",
+				"templates/oeffentlich/formular_cra.php:133"
 			]
 		},
 		"Attachment added": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:676"
+				"src/bearbeiter/FallAnsicht.vue:729"
 			]
 		},
 		"Attachment changed": {
@@ -525,7 +718,20 @@
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/ansicht.php:108",
-				"templates/oeffentlich/formular.php:99"
+				"templates/oeffentlich/formular.php:99",
+				"templates/oeffentlich/formular_cra.php:130"
+			]
+		},
+		"Attack complexity": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:438"
+			]
+		},
+		"Attack vector": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:437"
 			]
 		},
 		"Auditor": {
@@ -537,13 +743,13 @@
 		"Austria (HSchG)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:54"
+				"src/admin/profilTexte.ts:65"
 			]
 		},
 		"Austria: check the material scope (Section 3 HSchG). Topics such as occupational safety, harassment, discrimination or general tax law are not covered; accept them only as own categories of the channel.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:37"
+				"src/admin/profilTexte.ts:47"
 			]
 		},
 		"Austria: for public bodies of the federal states and municipalities, the whistleblower acts of the states apply instead of the HSchG (e.g. Vienna). Check which act applies to your organisation.": {
@@ -555,7 +761,7 @@
 		"automatic": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:183"
+				"src/bearbeiter/texte.ts:204"
 			]
 		},
 		"Automatic deletion by country profile": {
@@ -570,16 +776,47 @@
 				"src/bearbeiter/Auswertung.vue:84"
 			]
 		},
+		"Availability": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:444"
+			]
+		},
 		"Backups": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:176"
+				"src/admin/Verwaltung.vue:260"
 			]
 		},
 		"Backups keep deleted reports – define how long.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:192"
+				"src/admin/Verwaltung.vue:276"
+			]
+		},
+		"Base score": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:121"
+			]
+		},
+		"Base score: {wert} ({schwere})": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:133"
+			]
+		},
+		"Became aware": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:514",
+				"src/bearbeiter/texte.ts:149"
+			]
+		},
+		"Became aware of exploitation or incident": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:282"
 			]
 		},
 		"Being checked": {
@@ -597,13 +834,19 @@
 		"by hand": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:184"
+				"src/bearbeiter/texte.ts:205"
+			]
+		},
+		"Calculate CVSS 4.0 with the FIRST calculator and enter the score.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:134"
 			]
 		},
 		"calendar days": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:158"
+				"src/bearbeiter/texte.ts:179"
 			]
 		},
 		"Cancel": {
@@ -616,13 +859,19 @@
 		"Carry out a data protection impact assessment": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:29"
+				"src/admin/profilTexte.ts:32"
 			]
 		},
 		"Case %1$s: deadline for %2$s has passed": {
 			"plural": false,
 			"fundstellen": [
 				"lib/Notification/Hinweise.php:78"
+			]
+		},
+		"Case %1$s: the deadline for the %2$s has passed": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:89"
 			]
 		},
 		"Case changed": {
@@ -634,7 +883,7 @@
 		"Case deleted": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:744",
+				"src/bearbeiter/FallAnsicht.vue:797",
 				"src/bearbeiter/texte.ts:77"
 			]
 		},
@@ -647,7 +896,7 @@
 		"case handler": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:101"
+				"lib/Notification/Hinweise.php:113"
 			]
 		},
 		"Case handler": {
@@ -683,7 +932,7 @@
 		"Case shared": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:654",
+				"src/bearbeiter/FallAnsicht.vue:707",
 				"src/bearbeiter/texte.ts:91"
 			]
 		},
@@ -751,7 +1000,7 @@
 		"Changes to deletion periods and protocol retention are recorded in the protocol with old and new value, and all persons in charge of the channel are notified.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:91"
+				"src/admin/KanalEinstellungen.vue:100"
 			]
 		},
 		"Channel": {
@@ -766,7 +1015,7 @@
 		"Channel \"%s\" has reached its daily limit for attachments": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:127"
+				"lib/Notification/Hinweise.php:143"
 			]
 		},
 		"Channel changed": {
@@ -778,7 +1027,7 @@
 		"Channel created": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:231"
+				"src/admin/Verwaltung.vue:351"
 			]
 		},
 		"Channel key replaced": {
@@ -796,25 +1045,31 @@
 		"Check my report": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:62"
+				"templates/oeffentlich/_fuss.php:69"
+			]
+		},
+		"Check now": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:162"
 			]
 		},
 		"Check the case and its protocol. If this was not agreed, two other case handlers together can lift the exclusion.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:132"
+				"lib/Notification/Hinweise.php:148"
 			]
 		},
 		"Check the protocol if this was not agreed. New persons cannot confirm the lifting of exclusions that existed before they joined.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:104"
+				"lib/Notification/Hinweise.php:116"
 			]
 		},
 		"Check the protocol. If this was not agreed, change the channel key.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:88"
+				"lib/Notification/Hinweise.php:100"
 			]
 		},
 		"Check the recipients": {
@@ -826,19 +1081,19 @@
 		"check value {wert}": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:24"
+				"src/admin/Verwaltung.vue:28"
 			]
 		},
 		"Check value of the key of {name}: {wert}. Compare it with the person (e.g. by phone) before you share. If it does not match, cancel – someone may have changed keys on the server.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:643"
+				"src/bearbeiter/FallAnsicht.vue:696"
 			]
 		},
 		"Check value of this channel: %s": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:36"
+				"templates/oeffentlich/start.php:45"
 			]
 		},
 		"Check value of your key: {wert}": {
@@ -850,13 +1105,20 @@
 		"Checked": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:92"
+				"src/admin/Verwaltung.vue:135"
 			]
 		},
 		"cleaned": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:148"
+				"templates/oeffentlich/formular.php:148",
+				"templates/oeffentlich/formular_cra.php:173"
+			]
+		},
+		"Clear": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:45"
 			]
 		},
 		"Closed": {
@@ -901,25 +1163,31 @@
 		"Conditional logging": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:168"
+				"src/admin/Verwaltung.vue:252"
 			]
 		},
 		"Conditional logging may log requests of single users or addresses.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:184"
+				"src/admin/Verwaltung.vue:268"
+			]
+		},
+		"Confidentiality": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:442"
 			]
 		},
 		"Configure the web server log without IP addresses": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:32"
+				"src/admin/profilTexte.ts:35"
 			]
 		},
 		"Confirm lifting": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:282"
+				"src/bearbeiter/FallAnsicht.vue:310"
 			]
 		},
 		"Confirm receipt by": {
@@ -931,7 +1199,7 @@
 		"Confirm receipt within days ({wert} by profile)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:76"
+				"src/admin/KanalEinstellungen.vue:85"
 			]
 		},
 		"Confirm record": {
@@ -944,7 +1212,7 @@
 			"plural": false,
 			"fundstellen": [
 				"lib/Notification/Hinweise.php:76",
-				"src/bearbeiter/texte.ts:160"
+				"src/bearbeiter/texte.ts:181"
 			]
 		},
 		"Confirmation of receipt": {
@@ -957,13 +1225,13 @@
 		"Confirmation of receipt (days)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:130"
+				"src/bearbeiter/texte.ts:133"
 			]
 		},
 		"Confirmation of receipt (type of days)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:131"
+				"src/bearbeiter/texte.ts:134"
 			]
 		},
 		"Confirmed": {
@@ -996,22 +1264,62 @@
 				"src/bearbeiter/Erfassen.vue:49"
 			]
 		},
+		"Coordinator (CSIRT)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:160"
+			]
+		},
 		"Copied": {
 			"plural": false,
 			"fundstellen": [
+				"src/admin/KanalCra.vue:164",
+				"src/bearbeiter/CraTriage.vue:576",
 				"src/bearbeiter/Vorlagen.vue:103"
 			]
 		},
 		"Copy": {
 			"plural": false,
 			"fundstellen": [
+				"src/admin/KanalCra.vue:66",
 				"templates/oeffentlich/_danke_inhalt.php:28"
+			]
+		},
+		"Copy fill-in helper": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:214"
 			]
 		},
 		"Copy text": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/Vorlagen.vue:37"
+			]
+		},
+		"Copying failed. Select the text and copy it yourself.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:166"
+			]
+		},
+		"Copying failed. Use the download instead.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:578"
+			]
+		},
+		"Corrective or mitigating measure available": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:283"
+			]
+		},
+		"Corrective or mitigating measures taken": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:167",
+				"src/bearbeiter/CraTriage.vue:520"
 			]
 		},
 		"Corruption and bribery": {
@@ -1023,21 +1331,40 @@
 		"could not be cleaned – check it yourself": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:149"
+				"templates/oeffentlich/formular.php:149",
+				"templates/oeffentlich/formular_cra.php:174"
 			]
 		},
 		"Country profile": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:11",
-				"src/admin/Verwaltung.vue:74",
-				"src/bearbeiter/texte.ts:129"
+				"src/admin/KanalEinstellungen.vue:12",
+				"src/admin/Verwaltung.vue:88",
+				"src/bearbeiter/texte.ts:132"
 			]
 		},
 		"Country profile as of {stand}: suggestions with sources, not legal advice.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:22"
+				"src/admin/KanalEinstellungen.vue:25"
+			]
+		},
+		"CPE 2.3 (optional)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:18"
+			]
+		},
+		"CRA add-on: maintained signed deadline profile, timestamp anchors and more products": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Plus/Funktionen.php:40"
+			]
+		},
+		"CRA deadline": {
+			"plural": false,
+			"fundstellen": [
+				"src/App.vue:36"
 			]
 		},
 		"Create and unlock your key first.": {
@@ -1050,7 +1377,7 @@
 		"Create channel": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:78"
+				"src/admin/Verwaltung.vue:92"
 			]
 		},
 		"Create key": {
@@ -1068,7 +1395,73 @@
 		"Create the emergency key and store it separately": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:31"
+				"src/admin/profilTexte.ts:34"
+			]
+		},
+		"Credit": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:166"
+			]
+		},
+		"Credit (only if the reporter asked for it)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:200"
+			]
+		},
+		"critical": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:471"
+			]
+		},
+		"CSAF namespace": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:159"
+			]
+		},
+		"CSIRT designated as coordinator": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:511"
+			]
+		},
+		"CSIRT designated as coordinator (for the fill-in helper)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:34"
+			]
+		},
+		"CVE (e.g. CVE-2026-12345)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:94"
+			]
+		},
+		"CVSS vector (optional)": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:100"
+			]
+		},
+		"CVSS version": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:108"
+			]
+		},
+		"CWE (e.g. CWE-79)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:98"
+			]
+		},
+		"CWE name": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:101"
 			]
 		},
 		"Data protection and privacy": {
@@ -1083,15 +1476,57 @@
 				"src/bearbeiter/texte.ts:75"
 			]
 		},
+		"Deadline clock": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:7"
+			]
+		},
+		"Deadline clock (CRA Art. 14)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:8"
+			]
+		},
+		"Deadline clock changed": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:100"
+			]
+		},
+		"Deadline clock for actively exploited vulnerabilities and severe incidents under Art. 14 of Regulation (EU) 2024/2847.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:103"
+			]
+		},
 		"Deadline extended": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:581",
+				"src/bearbeiter/FallAnsicht.vue:634",
 				"src/bearbeiter/texte.ts:36",
 				"src/bearbeiter/texte.ts:94"
 			]
 		},
-		"Deadline tracking with reminders and escalation": {
+		"Deadline profile as of {stand} (version {version}): early warning {fw} h, notification {mel} h, final report {ab} days after a corrective measure is available.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:106"
+			]
+		},
+		"Deadline profile as of {stand}: suggestions with sources, not legal advice.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalEinstellungen.vue:24"
+			]
+		},
+		"Deadline profile of the app as of {stand}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:25"
+			]
+		},
+		"Deadline tracking with reminders and escalation, country profiles kept up to date": {
 			"plural": false,
 			"fundstellen": [
 				"lib/Plus/Funktionen.php:31"
@@ -1112,48 +1547,48 @@
 		"Deadlines and meeting": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:234"
+				"src/bearbeiter/FallAnsicht.vue:262"
 			]
 		},
 		"Deadlines that differ from the country profile come with Plus.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:74"
+				"src/admin/KanalEinstellungen.vue:83"
 			]
 		},
 		"Debug logging can record request details. At level 0 the mailer also logs the recipient of every mail, including the email address a reporter gave for message notices. Use level 2 or higher.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:183"
+				"src/admin/Verwaltung.vue:267"
 			]
 		},
 		"Delay notifications randomly (hides the exact time of a report)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:48"
+				"src/admin/KanalEinstellungen.vue:54"
 			]
 		},
 		"Delete": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:255",
-				"src/bearbeiter/FallAnsicht.vue:186",
-				"src/bearbeiter/FallAnsicht.vue:558",
-				"src/bearbeiter/FallAnsicht.vue:568",
-				"src/bearbeiter/FallAnsicht.vue:738"
+				"src/admin/KanalEinstellungen.vue:266",
+				"src/bearbeiter/FallAnsicht.vue:214",
+				"src/bearbeiter/FallAnsicht.vue:611",
+				"src/bearbeiter/FallAnsicht.vue:621",
+				"src/bearbeiter/FallAnsicht.vue:791"
 			]
 		},
 		"Delete after years ({wert} by profile)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:78"
+				"src/admin/KanalEinstellungen.vue:87"
 			]
 		},
 		"Delete all data": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:108",
-				"src/admin/Verwaltung.vue:119"
+				"src/admin/Verwaltung.vue:178",
+				"src/admin/Verwaltung.vue:189"
 			]
 		},
 		"Delete case": {
@@ -1165,43 +1600,43 @@
 		"Delete case {nummer} with all entries and attachments for good? Only the deletion record remains.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:738"
+				"src/bearbeiter/FallAnsicht.vue:791"
 			]
 		},
 		"Delete channel": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:99"
+				"src/admin/KanalEinstellungen.vue:108"
 			]
 		},
 		"Delete channel {name}? Its address stops working.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:255"
+				"src/admin/KanalEinstellungen.vue:266"
 			]
 		},
 		"Delete entry": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:173"
+				"src/bearbeiter/FallAnsicht.vue:201"
 			]
 		},
 		"Delete reports without investigation after months ({wert} by profile, at least 1)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:84"
+				"src/admin/KanalEinstellungen.vue:93"
 			]
 		},
 		"Delete this attachment for good?": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:568"
+				"src/bearbeiter/FallAnsicht.vue:621"
 			]
 		},
 		"Delete this entry for good?": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:558"
+				"src/bearbeiter/FallAnsicht.vue:611"
 			]
 		},
 		"Deleted": {
@@ -1219,7 +1654,7 @@
 		"Deletes all channels, reports, attachments and logs of this app. This cannot be undone.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:110"
+				"src/admin/Verwaltung.vue:180"
 			]
 		},
 		"Deletion": {
@@ -1232,13 +1667,13 @@
 		"Deletion deadlines and holds come with Plus.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:256"
+				"src/bearbeiter/FallAnsicht.vue:284"
 			]
 		},
 		"Deletion hold": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:255",
+				"src/bearbeiter/FallAnsicht.vue:283",
 				"src/bearbeiter/texte.ts:37"
 			]
 		},
@@ -1251,31 +1686,31 @@
 		"Deletion hold lifted": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:596"
+				"src/bearbeiter/FallAnsicht.vue:649"
 			]
 		},
 		"Deletion hold set": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:592"
+				"src/bearbeiter/FallAnsicht.vue:645"
 			]
 		},
 		"deletion of the case": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:162"
+				"src/bearbeiter/texte.ts:183"
 			]
 		},
 		"Deletion outside the scope (months)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:140"
+				"src/bearbeiter/texte.ts:143"
 			]
 		},
 		"Deletion period (years)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:138"
+				"src/bearbeiter/texte.ts:141"
 			]
 		},
 		"Deletion record": {
@@ -1287,37 +1722,37 @@
 		"Deletion rule": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:137"
+				"src/bearbeiter/texte.ts:140"
 			]
 		},
 		"Deletion without investigation (months)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:139"
+				"src/bearbeiter/texte.ts:142"
 			]
 		},
 		"Denmark (Whistleblowerloven)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:55"
+				"src/admin/profilTexte.ts:66"
 			]
 		},
 		"Denmark: give employees clear information on the internal and external reporting procedures": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:38"
+				"src/admin/profilTexte.ts:48"
 			]
 		},
 		"Deputies, auditors, the alternative contact and a second case handler come with Plus.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:58"
+				"src/admin/Verwaltung.vue:62"
 			]
 		},
 		"deputy": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:99"
+				"lib/Notification/Hinweise.php:111"
 			]
 		},
 		"Deputy": {
@@ -1332,10 +1767,40 @@
 				"templates/oeffentlich/formular.php:66"
 			]
 		},
+		"Describe the vulnerability": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:76"
+			]
+		},
+		"Determine the CSIRT designated as coordinator (usually where your main establishment is)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:45"
+			]
+		},
+		"Deviation found on: {tage}": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:304"
+			]
+		},
+		"Deviation found: the chain was shortened or its record cannot be read.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:305"
+			]
+		},
 		"Disabling or removing the app keeps all data. To delete it, use this button or the command {befehl}.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:114"
+				"src/admin/Verwaltung.vue:184"
+			]
+		},
+		"Disclosure policy": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:158"
 			]
 		},
 		"Discrimination": {
@@ -1344,10 +1809,23 @@
 				"lib/Service/Kategorien.php:60"
 			]
 		},
+		"Do you know of attacks that already use this vulnerability?": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:93"
+			]
+		},
 		"Do you want to stay anonymous?": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:80"
+				"templates/oeffentlich/formular.php:80",
+				"templates/oeffentlich/formular_cra.php:106"
+			]
+		},
+		"Download": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:69"
 			]
 		},
 		"Download (Markdown)": {
@@ -1362,6 +1840,24 @@
 				"templates/oeffentlich/ansicht.php:80"
 			]
 		},
+		"Download CSAF advisory": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:220"
+			]
+		},
+		"Download fill-in helper (JSON)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:217"
+			]
+		},
+		"Download proof": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:63"
+			]
+		},
 		"Download QR code of the channel address": {
 			"plural": false,
 			"fundstellen": [
@@ -1374,6 +1870,24 @@
 				"src/bearbeiter/Auswertung.vue:76"
 			]
 		},
+		"Draft": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:275"
+			]
+		},
+		"Due": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:508"
+			]
+		},
+		"due {zeit}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:16"
+			]
+		},
 		"Each channel has its own public address, its own persons in charge and its own country profile for deadlines and deletion.": {
 			"plural": false,
 			"fundstellen": [
@@ -1383,25 +1897,46 @@
 		"each entry": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:162"
+				"src/bearbeiter/texte.ts:183"
 			]
 		},
 		"each up to %s MB.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:101"
+				"templates/oeffentlich/formular.php:101",
+				"templates/oeffentlich/formular_cra.php:132"
+			]
+		},
+		"early warning": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:84"
+			]
+		},
+		"Early warning": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:320"
+			]
+		},
+		"Early warning submitted": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:284",
+				"src/bearbeiter/texte.ts:151"
 			]
 		},
 		"Email for a notice about new messages (optional)": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:123"
+				"templates/oeffentlich/formular.php:123",
+				"templates/oeffentlich/formular_cra.php:148"
 			]
 		},
 		"Emergency access was used in channel \"%s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:87"
+				"lib/Notification/Hinweise.php:99"
 			]
 		},
 		"Emergency key – print both parts and give them to two different people (e.g. management and data protection officer). Shown only once.": {
@@ -1419,7 +1954,7 @@
 		"Employees who report while signed in to Nextcloud in the same browser are not anonymous: Nextcloud records when their account is active, and whoever can read the database can compare that with the time of a report. The reporting page warns signed-in users. Tell employees to use a private browser window or a private device. The menu link “Report a concern” (General) leads signed-in users straight to the form.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:188"
+				"src/admin/Verwaltung.vue:272"
 			]
 		},
 		"Encrypted internal reporting channel for whistleblowers – helps with the EU Directive 2019/1937": {
@@ -1431,13 +1966,14 @@
 		"Encrypting your report …": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:139"
+				"templates/oeffentlich/formular.php:139",
+				"templates/oeffentlich/formular_cra.php:164"
 			]
 		},
 		"end-to-end encrypted": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:23"
+				"src/admin/Verwaltung.vue:27"
 			]
 		},
 		"End-to-end encrypted: only case handlers can read stored reports. Reports without JavaScript and mailbox messages pass the server unencrypted for a moment.": {
@@ -1464,6 +2000,12 @@
 				"src/admin/profilTexte.ts:12"
 			]
 		},
+		"Enter the products with digital elements that this channel covers": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:40"
+			]
+		},
 		"Environmental protection": {
 			"plural": false,
 			"fundstellen": [
@@ -1473,7 +2015,7 @@
 		"EU standard (Directive 2019/1937)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:57"
+				"src/admin/profilTexte.ts:68"
 			]
 		},
 		"Every active case handler of this channel must get the new key. Reload the page and try again.": {
@@ -1482,30 +2024,48 @@
 				"src/bearbeiter/api.ts:45"
 			]
 		},
+		"Every night the app seals the processing log of the previous day with a hash chain. With Plus, each seal also gets a signed timestamp from Nexthosting. Only a hash value is sent, no content.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:143"
+			]
+		},
 		"Exclude": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:296",
-				"src/bearbeiter/FallAnsicht.vue:601"
+				"src/bearbeiter/FallAnsicht.vue:324",
+				"src/bearbeiter/FallAnsicht.vue:654"
 			]
 		},
 		"Exclude person (e.g. conflict of interest)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:293"
+				"src/bearbeiter/FallAnsicht.vue:321"
 			]
 		},
 		"Excluding persons and sharing single cases come with Plus.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:271"
+				"src/bearbeiter/FallAnsicht.vue:299"
 			]
 		},
 		"Exclusion lifted": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:631",
+				"src/bearbeiter/FallAnsicht.vue:684",
 				"src/bearbeiter/texte.ts:88"
+			]
+		},
+		"Expires on": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:56"
+			]
+		},
+		"Exploitation and impact": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:137"
 			]
 		},
 		"Export": {
@@ -1517,44 +2077,50 @@
 		"Export created. The file is not encrypted – store it safely and delete it when no longer needed.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:731"
+				"src/bearbeiter/FallAnsicht.vue:784"
+			]
+		},
+		"Exports": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:209"
 			]
 		},
 		"Extend": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:240"
+				"src/bearbeiter/FallAnsicht.vue:268"
 			]
 		},
 		"Extend feedback deadline to": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:237"
+				"src/bearbeiter/FallAnsicht.vue:265"
 			]
 		},
 		"Extending deadlines and meeting dates come with Plus.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:235"
+				"src/bearbeiter/FallAnsicht.vue:263"
 			]
 		},
 		"External reporting channels": {
 			"plural": false,
 			"fundstellen": [
 				"lib/Service/VorlagenDienst.php:101",
-				"templates/oeffentlich/_fuss.php:32"
+				"templates/oeffentlich/_fuss.php:38"
 			]
 		},
 		"Extra login protection": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:170"
+				"src/admin/Verwaltung.vue:254"
 			]
 		},
 		"Extra protection against mass login attempts on the mailbox (uses Nextcloud rate limiting with IP addresses for 15 minutes; shown to reporters)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:105"
+				"src/admin/Verwaltung.vue:175"
 			]
 		},
 		"Feedback": {
@@ -1578,7 +2144,7 @@
 		"Feedback extendable by (months)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:134"
+				"src/bearbeiter/texte.ts:137"
 			]
 		},
 		"Feedback given in time": {
@@ -1608,7 +2174,7 @@
 		"Feedback period starts": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:133"
+				"src/bearbeiter/texte.ts:136"
 			]
 		},
 		"Feedback to reporter": {
@@ -1620,7 +2186,7 @@
 		"Feedback to reporter (months)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:132"
+				"src/bearbeiter/texte.ts:135"
 			]
 		},
 		"feedback to the reporter": {
@@ -1632,13 +2198,62 @@
 		"Feedback within months ({wert} by profile)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:77"
+				"src/admin/KanalEinstellungen.vue:86"
+			]
+		},
+		"Fetch signed timestamps from Nexthosting (sends the day, a running number and a hash value)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:157"
 			]
 		},
 		"Fields marked with * are required. Do not include information that identifies you unless you want to.": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/formular.php:51"
+			]
+		},
+		"Fields marked with * are required. Your report is encrypted. Please do not test beyond what is needed to show the vulnerability, and do not access or change data of others.": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:57"
+			]
+		},
+		"Fill-in helper and advisory": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:210"
+			]
+		},
+		"Fill-in helper only. Nothing has been submitted to ENISA or a CSIRT. Submit on the single reporting platform yourself.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:495"
+			]
+		},
+		"Final": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:277"
+			]
+		},
+		"final report": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:86"
+			]
+		},
+		"Final report": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:322"
+			]
+		},
+		"Final report submitted": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:286",
+				"src/bearbeiter/texte.ts:153"
 			]
 		},
 		"Financial interests of the EU": {
@@ -1653,6 +2268,18 @@
 				"lib/Service/Kategorien.php:61"
 			]
 		},
+		"Fix or mitigation available": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:150"
+			]
+		},
+		"Fixed in version": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:90"
+			]
+		},
 		"Follow-up action": {
 			"plural": false,
 			"fundstellen": [
@@ -1663,6 +2290,18 @@
 			"plural": false,
 			"fundstellen": [
 				"lib/Service/Kategorien.php:63"
+			]
+		},
+		"For example 2.4.1, or \"all versions up to 2.4\".": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:72"
+			]
+		},
+		"For example CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:102"
 			]
 		},
 		"For reports by telephone, in person or by letter. The report is encrypted in your browser before it is saved.": {
@@ -1677,6 +2316,12 @@
 				"src/bearbeiter/Erfassen.vue:57"
 			]
 		},
+		"For the CSAF advisory, fill in: {felder}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:224"
+			]
+		},
 		"Forgot the key password?": {
 			"plural": false,
 			"fundstellen": [
@@ -1686,7 +2331,7 @@
 		"France (Loi 2022-401)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:58"
+				"src/admin/profilTexte.ts:69"
 			]
 		},
 		"France: after the retention period, delete the data or keep it only in anonymised form (CNIL guidance).": {
@@ -1698,7 +2343,7 @@
 		"France: consult the social and economic committee (CSE)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:41"
+				"src/admin/profilTexte.ts:51"
 			]
 		},
 		"Fraud and embezzlement": {
@@ -1717,7 +2362,7 @@
 		"From now on, reports about the persons in charge of this channel are sent to the alternative contact. Check the protocol if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:112"
+				"lib/Notification/Hinweise.php:124"
 			]
 		},
 		"Function of the person in charge": {
@@ -1729,25 +2374,44 @@
 		"Function of the person in charge (e.g. compliance officer)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:38"
+				"src/admin/KanalEinstellungen.vue:44"
 			]
 		},
 		"Further attachments": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:178"
+				"src/bearbeiter/FallAnsicht.vue:206"
+			]
+		},
+		"Further contact for security.txt (email or https address, optional)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:31"
 			]
 		},
 		"General": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:98"
+				"src/admin/Verwaltung.vue:168"
+			]
+		},
+		"General nature": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:518",
+				"src/bearbeiter/CraTriage.vue:598"
+			]
+		},
+		"General nature of the vulnerability or incident": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:80"
 			]
 		},
 		"Germany (HinSchG)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:53"
+				"src/admin/profilTexte.ts:64"
 			]
 		},
 		"Give the reporter access to the mailbox (case number and code)": {
@@ -1771,7 +2435,7 @@
 		"Handed over to another authority": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:390"
+				"src/bearbeiter/FallAnsicht.vue:419"
 			]
 		},
 		"Harassment": {
@@ -1783,25 +2447,32 @@
 		"Have case handlers and IT administrators sign a confidentiality undertaking": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:30"
+				"src/admin/profilTexte.ts:33"
+			]
+		},
+		"Here you can report security vulnerabilities in products of %s – encrypted and, if you wish, anonymously. You receive a case number and a code to follow up on your report.": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/start.php:24"
 			]
 		},
 		"Here you can report violations of the law or serious misconduct in %s – confidentially and, if you wish, anonymously.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:21"
+				"templates/oeffentlich/start.php:30"
 			]
 		},
 		"Here you can report violations of the law or serious misconduct in %s – confidentially.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:23"
+				"templates/oeffentlich/start.php:32"
 			]
 		},
 		"Hidden data (author, location, camera) is removed from photos and office documents.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:103"
+				"templates/oeffentlich/formular.php:103",
+				"templates/oeffentlich/formular_cra.php:134"
 			]
 		},
 		"Hidden data could not be removed from at least one attachment (for example PDF).": {
@@ -1813,31 +2484,44 @@
 		"hidden data partly removed": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:414"
+				"src/bearbeiter/FallAnsicht.vue:467"
 			]
 		},
 		"hidden data removed": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:413"
+				"src/bearbeiter/FallAnsicht.vue:466"
+			]
+		},
+		"high": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:470"
 			]
 		},
 		"History": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:125"
+				"src/bearbeiter/FallAnsicht.vue:132"
 			]
 		},
 		"How anonymous is this?": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:45"
+				"templates/oeffentlich/_fuss.php:52"
 			]
 		},
 		"How can we reach you?": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:91"
+				"templates/oeffentlich/formular.php:91",
+				"templates/oeffentlich/formular_cra.php:117"
+			]
+		},
+		"How sensitive is this information?": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:183"
 			]
 		},
 		"How was the report made?": {
@@ -1849,13 +2533,19 @@
 		"I already submitted a report": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:32"
+				"templates/oeffentlich/start.php:41"
 			]
 		},
 		"I confirm that the record is correct.": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/ansicht.php:95"
+			]
+		},
+		"I do not know": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:94"
 			]
 		},
 		"I have stored the code": {
@@ -1879,7 +2569,14 @@
 		"If your access is now waiting for approval, ask another case handler to approve it. Check the protocol if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:151"
+				"lib/Notification/Hinweise.php:167"
+			]
+		},
+		"Impact": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:159",
+				"templates/oeffentlich/formular_cra.php:87"
 			]
 		},
 		"In person": {
@@ -1898,25 +2595,50 @@
 		"In the app, only the alternative contact has access. The key is kept on the server, so server administrators could technically access it.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:111"
+				"templates/oeffentlich/formular.php:111",
+				"templates/oeffentlich/formular_cra.php:142"
+			]
+		},
+		"Incident notification": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:321"
 			]
 		},
 		"Inform about external reporting channels": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:34"
+				"src/admin/profilTexte.ts:37"
 			]
 		},
 		"Inform all employees about the reporting channel": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:26"
+				"src/admin/profilTexte.ts:29"
 			]
 		},
 		"Inform the works council and check its co-determination rights": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:35"
+				"src/admin/profilTexte.ts:38"
+			]
+		},
+		"Information on malicious actors (if known)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:158"
+			]
+		},
+		"Integrity": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:443"
+			]
+		},
+		"Interim": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:276"
 			]
 		},
 		"Internal market": {
@@ -1928,19 +2650,25 @@
 		"Internal note": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:214"
+				"src/bearbeiter/FallAnsicht.vue:242"
+			]
+		},
+		"Introduction checklist for vulnerability handling": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalEinstellungen.vue:35"
 			]
 		},
 		"Introduction checklist of the country profile": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:29"
+				"src/admin/KanalEinstellungen.vue:35"
 			]
 		},
 		"Involve the employee representatives where required": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:25"
+				"src/admin/profilTexte.ts:28"
 			]
 		},
 		"IT security": {
@@ -1952,37 +2680,37 @@
 		"Italy (D.Lgs. 24/2023)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:59"
+				"src/admin/profilTexte.ts:70"
 			]
 		},
 		"Italy: hear the trade union representatives before setting up the channel (Art. 4(1) D.Lgs. 24/2023)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:42"
+				"src/admin/profilTexte.ts:52"
 			]
 		},
 		"Italy: the data protection impact assessment is mandatory (Art. 13(6) D.Lgs. 24/2023)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:43"
+				"src/admin/profilTexte.ts:53"
 			]
 		},
 		"Keep a register of reports": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:36"
+				"src/admin/profilTexte.ts:39"
 			]
 		},
 		"Keep the protocol for years ({wert} by profile, at least 1)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:88"
+				"src/admin/KanalEinstellungen.vue:97"
 			]
 		},
 		"Keep until (e.g. ongoing proceedings)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:258"
+				"src/bearbeiter/FallAnsicht.vue:286"
 			]
 		},
 		"Key mismatch reported": {
@@ -2012,13 +2740,13 @@
 		"Key warning in channel \"%s\": the stored key does not match": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:94"
+				"lib/Notification/Hinweise.php:106"
 			]
 		},
 		"Keys": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:45",
+				"src/App.vue:51",
 				"src/bearbeiter/Schluessel.vue:7"
 			]
 		},
@@ -2034,18 +2762,37 @@
 				"lib/Service/VorlagenDienst.php:99"
 			]
 		},
+		"Kind": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:35",
+				"src/bearbeiter/texte.ts:148"
+			]
+		},
 		"Language": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:65",
+				"src/admin/KanalEinstellungen.vue:74",
 				"src/bearbeiter/Vorlagen.vue:20",
 				"templates/oeffentlich/_kopf.php:32"
+			]
+		},
+		"Language of the advisory": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:196"
 			]
 		},
 		"Languages of the reporting page": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:59"
+				"src/admin/KanalEinstellungen.vue:65"
+			]
+		},
+		"Last sealed day: {tag}": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:145"
 			]
 		},
 		"Letter": {
@@ -2057,14 +2804,14 @@
 		"Lift": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:282",
-				"src/bearbeiter/FallAnsicht.vue:625"
+				"src/bearbeiter/FallAnsicht.vue:310",
+				"src/bearbeiter/FallAnsicht.vue:678"
 			]
 		},
 		"Lift hold": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:264"
+				"src/bearbeiter/FallAnsicht.vue:292"
 			]
 		},
 		"Lifting of an exclusion requested": {
@@ -2076,19 +2823,19 @@
 		"Lifting requested": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:631"
+				"src/bearbeiter/FallAnsicht.vue:684"
 			]
 		},
 		"lifting requested by {name}": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:277"
+				"src/bearbeiter/FallAnsicht.vue:305"
 			]
 		},
 		"Lifting the exclusion of {name} needs a second person. Your request is sent to the others with access to this case. Continue?": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:624"
+				"src/bearbeiter/FallAnsicht.vue:677"
 			]
 		},
 		"Lock": {
@@ -2100,7 +2847,13 @@
 		"Log level": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:167"
+				"src/admin/Verwaltung.vue:251"
+			]
+		},
+		"low": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:468"
 			]
 		},
 		"Mailbox": {
@@ -2118,7 +2871,13 @@
 		"Make sure the persons in charge are independent and impartial": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:24"
+				"src/admin/profilTexte.ts:27"
+			]
+		},
+		"Malicious actors": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:524"
 			]
 		},
 		"Manual (automatic deletion comes with Plus)": {
@@ -2127,34 +2886,72 @@
 				"src/bearbeiter/FallAnsicht.vue:83"
 			]
 		},
+		"Manufacturer": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:510",
+				"src/bearbeiter/texte.ts:156"
+			]
+		},
+		"Manufacturer (channel settings)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:599"
+			]
+		},
+		"Manufacturer (name in advisories)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:30"
+			]
+		},
+		"Manufacturer and disclosure": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:29"
+			]
+		},
 		"Many wrong mailbox logins in channel \"%s\" – mailbox logins are paused for up to one hour": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:115"
+				"lib/Notification/Hinweise.php:127"
 			]
 		},
 		"Max. attachments": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:52"
+				"src/admin/KanalEinstellungen.vue:58"
 			]
 		},
 		"Max. MB of attachments per day": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:54"
+				"src/admin/KanalEinstellungen.vue:60"
 			]
 		},
 		"Max. MB per attachment (0 = no attachments)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:51"
+				"src/admin/KanalEinstellungen.vue:57"
 			]
 		},
 		"Max. reports per hour": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:53"
+				"src/admin/KanalEinstellungen.vue:59"
+			]
+		},
+		"Measures users can take": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:171",
+				"src/bearbeiter/CraTriage.vue:521"
+			]
+		},
+		"medium": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:469"
 			]
 		},
 		"meeting": {
@@ -2166,26 +2963,38 @@
 		"Meeting": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:154",
+				"src/bearbeiter/FallAnsicht.vue:182",
 				"src/bearbeiter/texte.ts:54"
 			]
 		},
 		"Meeting (days)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:135"
+				"src/bearbeiter/texte.ts:138"
 			]
 		},
 		"Meeting (type of days)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:136"
+				"src/bearbeiter/texte.ts:139"
 			]
 		},
 		"Meeting by": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/FallAnsicht.vue:71"
+			]
+		},
+		"Member States where the product is known to be made available": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:181"
+			]
+		},
+		"Member States where the product is made available": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:517"
 			]
 		},
 		"Message from reporter": {
@@ -2209,7 +3018,7 @@
 		"Message to the reporter": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:197"
+				"src/bearbeiter/FallAnsicht.vue:225"
 			]
 		},
 		"Messages": {
@@ -2230,6 +3039,13 @@
 				"src/admin/Verwaltung.vue:16"
 			]
 		},
+		"More than one product, a maintained signed deadline profile and timestamp anchors come with the CRA add-on to Plus.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:13",
+				"src/admin/Verwaltung.vue:115"
+			]
+		},
 		"My mailbox": {
 			"plural": false,
 			"fundstellen": [
@@ -2242,7 +3058,8 @@
 		"My report concerns the persons in charge of this channel – send it to the alternative contact instead.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:110"
+				"templates/oeffentlich/formular.php:110",
+				"templates/oeffentlich/formular_cra.php:141"
 			]
 		},
 		"My report key": {
@@ -2255,19 +3072,26 @@
 			"plural": false,
 			"fundstellen": [
 				"src/admin/KanalEinstellungen.vue:7",
-				"templates/oeffentlich/formular.php:87"
+				"templates/oeffentlich/formular.php:87",
+				"templates/oeffentlich/formular_cra.php:113"
 			]
 		},
 		"Name (e.g. company name)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:71"
+				"src/admin/Verwaltung.vue:84"
 			]
 		},
 		"Name of the reporter (leave empty if anonymous)": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/Erfassen.vue:54"
+			]
+		},
+		"Name who decides on reports and who submits them, also at weekends": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:46"
 			]
 		},
 		"Needed for end-to-end encrypted channels. The key password is separate from your login password and never leaves your browser.": {
@@ -2279,13 +3103,13 @@
 		"Netherlands (Wet bescherming klokkenluiders)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:60"
+				"src/admin/profilTexte.ts:71"
 			]
 		},
 		"Netherlands: obtain the consent of the works council (ondernemingsraad); without a works council or staff representation, the consent of more than half of the employees (Art. 2(7) Wbk)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:44"
+				"src/admin/profilTexte.ts:54"
 			]
 		},
 		"Netherlands: the duty to accept anonymous reports has been adopted but is not yet in force. Check the current status.": {
@@ -2309,13 +3133,13 @@
 		"New alternative contact in channel \"%s\"": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:107"
+				"lib/Notification/Hinweise.php:119"
 			]
 		},
 		"New channel": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:69"
+				"src/admin/Verwaltung.vue:77"
 			]
 		},
 		"New key password (at least 12 characters)": {
@@ -2340,7 +3164,7 @@
 		"Nextcloud and your web server can store data that reveals reporters. Check these points and confirm what you have verified.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:86"
+				"src/admin/Verwaltung.vue:129"
 			]
 		},
 		"Nextcloud records when your account is active, which can link your visit here to your account. For an anonymous report, use a private browser window or sign out first.": {
@@ -2352,7 +3176,15 @@
 		"no": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:150"
+				"src/bearbeiter/CraTriage.vue:271",
+				"src/bearbeiter/FallAnsicht.vue:445",
+				"src/bearbeiter/texte.ts:167"
+			]
+		},
+		"No": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:95"
 			]
 		},
 		"No cases due for deletion.": {
@@ -2364,7 +3196,13 @@
 		"No cases yet": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:37"
+				"src/App.vue:43"
+			]
+		},
+		"No day sealed yet. The first seal follows tonight.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:150"
 			]
 		},
 		"no key yet": {
@@ -2382,19 +3220,26 @@
 		"No, I will give my name": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:84"
+				"templates/oeffentlich/formular.php:84",
+				"templates/oeffentlich/formular_cra.php:110"
 			]
 		},
 		"Nobody yet – add at least one case handler.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:39"
+				"src/admin/Verwaltung.vue:43"
+			]
+		},
+		"none": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:467"
 			]
 		},
 		"not cleaned – check before passing on": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:415"
+				"src/bearbeiter/FallAnsicht.vue:468"
 			]
 		},
 		"Not found.": {
@@ -2406,7 +3251,7 @@
 		"Not substantiated": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:388"
+				"src/bearbeiter/FallAnsicht.vue:417"
 			]
 		},
 		"Not yet set": {
@@ -2418,7 +3263,7 @@
 		"Note": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:218",
+				"src/bearbeiter/FallAnsicht.vue:246",
 				"src/bearbeiter/texte.ts:30"
 			]
 		},
@@ -2431,25 +3276,50 @@
 		"Note on external reporting channels": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:141"
+				"src/admin/KanalEinstellungen.vue:152"
 			]
 		},
 		"Note saved": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:554"
+				"src/bearbeiter/FallAnsicht.vue:607"
 			]
 		},
 		"Note: the operator has switched on IP-based protection against password guessing. IP addresses are kept briefly in memory for this.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:54"
+				"templates/oeffentlich/_fuss.php:61"
+			]
+		},
+		"Nothing is submitted. The fill-in helper lists the information for the early warning, the notification and the final report. Enter it yourself on the single reporting platform and record the time of submission in the deadline clock.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:211"
+			]
+		},
+		"Notification submitted": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:285",
+				"src/bearbeiter/texte.ts:152"
+			]
+		},
+		"Now": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:42"
 			]
 		},
 		"Occupational health and safety": {
 			"plural": false,
 			"fundstellen": [
 				"lib/Service/Kategorien.php:56"
+			]
+		},
+		"Off by default. Once a day, timestamp anchors send a single hash value over the deadline events of that day and your licence key to the licence server; no case content and no names. The server signs the time of receipt, so you can later prove when you recorded a deadline event. It does see on which days there were deadline events.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:123"
 			]
 		},
 		"On hold until {datum}": {
@@ -2462,13 +3332,13 @@
 		"One of your channels is end-to-end encrypted. Set up your report key under “Keys”.": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:79"
+				"src/App.vue:85"
 			]
 		},
 		"Only people with access to this case can read notes. The reporter never sees them.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:216"
+				"src/bearbeiter/FallAnsicht.vue:244"
 			]
 		},
 		"Only persons who were already handlers before the exclusion can request or confirm lifting it.": {
@@ -2477,16 +3347,24 @@
 				"src/bearbeiter/api.ts:46"
 			]
 		},
+		"only recorded here (timestamp anchors are off)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:67"
+			]
+		},
 		"Only the alternative contact can read it. With JavaScript, it is encrypted end-to-end in your browser.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:111"
+				"templates/oeffentlich/formular.php:111",
+				"templates/oeffentlich/formular_cra.php:142"
 			]
 		},
 		"Only used if you choose \"No, I will give my name\".": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:94"
+				"templates/oeffentlich/formular.php:94",
+				"templates/oeffentlich/formular_cra.php:125"
 			]
 		},
 		"Open mailbox": {
@@ -2498,7 +3376,7 @@
 		"Open: {offen} · closed: {zu}": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:22"
+				"src/admin/Verwaltung.vue:26"
 			]
 		},
 		"Organisation": {
@@ -2510,7 +3388,7 @@
 		"Organisation (shown on the reporting page)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:37"
+				"src/admin/KanalEinstellungen.vue:43"
 			]
 		},
 		"Organisations with 50 to 249 employees may run a joint reporting office. Remedial action and feedback remain the duty of each organisation (Section 14(2) HinSchG).": {
@@ -2527,28 +3405,47 @@
 				"src/bearbeiter/texte.ts:63"
 			]
 		},
+		"Other product": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:441"
+			]
+		},
+		"Other ways to report": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/_fuss.php:33"
+			]
+		},
 		"outside the scope": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:185"
+				"src/bearbeiter/texte.ts:206"
 			]
 		},
 		"Outside the scope": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:389"
+				"src/bearbeiter/FallAnsicht.vue:418"
+			]
+		},
+		"overdue": {
+			"plural": false,
+			"fundstellen": [
+				"src/App.vue:141",
+				"src/bearbeiter/CraTriage.vue:17"
 			]
 		},
 		"Own categories (one per line; empty = categories of the country profile)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:60"
+				"src/admin/KanalEinstellungen.vue:68"
 			]
 		},
 		"Own deadlines": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:73"
+				"src/admin/KanalEinstellungen.vue:82"
 			]
 		},
 		"Page not available": {
@@ -2575,15 +3472,15 @@
 		"paused": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:72",
-				"src/admin/KanalEinstellungen.vue:135",
-				"src/admin/Verwaltung.vue:162"
+				"src/App.vue:78",
+				"src/admin/KanalEinstellungen.vue:146",
+				"src/admin/Verwaltung.vue:246"
 			]
 		},
 		"PDF without JavaScript": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:171"
+				"src/admin/Verwaltung.vue:255"
 			]
 		},
 		"Person": {
@@ -2596,33 +3493,39 @@
 		"Person excluded": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:607",
+				"src/bearbeiter/FallAnsicht.vue:660",
 				"src/bearbeiter/texte.ts:87"
 			]
 		},
 		"Persons in charge": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:28"
+				"src/admin/Verwaltung.vue:32"
 			]
 		},
 		"Persons involved": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/Erfassen.vue:53",
-				"src/bearbeiter/FallAnsicht.vue:145"
+				"src/bearbeiter/FallAnsicht.vue:173"
 			]
 		},
 		"PHP upload directory": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:175"
+				"src/admin/Verwaltung.vue:259"
 			]
 		},
 		"plain text": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:416"
+				"src/bearbeiter/FallAnsicht.vue:469"
+			]
+		},
+		"Planned disclosure after days (0 = no fixed period)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:40"
 			]
 		},
 		"Please choose (optional)": {
@@ -2631,10 +3534,22 @@
 				"templates/oeffentlich/formular.php:56"
 			]
 		},
+		"Please choose a product.": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:19"
+			]
+		},
 		"Please confirm": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/rueckfrage.ts:19"
+			]
+		},
+		"Please describe the vulnerability (at most 20,000 characters).": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:17"
 			]
 		},
 		"Please describe what happened (at most 20,000 characters).": {
@@ -2652,32 +3567,53 @@
 		"Poland (Ustawa o ochronie sygnalistów)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:61"
+				"src/admin/profilTexte.ts:72"
 			]
 		},
 		"Poland: consult the internal procedure with the trade unions or employee representatives (5 to 10 days)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:45"
+				"src/admin/profilTexte.ts:55"
 			]
 		},
 		"Poland: give the persons handling reports a written authorisation": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:46"
+				"src/admin/profilTexte.ts:56"
 			]
 		},
 		"Possible until {datum} at the latest.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:244"
+				"src/bearbeiter/FallAnsicht.vue:272"
 			]
 		},
 		"Privacy notice": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:140",
+				"src/admin/KanalEinstellungen.vue:151",
 				"templates/oeffentlich/_fuss.php:19"
+			]
+		},
+		"Privileges required": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:439"
+			]
+		},
+		"Product": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:86",
+				"src/bearbeiter/CraTriage.vue:512",
+				"src/bearbeiter/CraTriage.vue:601",
+				"src/bearbeiter/FallAnsicht.vue:149"
+			]
+		},
+		"Product name": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:15"
 			]
 		},
 		"Product safety": {
@@ -2686,22 +3622,53 @@
 				"lib/Service/Kategorien.php:55"
 			]
 		},
+		"Products": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:7",
+				"src/bearbeiter/texte.ts:155"
+			]
+		},
+		"Products in all vulnerability channels: {anzahl} (no limit)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:10"
+			]
+		},
+		"Products in all vulnerability channels: {anzahl} of {grenze}": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:11"
+			]
+		},
+		"Products, disclosure and security.txt": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:65"
+			]
+		},
+		"Proof of the processing log": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:142"
+			]
+		},
 		"Protocol retention (years)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:141"
+				"src/bearbeiter/texte.ts:144"
 			]
 		},
 		"Protocol retention starts": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:142"
+				"src/bearbeiter/texte.ts:145"
 			]
 		},
 		"Proxy and load balancer": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:174"
+				"src/admin/Verwaltung.vue:258"
 			]
 		},
 		"Public health": {
@@ -2716,10 +3683,46 @@
 				"lib/Service/Kategorien.php:57"
 			]
 		},
+		"Publish a coordinated vulnerability disclosure policy": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:42"
+			]
+		},
+		"Publish a single point of contact for vulnerability reports (e.g. this channel and security.txt)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:41"
+			]
+		},
 		"Publish privacy notices for reporting persons and persons concerned": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:27"
+				"src/admin/profilTexte.ts:30"
+			]
+		},
+		"Publish security.txt under /.well-known/ on your website": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:43"
+			]
+		},
+		"Publish this file as /.well-known/security.txt on your website (RFC 9116). Renew it before it expires. Signing it is optional and happens outside this app.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:53"
+			]
+		},
+		"Publisher namespace (channel settings)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:600"
+			]
+		},
+		"Publisher namespace for CSAF advisories (https, e.g. your website)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:33"
 			]
 		},
 		"Question for you": {
@@ -2743,20 +3746,27 @@
 		"Reachable from the internet": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:177"
+				"src/admin/Verwaltung.vue:261"
 			]
 		},
 		"Read answers and reply with your case number and code.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:33"
+				"templates/oeffentlich/start.php:42"
+			]
+		},
+		"Read our vulnerability disclosure policy": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:33",
+				"templates/oeffentlich/start.php:26"
 			]
 		},
 		"Reason": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:238",
-				"src/bearbeiter/FallAnsicht.vue:259"
+				"src/bearbeiter/FallAnsicht.vue:266",
+				"src/bearbeiter/FallAnsicht.vue:287"
 			]
 		},
 		"Receipt confirmed in time": {
@@ -2774,7 +3784,7 @@
 		"receipt of the report": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:160"
+				"src/bearbeiter/texte.ts:181"
 			]
 		},
 		"Received": {
@@ -2869,21 +3879,30 @@
 		"Remove": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:35",
-				"src/bearbeiter/FallAnsicht.vue:303",
-				"templates/oeffentlich/formular.php:150"
+				"src/admin/KanalCra.vue:20",
+				"src/admin/Verwaltung.vue:39",
+				"src/bearbeiter/FallAnsicht.vue:331",
+				"templates/oeffentlich/formular.php:150",
+				"templates/oeffentlich/formular_cra.php:175"
 			]
 		},
 		"Remove hidden data from photos and documents before uploading. The form does this automatically for common file types.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:56"
+				"templates/oeffentlich/_fuss.php:63"
+			]
+		},
+		"Remove product {name}": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:19"
 			]
 		},
 		"Removing hidden data from %s …": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:141"
+				"templates/oeffentlich/formular.php:141",
+				"templates/oeffentlich/formular_cra.php:166"
 			]
 		},
 		"Repeat key password": {
@@ -2901,7 +3920,7 @@
 		"Replies to the reporter through the mailbox come with Plus. Without Plus, give feedback by the means the reporter chose.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:195"
+				"src/bearbeiter/FallAnsicht.vue:223"
 			]
 		},
 		"Reply": {
@@ -2913,13 +3932,13 @@
 		"Reply sent": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:547"
+				"src/bearbeiter/FallAnsicht.vue:600"
 			]
 		},
 		"Reply to the reporter": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:194"
+				"src/bearbeiter/FallAnsicht.vue:222"
 			]
 		},
 		"Report": {
@@ -2937,15 +3956,23 @@
 		"Report a concern": {
 			"plural": false,
 			"fundstellen": [
-				"lib/AppInfo/Application.php:83",
+				"lib/AppInfo/Application.php:87",
 				"templates/oeffentlich/_kopf.php:23",
-				"templates/oeffentlich/start.php:16"
+				"templates/oeffentlich/start.php:19"
+			]
+		},
+		"Report a security vulnerability": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/_kopf.php:23",
+				"templates/oeffentlich/formular_cra.php:31",
+				"templates/oeffentlich/start.php:17"
 			]
 		},
 		"Report pages write nothing to the log, to protect reporters. Try the report page yourself and check the server.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:144"
+				"lib/Notification/Hinweise.php:160"
 			]
 		},
 		"Report received": {
@@ -2964,49 +3991,61 @@
 		"Report was outside the scope of the law": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:104"
+				"src/bearbeiter/FallAnsicht.vue:111"
 			]
 		},
 		"Reporter": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:147"
+				"src/bearbeiter/FallAnsicht.vue:175"
 			]
 		},
 		"Reporter asked for a meeting on": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:247"
+				"src/bearbeiter/FallAnsicht.vue:275"
 			]
 		},
 		"Reporter asks for a personal meeting": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:154"
+				"src/bearbeiter/FallAnsicht.vue:182"
+			]
+		},
+		"Reporter wants to be credited by name": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:166"
 			]
 		},
 		"Reporters cannot open their mailbox during this time. If this happens again, someone may be blocking the mailbox on purpose. The extra login protection in the settings can help.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:116"
+				"lib/Notification/Hinweise.php:128"
+			]
+		},
+		"Reporters may ask to be credited by name in the advisory": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:43"
 			]
 		},
 		"Reporters must be able to reach the channel from outside your network.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:193"
+				"src/admin/Verwaltung.vue:277"
 			]
 		},
 		"Reporters signed in to Nextcloud": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:172"
+				"src/admin/Verwaltung.vue:256"
 			]
 		},
 		"Reporters without JavaScript upload PDFs uncleaned. With JavaScript the browser cleans them.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:187"
+				"src/admin/Verwaltung.vue:271"
 			]
 		},
 		"Reporting channels": {
@@ -3024,19 +4063,19 @@
 		"Reporting page": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:40"
+				"src/admin/KanalEinstellungen.vue:46"
 			]
 		},
 		"Reports about the persons in charge of this channel can now go to this alternative contact. Check the protocol if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:108"
+				"lib/Notification/Hinweise.php:120"
 			]
 		},
 		"Reports and register": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:41",
+				"src/App.vue:47",
 				"src/bearbeiter/Auswertung.vue:176"
 			]
 		},
@@ -3070,17 +4109,23 @@
 				"src/bearbeiter/Auswertung.vue:198"
 			]
 		},
+		"Reports to the coordinating CSIRT and ENISA are made by you on the single reporting platform. The app only prepares the fields and records when you submitted.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:16"
+			]
+		},
 		"Reports with attachments are refused until tomorrow. Raise the limit in the channel settings if this is expected.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:128"
+				"lib/Notification/Hinweise.php:144"
 			]
 		},
 		"Request lifting": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:282",
-				"src/bearbeiter/FallAnsicht.vue:625"
+				"src/bearbeiter/FallAnsicht.vue:310",
+				"src/bearbeiter/FallAnsicht.vue:678"
 			]
 		},
 		"Request to lift an exclusion withdrawn": {
@@ -3092,7 +4137,7 @@
 		"Request withdrawn": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:612"
+				"src/bearbeiter/FallAnsicht.vue:665"
 			]
 		},
 		"Responsibility changed": {
@@ -3104,7 +4149,7 @@
 		"Responsible": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:116"
+				"src/bearbeiter/FallAnsicht.vue:123"
 			]
 		},
 		"Restore access": {
@@ -3116,7 +4161,7 @@
 		"Result (for the anonymous annual statistics)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:100"
+				"src/bearbeiter/FallAnsicht.vue:107"
 			]
 		},
 		"Result: {name}": {
@@ -3128,31 +4173,31 @@
 		"Reverse proxies and CDNs often log IP addresses.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:190"
+				"src/admin/Verwaltung.vue:274"
 			]
 		},
 		"reviewer": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:100"
+				"lib/Notification/Hinweise.php:112"
 			]
 		},
 		"Role": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:51"
+				"src/admin/Verwaltung.vue:55"
 			]
 		},
 		"Role added": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:243"
+				"src/admin/Verwaltung.vue:363"
 			]
 		},
 		"Role removed": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:247"
+				"src/admin/Verwaltung.vue:367"
 			]
 		},
 		"Roles changed": {
@@ -3182,7 +4227,8 @@
 		"Save": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:96"
+				"src/admin/KanalCra.vue:47",
+				"src/admin/KanalEinstellungen.vue:105"
 			]
 		},
 		"Save as text file": {
@@ -3191,10 +4237,22 @@
 				"templates/oeffentlich/_danke_inhalt.php:29"
 			]
 		},
+		"Save assessment": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:203"
+			]
+		},
+		"Save deadline clock": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:50"
+			]
+		},
 		"Save note": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:224"
+				"src/bearbeiter/FallAnsicht.vue:252"
 			]
 		},
 		"Save report": {
@@ -3207,18 +4265,53 @@
 		"Save status": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:110"
+				"src/bearbeiter/FallAnsicht.vue:117"
 			]
 		},
 		"Saved": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:247",
-				"src/admin/Verwaltung.vue:251",
-				"src/admin/Verwaltung.vue:258",
-				"src/bearbeiter/FallAnsicht.vue:535",
-				"src/bearbeiter/FallAnsicht.vue:539",
-				"src/bearbeiter/FallAnsicht.vue:585"
+				"src/admin/KanalCra.vue:154",
+				"src/admin/KanalEinstellungen.vue:258",
+				"src/admin/Verwaltung.vue:371",
+				"src/admin/Verwaltung.vue:378",
+				"src/bearbeiter/CraTriage.vue:343",
+				"src/bearbeiter/CraTriage.vue:350",
+				"src/bearbeiter/CraTriage.vue:485",
+				"src/bearbeiter/FallAnsicht.vue:588",
+				"src/bearbeiter/FallAnsicht.vue:592",
+				"src/bearbeiter/FallAnsicht.vue:638"
+			]
+		},
+		"Scope": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:441"
+			]
+		},
+		"Security contact": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:157"
+			]
+		},
+		"Security update or other corrective measure": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:175",
+				"src/bearbeiter/CraTriage.vue:526"
+			]
+		},
+		"Security vulnerabilities (CRA)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:222"
+			]
+		},
+		"security.txt": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:51"
 			]
 		},
 		"Send message": {
@@ -3230,25 +4323,33 @@
 		"Send reply": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:205"
+				"src/bearbeiter/FallAnsicht.vue:233"
 			]
 		},
 		"Send report": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:130"
+				"templates/oeffentlich/formular.php:130",
+				"templates/oeffentlich/formular_cra.php:155"
 			]
 		},
 		"Sending …": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:140"
+				"templates/oeffentlich/formular.php:140",
+				"templates/oeffentlich/formular_cra.php:165"
+			]
+		},
+		"Sensitivity of the information": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:522"
 			]
 		},
 		"server mode": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:23"
+				"src/admin/Verwaltung.vue:27"
 			]
 		},
 		"Server mode: reports are encrypted, the server holds the channel key.": {
@@ -3260,37 +4361,43 @@
 		"Set a deletion hold if a case must be kept longer.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:84"
+				"lib/Notification/Hinweise.php:96"
 			]
 		},
 		"Set hold": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:261"
+				"src/bearbeiter/FallAnsicht.vue:289"
 			]
 		},
 		"Set meeting deadline": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:249"
+				"src/bearbeiter/FallAnsicht.vue:277"
+			]
+		},
+		"Set up access to the single reporting platform of ENISA in good time": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:44"
 			]
 		},
 		"Set up an oral reporting channel (telephone or voice message) and announce it, where national law requires it": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:23"
+				"src/admin/profilTexte.ts:26"
 			]
 		},
 		"Set up encrypted backups and test a restore": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:33"
+				"src/admin/profilTexte.ts:36"
 			]
 		},
 		"Settings of this channel": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:61"
+				"src/admin/Verwaltung.vue:69"
 			]
 		},
 		"Several case handlers, deputies and reviewers": {
@@ -3305,23 +4412,49 @@
 				"lib/Plus/Funktionen.php:38"
 			]
 		},
+		"Severe incident": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:267",
+				"src/bearbeiter/texte.ts:174"
+			]
+		},
+		"Severity (CVSS)": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:104"
+			]
+		},
+		"Severity and impact": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:154",
+				"src/bearbeiter/CraTriage.vue:523"
+			]
+		},
 		"Share": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:311",
-				"src/bearbeiter/FallAnsicht.vue:644"
+				"src/bearbeiter/FallAnsicht.vue:339",
+				"src/bearbeiter/FallAnsicht.vue:697"
 			]
 		},
 		"Share with account (user ID)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:308"
+				"src/bearbeiter/FallAnsicht.vue:336"
+			]
+		},
+		"Short ID (a–z, 0–9, -)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:16"
 			]
 		},
 		"Show “Report a concern” in the app menu for all users": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:100"
+				"src/admin/Verwaltung.vue:170"
 			]
 		},
 		"Show code": {
@@ -3354,10 +4487,28 @@
 				"templates/oeffentlich/ansicht.php:117"
 			]
 		},
+		"Signed deadline profile as of {stand}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:24"
+			]
+		},
+		"Signed timestamps for the daily seal come with Plus.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:159"
+			]
+		},
 		"Skip to content": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/_kopf.php:27"
+			]
+		},
+		"Some timestamps use a key this version does not know. Update the app.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:307"
 			]
 		},
 		"Someone else is changing this right now. Please try again in a moment.": {
@@ -3369,7 +4520,7 @@
 		"Someone may have changed keys on the server. Do not use the channel until this is clarified.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:95"
+				"lib/Notification/Hinweise.php:107"
 			]
 		},
 		"Something went wrong. Please try again.": {
@@ -3378,10 +4529,22 @@
 				"src/bearbeiter/api.ts:74"
 			]
 		},
+		"Source: profile shipped with the app. Check it against the current law.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:113"
+			]
+		},
+		"Source: signed deadline profile from the licence server.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:112"
+			]
+		},
 		"Spain (Ley 2/2023)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:56"
+				"src/admin/profilTexte.ts:67"
 			]
 		},
 		"Spain: anonymous reports must be accepted (Art. 7(3) Ley 2/2023), so they cannot be switched off.": {
@@ -3393,22 +4556,34 @@
 		"Spain: have the governing body appoint the system manager (Responsable del Sistema, Art. 8 Ley 2/2023)": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:39"
+				"src/admin/profilTexte.ts:49"
 			]
 		},
 		"Spain: notify the appointment or dismissal of the system manager to the Independent Whistleblower Protection Authority (A.A.I.) or the competent regional authority within 10 working days": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:40"
+				"src/admin/profilTexte.ts:50"
+			]
+		},
+		"Start the clock when you become aware of an actively exploited vulnerability or a severe incident. Whether you must report is your decision. The app sends nothing to authorities; record each submission here.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:9"
+			]
+		},
+		"starts when a corrective or mitigating measure is available": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:14"
 			]
 		},
 		"Status": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:16",
+				"src/admin/KanalEinstellungen.vue:17",
 				"src/bearbeiter/Auswertung.vue:59",
-				"src/bearbeiter/FallAnsicht.vue:90",
-				"src/bearbeiter/FallAnsicht.vue:94",
+				"src/bearbeiter/FallAnsicht.vue:97",
+				"src/bearbeiter/FallAnsicht.vue:101",
 				"templates/oeffentlich/ansicht.php:43"
 			]
 		},
@@ -3421,27 +4596,70 @@
 		"Status saved": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:528",
-				"src/bearbeiter/FallAnsicht.vue:531"
+				"src/bearbeiter/FallAnsicht.vue:581",
+				"src/bearbeiter/FallAnsicht.vue:584"
+			]
+		},
+		"Steps to reproduce": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:154"
+			]
+		},
+		"Steps to reproduce or proof of concept": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:82"
 			]
 		},
 		"Submit a new report": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:28"
+				"templates/oeffentlich/start.php:37"
 			]
 		},
 		"Submit a report": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:60",
+				"templates/oeffentlich/_fuss.php:67",
 				"templates/oeffentlich/formular.php:29"
+			]
+		},
+		"Submit it yourself on the reporting platform and then record the time in the case. The app does not send anything to authorities.": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:91"
+			]
+		},
+		"Submitted": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:509"
+			]
+		},
+		"submitted {zeit}": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:13"
 			]
 		},
 		"Substantiated": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:387"
+				"src/bearbeiter/FallAnsicht.vue:416"
+			]
+		},
+		"Supported versions (e.g. 2.x, 3.0–3.4)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalCra.vue:17"
+			]
+		},
+		"Suspected unlawful or malicious act": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:148",
+				"src/bearbeiter/CraTriage.vue:516"
 			]
 		},
 		"Switch": {
@@ -3453,7 +4671,7 @@
 		"Switch off IP logging for /apps/meldestelle/m/ or anonymise it. Times in the app are rounded to the full hour, but case and attachment numbers count up in order – together with a log that keeps the order of requests, they can still point to a request.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:189"
+				"src/admin/Verwaltung.vue:273"
 			]
 		},
 		"Switch to end-to-end encryption": {
@@ -3465,7 +4683,7 @@
 		"Switched on: IP addresses are kept for 15 minutes by Nextcloud.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:186"
+				"src/admin/Verwaltung.vue:270"
 			]
 		},
 		"Switched to end-to-end encryption": {
@@ -3485,6 +4703,12 @@
 			"fundstellen": [
 				"src/bearbeiter/Auswertung.vue:115",
 				"src/bearbeiter/Auswertung.vue:144"
+			]
+		},
+		"Tamper-evident processing record with a daily signed timestamp": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Plus/Funktionen.php:39"
 			]
 		},
 		"Tax law": {
@@ -3508,7 +4732,7 @@
 		"Templates": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:44",
+				"src/App.vue:50",
 				"src/bearbeiter/Vorlagen.vue:7"
 			]
 		},
@@ -3521,13 +4745,13 @@
 		"Text after sending": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:142"
+				"src/admin/KanalEinstellungen.vue:153"
 			]
 		},
 		"Texts on the reporting page": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:62"
+				"src/admin/KanalEinstellungen.vue:71"
 			]
 		},
 		"Thank you – your report has been received": {
@@ -3539,25 +4763,38 @@
 		"The alternative contact in channel \"%s\" has created its key": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:111"
+				"lib/Notification/Hinweise.php:123"
+			]
+		},
+		"The app does not report anything to ENISA or a CSIRT. It prepares the fields; you submit them yourself on the single reporting platform and record the time in the case.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:104"
+			]
+		},
+		"The assessment could not be decrypted.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:368"
 			]
 		},
 		"The attachments are too large in total.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:22"
+				"templates/oeffentlich/formular.php:22",
+				"templates/oeffentlich/formular_cra.php:24"
 			]
 		},
 		"The case is then deleted after the short period of the country profile (in some countries right away). All persons in charge are notified.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:107"
+				"src/bearbeiter/FallAnsicht.vue:114"
 			]
 		},
 		"The case will be deleted from %s. Set a deletion hold if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:124"
+				"lib/Notification/Hinweise.php:140"
 			]
 		},
 		"The channel is now end-to-end encrypted.": {
@@ -3572,10 +4809,28 @@
 				"src/bearbeiter/Schluessel.vue:362"
 			]
 		},
+		"The clock is not running.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:28"
+			]
+		},
+		"The CSAF file is a draft. Check it and publish it yourself, for example on your website.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:227"
+			]
+		},
+		"The deadline profile shows the deadlines of Art. 14 of Regulation (EU) 2024/2847 with its date. Check it against the current law and guidance.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:17"
+			]
+		},
 		"The deletion is recorded in the deletion protocol. Check it if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:140"
+				"lib/Notification/Hinweise.php:156"
 			]
 		},
 		"The deletion period for reports without investigation and the retention period of the protocol must be at least 1.": {
@@ -3587,7 +4842,8 @@
 		"The email address is not valid.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:24"
+				"templates/oeffentlich/formular.php:24",
+				"templates/oeffentlich/formular_cra.php:26"
 			]
 		},
 		"The emergency key must be renewed together with the channel key. Reload the page and try again.": {
@@ -3605,7 +4861,8 @@
 		"The form has expired or was sent too quickly. Please try again.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:15"
+				"templates/oeffentlich/formular.php:15",
+				"templates/oeffentlich/formular_cra.php:15"
 			]
 		},
 		"The input was not accepted ({code}).": {
@@ -3620,6 +4877,12 @@
 				"src/bearbeiter/Schluessel.vue:387"
 			]
 		},
+		"The last timestamp could not be fetched. The app tries again automatically for up to seven days.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:152"
+			]
+		},
 		"The new key will be sealed for these persons. Compare each check value with the person (e.g. by phone). If one does not match, cancel – someone may have changed keys on the server.": {
 			"plural": false,
 			"fundstellen": [
@@ -3629,13 +4892,13 @@
 		"The operator has confirmed that the web server does not log IP addresses for this page.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:49"
+				"templates/oeffentlich/_fuss.php:56"
 			]
 		},
 		"The protocol shows the old and new values. Check it if this was not agreed.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:120"
+				"lib/Notification/Hinweise.php:132"
 			]
 		},
 		"The recovery code is not correct.": {
@@ -3647,19 +4910,21 @@
 		"The removed person may still know the current channel key. After a key change, they cannot read new reports.": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:155"
+				"lib/Notification/Hinweise.php:171"
 			]
 		},
 		"The report could not be sent. Please check your entries.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:31"
+				"templates/oeffentlich/formular.php:31",
+				"templates/oeffentlich/formular_cra.php:36"
 			]
 		},
 		"The report could not be sent. Please try again.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:142"
+				"templates/oeffentlich/formular.php:142",
+				"templates/oeffentlich/formular_cra.php:167"
 			]
 		},
 		"The report, messages of the reporter and their attachments are evidence and cannot be deleted one by one. Delete the whole case when it is no longer needed.": {
@@ -3671,25 +4936,37 @@
 		"The reporter left an e-mail address and gets a short notice without content.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:202"
+				"src/bearbeiter/FallAnsicht.vue:230"
+			]
+		},
+		"The steps to reproduce are too long (at most 20,000 characters).": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:18"
+			]
+		},
+		"The vulnerability module helps you meet deadlines. Whether a vulnerability or incident must be reported is your decision; the app gives no legal advice.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:15"
 			]
 		},
 		"The web server of this site may log IP addresses. For more protection, use a private device and a network outside your organisation, for example mobile data or Tor.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:51"
+				"templates/oeffentlich/_fuss.php:58"
 			]
 		},
 		"These apps can record IP addresses or activity.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:185"
+				"src/admin/Verwaltung.vue:269"
 			]
 		},
 		"This app does not store IP addresses.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:47"
+				"templates/oeffentlich/_fuss.php:54"
 			]
 		},
 		"This channel has a protocol and cannot be deleted. Archive it instead – the protocol is kept until its retention period has ended.": {
@@ -3707,31 +4984,33 @@
 		"This country uses the general EU templates. They are not adapted to national law; check them before use.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/profilTexte.ts:15"
+				"src/admin/profilTexte.ts:18"
 			]
 		},
 		"This file type is not accepted.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:19"
+				"templates/oeffentlich/formular.php:19",
+				"templates/oeffentlich/formular_cra.php:21"
 			]
 		},
 		"This form needs JavaScript, because your report is encrypted in your browser before it is sent.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:34"
+				"templates/oeffentlich/formular.php:34",
+				"templates/oeffentlich/formular_cra.php:39"
 			]
 		},
 		"This is a follow-up action": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:221"
+				"src/bearbeiter/FallAnsicht.vue:249"
 			]
 		},
 		"This message is the feedback on follow-up actions (counts for the 3-month deadline)": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:199"
+				"src/bearbeiter/FallAnsicht.vue:227"
 			]
 		},
 		"This needs Plus.": {
@@ -3749,7 +5028,7 @@
 		"This reporter has no mailbox access.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:209"
+				"src/bearbeiter/FallAnsicht.vue:237"
 			]
 		},
 		"This reporting channel cannot take more attachments today. Send your message without attachments or try again tomorrow.": {
@@ -3761,7 +5040,8 @@
 		"This reporting channel cannot take more attachments today. Send your report without attachments or try again tomorrow.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:23"
+				"templates/oeffentlich/formular.php:23",
+				"templates/oeffentlich/formular_cra.php:25"
 			]
 		},
 		"This reporting channel is paused. You can still check an earlier report, or use an external reporting channel.": {
@@ -3776,17 +5056,45 @@
 				"src/bearbeiter/Auswertung.vue:105"
 			]
 		},
+		"Timestamp anchors": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:56",
+				"src/bearbeiter/texte.ts:154"
+			]
+		},
+		"Timestamp anchors and the maintained signed deadline profile come with the CRA add-on to Plus. Reminders work without it.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:71"
+			]
+		},
+		"Timestamp anchors switched on or off": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:101"
+			]
+		},
 		"Tip: close this browser tab when you are done.": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/_danke_inhalt.php:37"
 			]
 		},
+		"Title": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:78",
+				"src/bearbeiter/CraTriage.vue:597"
+			]
+		},
 		"Too many attachments.": {
 			"plural": false,
 			"fundstellen": [
 				"templates/oeffentlich/formular.php:20",
-				"templates/oeffentlich/formular.php:143"
+				"templates/oeffentlich/formular.php:143",
+				"templates/oeffentlich/formular_cra.php:22",
+				"templates/oeffentlich/formular_cra.php:168"
 			]
 		},
 		"Too many attempts. Please try again later.": {
@@ -3804,7 +5112,8 @@
 		"Too many reports are arriving right now. Please try again in an hour.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:16"
+				"templates/oeffentlich/formular.php:16",
+				"templates/oeffentlich/formular_cra.php:16"
 			]
 		},
 		"Too many requests. Please wait a moment.": {
@@ -3828,7 +5137,20 @@
 		"Type ALLES LOESCHEN to confirm": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:117"
+				"src/admin/Verwaltung.vue:187"
+			]
+		},
+		"Type of channel": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:81"
+			]
+		},
+		"Type of threat or root cause": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:163",
+				"src/bearbeiter/CraTriage.vue:525"
 			]
 		},
 		"Under review": {
@@ -3840,7 +5162,9 @@
 		"unknown": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:176"
+				"src/bearbeiter/CraTriage.vue:270",
+				"src/bearbeiter/FallAnsicht.vue:445",
+				"src/bearbeiter/texte.ts:197"
 			]
 		},
 		"Unlock": {
@@ -3861,6 +5185,12 @@
 				"src/bearbeiter/api.ts:72"
 			]
 		},
+		"Unlock your key to read and edit the assessment.": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:76"
+			]
+		},
 		"Unlock your key to see its check value.": {
 			"plural": false,
 			"fundstellen": [
@@ -3876,26 +5206,32 @@
 		"Until": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:309"
+				"src/bearbeiter/FallAnsicht.vue:337"
 			]
 		},
 		"Unusually many reports in channel \"%s\" – new reports are paused for up to one hour": {
 			"plural": false,
 			"fundstellen": [
-				"lib/Notification/Hinweise.php:91"
+				"lib/Notification/Hinweise.php:103"
 			]
 		},
 		"Upcoming deletions": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:42",
+				"src/App.vue:48",
 				"src/bearbeiter/Auswertung.vue:177"
+			]
+		},
+		"Updated through Plus (version {version}).": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/KanalEinstellungen.vue:27"
 			]
 		},
 		"Uploaded files pass the PHP temp directory; it should be on encrypted storage.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:191"
+				"src/admin/Verwaltung.vue:275"
 			]
 		},
 		"Use the emergency key": {
@@ -3904,16 +5240,70 @@
 				"src/bearbeiter/Schluessel.vue:153"
 			]
 		},
+		"User interaction": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:440"
+			]
+		},
 		"Users who open the reporting page while signed in to Nextcloud are not anonymous: Nextcloud records when their account is active. The reporting page warns them and recommends a private browser window or signing out first.": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:103"
+				"src/admin/Verwaltung.vue:173"
+			]
+		},
+		"Vector": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:112"
+			]
+		},
+		"Version": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/FallAnsicht.vue:151"
+			]
+		},
+		"Vulnerabilities": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:21"
+			]
+		},
+		"Vulnerabilities (CRA, Regulation 2024/2847)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/profilTexte.ts:63"
+			]
+		},
+		"Vulnerability assessment saved": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/texte.ts:99"
+			]
+		},
+		"Vulnerability module (CRA)": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:102"
+			]
+		},
+		"Vulnerability notification": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:321"
+			]
+		},
+		"vulnerability or incident notification": {
+			"plural": false,
+			"fundstellen": [
+				"lib/Notification/Hinweise.php:85"
 			]
 		},
 		"waiting for approval": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:76"
+				"src/App.vue:82"
 			]
 		},
 		"Waiting for approval": {
@@ -3925,7 +5315,13 @@
 		"waiting for key approval": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:32"
+				"src/admin/Verwaltung.vue:36"
+			]
+		},
+		"waiting for the licence server": {
+			"plural": false,
+			"fundstellen": [
+				"src/bearbeiter/CraTriage.vue:66"
 			]
 		},
 		"Warning: the channel key does not match the public key used by the report page. Someone may have changed keys on the server. The case handlers have been informed. Do not use this channel until this is clarified.": {
@@ -3955,25 +5351,32 @@
 		"Warning: this check value differs from the one you confirmed earlier for this person.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:642"
+				"src/bearbeiter/FallAnsicht.vue:695"
 			]
 		},
 		"We only send \"A new message is waiting for you\" – without case number or content. The server keeps this address encrypted with its own key so that it can send the notice; whoever runs the server could read it. Do not use a work address if you want to stay anonymous.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:125"
+				"templates/oeffentlich/formular.php:125",
+				"templates/oeffentlich/formular_cra.php:150"
 			]
 		},
 		"Web server access log": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/Verwaltung.vue:173"
+				"src/admin/Verwaltung.vue:257"
 			]
 		},
 		"Welcome text": {
 			"plural": false,
 			"fundstellen": [
-				"src/admin/KanalEinstellungen.vue:139"
+				"src/admin/KanalEinstellungen.vue:150"
+			]
+		},
+		"What can an attacker achieve, for example read data or run code?": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:89"
 			]
 		},
 		"What happened?": {
@@ -3988,11 +5391,17 @@
 				"templates/oeffentlich/formular.php:54"
 			]
 		},
+		"What is the weakness and which component does it affect?": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:78"
+			]
+		},
 		"When and where": {
 			"plural": false,
 			"fundstellen": [
 				"src/bearbeiter/Erfassen.vue:52",
-				"src/bearbeiter/FallAnsicht.vue:142"
+				"src/bearbeiter/FallAnsicht.vue:170"
 			]
 		},
 		"When and where did it happen?": {
@@ -4004,8 +5413,9 @@
 		"Whistleblowing": {
 			"plural": false,
 			"fundstellen": [
-				"lib/AppInfo/Application.php:71",
-				"src/App.vue:67"
+				"lib/AppInfo/Application.php:75",
+				"src/App.vue:73",
+				"src/admin/Verwaltung.vue:221"
 			]
 		},
 		"Whistleblowing Channel": {
@@ -4038,25 +5448,32 @@
 		"Withdraw request": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:285"
+				"src/bearbeiter/FallAnsicht.vue:313"
 			]
 		},
 		"without investigation: after a short period": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:175"
+				"src/bearbeiter/texte.ts:196"
 			]
 		},
 		"Without JavaScript, PDF files cannot be cleaned – please check them yourself.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:104"
+				"templates/oeffentlich/formular.php:104",
+				"templates/oeffentlich/formular_cra.php:135"
+			]
+		},
+		"Without timestamps the chain is only checked arithmetically.": {
+			"plural": false,
+			"fundstellen": [
+				"src/admin/Verwaltung.vue:312"
 			]
 		},
 		"working days": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:158"
+				"src/bearbeiter/texte.ts:179"
 			]
 		},
 		"Write down your case number and code now. They are shown only once and cannot be restored.": {
@@ -4080,13 +5497,22 @@
 		"yes": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/texte.ts:150"
+				"src/bearbeiter/CraTriage.vue:272",
+				"src/bearbeiter/FallAnsicht.vue:445",
+				"src/bearbeiter/texte.ts:167"
 			]
 		},
 		"Yes, anonymously": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/formular.php:82"
+				"templates/oeffentlich/formular.php:82",
+				"templates/oeffentlich/formular_cra.php:108"
+			]
+		},
+		"Yes, it is being exploited": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:96"
 			]
 		},
 		"you": {
@@ -4113,16 +5539,22 @@
 				"templates/oeffentlich/_kopf.php:46"
 			]
 		},
+		"You can also report a vulnerability voluntarily to a national CSIRT or to ENISA (Art. 15 of Regulation (EU) 2024/2847).": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/_fuss.php:34"
+			]
+		},
 		"You can also report to an external reporting channel of the authorities:": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/_fuss.php:36"
+				"templates/oeffentlich/_fuss.php:42"
 			]
 		},
 		"You cannot read this entry.": {
 			"plural": false,
 			"fundstellen": [
-				"src/bearbeiter/FallAnsicht.vue:162"
+				"src/bearbeiter/FallAnsicht.vue:190"
 			]
 		},
 		"You confirmed the record": {
@@ -4143,6 +5575,12 @@
 				"templates/oeffentlich/postfach.php:23"
 			]
 		},
+		"You may name me in the security advisory as the finder.": {
+			"plural": false,
+			"fundstellen": [
+				"templates/oeffentlich/formular_cra.php:122"
+			]
+		},
 		"You will be signed out automatically after 15 minutes without activity.": {
 			"plural": false,
 			"fundstellen": [
@@ -4152,7 +5590,7 @@
 		"You will receive a case number and a personal code. With them you can check for answers later.": {
 			"plural": false,
 			"fundstellen": [
-				"templates/oeffentlich/start.php:29"
+				"templates/oeffentlich/start.php:38"
 			]
 		},
 		"Your access is waiting for approval by another case handler.": {
@@ -4206,7 +5644,7 @@
 		"Your roles: {rollen}": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:76"
+				"src/App.vue:82"
 			]
 		},
 		"Your session has expired. Please sign in again.": {

@@ -12,9 +12,23 @@ export interface Werte {
 	[schl: string]: unknown
 }
 
+export interface CraProdukt { id: string, name: string, versionen: string, cpe: string }
+
+/** CRA-Angaben eines Schwachstellen-Kanals (nur dort gesetzt) */
+export interface KanalCra {
+	produkte: CraProdukt[]
+	hersteller: string
+	kontakt: string
+	csaf_ns: string
+	koordinator: string
+	offenlegung_tage: number
+}
+
 export interface Kanal {
 	id: number
 	name: string
+	art?: 'hinweis' | 'cra'
+	cra?: KanalCra | null
 	profil: string
 	status: string
 	adresse: string
@@ -48,6 +62,32 @@ export interface Huelle { art: 'fall' | 'dialog', empf_typ: string, gen: number,
 
 export interface Ampel { ampel: 'aus' | 'gruen' | 'gelb' | 'rot', art: string | null, faellig: string | null, tage: number | null }
 
+export type CraStufe = 'fruehwarnung' | 'meldung' | 'abschluss'
+
+export interface CraUhr {
+	art: 'schwachstelle' | 'vorfall'
+	beginn: number
+	profil: { quelle: 'app' | 'signiert', stand: string, version: string }
+	stufen: { stufe: CraStufe, bis: number | null, erledigt: number | null, zustand: 'erledigt' | 'wartet' | 'ueberfaellig' | 'offen' }[]
+}
+
+export interface CraAnker { ereignis: string, zeit: number, hash: string, server_zeit: number | null, salz: string, tag: string | null, seq: number | null, beleg: string | null }
+
+/** CRA-Daten eines Falls; triage ist mit dem Fallschlüssel verschlüsselt */
+export interface CraFall {
+	triage: string | null
+	art: 'schwachstelle' | 'vorfall' | null
+	beginn: number | null
+	massnahme: number | null
+	fw: number | null
+	mel: number | null
+	ab: number | null
+	uhr: CraUhr | null
+	anker: CraAnker[]
+	server: boolean
+}
+
+/** Angaben der meldenden Person auf dem Schwachstellen-Formular */
 export interface Fall {
 	id: number
 	kanal_id: number
@@ -72,6 +112,8 @@ export interface Fall {
 	kopf: string
 	huellen: Huelle[]
 	ampel: Ampel | null
+	/** Fristuhr bei Fällen in Schwachstellen-Kanälen */
+	cra_uhr?: CraUhr | null
 	rechte: string[]
 	nur_freigabe: boolean
 }
@@ -88,8 +130,11 @@ export interface FallDetail extends Fall {
 	melder_zugang: boolean
 	mail_hinweis: boolean
 	verlaengerung_max: string | null
+	cra?: CraFall | null
 }
 
+export interface CraMeldung { produkt: string, version: string, schritte: string, auswirkung: string, ausgenutzt: 'ja' | 'nein' | 'unbekannt', cvss: string, nennung: boolean }
+
 export interface Kopf { v: number, kategorie: string, titel: string, anonym: boolean }
-export interface Meldung { v: number, beschreibung: string, wann_wo: string, beteiligte: string, name: string, kontakt: string, gespraech: boolean }
+export interface Meldung { v: number, beschreibung: string, wann_wo: string, beteiligte: string, name: string, kontakt: string, gespraech: boolean, art?: 'cra', cra?: CraMeldung }
 export interface AnhangMeta { v: number, name: string, typ: string, status: string }

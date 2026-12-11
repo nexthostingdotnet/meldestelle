@@ -62,6 +62,13 @@ final class Zeile {
 	}
 
 	/** @param array<string, mixed> $z */
+	public static function intN(array $z, string $feld): ?int {
+		/** @var mixed $v */
+		$v = $z[$feld] ?? null;
+		return is_numeric($v) ? (int)$v : null;
+	}
+
+	/** @param array<string, mixed> $z */
 	public static function bool(array $z, string $feld): bool {
 		return self::int($z, $feld) !== 0;
 	}

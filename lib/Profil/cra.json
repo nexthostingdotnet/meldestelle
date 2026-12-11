@@ -1,0 +1,67 @@
+{
+	"land": "cra",
+	"name": "CRA – Verordnung (EU) 2024/2847",
+	"rechtsordnung": "Verordnung (EU) 2024/2847 (Cyberresilienz-Verordnung)",
+	"version": "1.0",
+	"stand": "2026-12-11",
+	"bestaetigung": {
+		"tage": 7,
+		"art": "kalender"
+	},
+	"rueckmeldung": {
+		"monate": 3,
+		"ab": "bestaetigung",
+		"verlaengerbar_monate": 0
+	},
+	"gespraech": null,
+	"loeschung": {
+		"regel": "frei",
+		"jahre": 10,
+		"ausserhalb_monate": 2,
+		"bestaetigen": true
+	},
+	"protokoll_aufbewahrung_jahre": null,
+	"anonym": {
+		"pflicht": false
+	},
+	"externe_stellen": [],
+	"cra": {
+		"gilt_ab": "2026-09-11",
+		"schwachstelle": {
+			"fruehwarnung_stunden": 24,
+			"meldung_stunden": 72,
+			"abschluss_tage": 14,
+			"abschluss_ab": "massnahme"
+		},
+		"vorfall": {
+			"fruehwarnung_stunden": 24,
+			"meldung_stunden": 72,
+			"abschluss_monate": 1,
+			"abschluss_ab": "meldung"
+		},
+		"erinnern_stunden": [12, 4, 1]
+	},
+	"checkliste": [
+		"cra_products",
+		"cra_contact",
+		"cra_policy",
+		"cra_security_txt",
+		"cra_srp_account",
+		"cra_coordinator",
+		"cra_roles",
+		"emergency_key",
+		"backups"
+	],
+	"kategorien": [],
+	"quellen": [
+		{
+			"text": "Verordnung (EU) 2024/2847, Art. 13 Abs. 8, Art. 14 Abs. 1–4 und 8, Art. 71 Abs. 2, Anhang I Teil II Nr. 5 und 6 (Amtsblatt L vom 20.11.2024, gelesen 11.12.2026)",
+			"geprueft": false
+		}
+	],
+	"hinweise": [
+		"cra_no_legal_advice",
+		"cra_submit_yourself",
+		"cra_deadlines_suggestion"
+	]
+}
