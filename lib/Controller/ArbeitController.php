@@ -273,7 +273,7 @@ class ArbeitController extends Controller {
 	#[PlusPflicht('berichte')]
 	public function bericht(int $id, int $jahr): JSONResponse {
 		$k = $this->zugriff->kanal($this->uid(), $id, 'bericht');
-		return new JSONResponse($this->berichte->jahr($k, $jahr));
+		return new JSONResponse($this->berichte->jahr($k, $jahr, $this->verborgen($k)));
 	}
 
 	#[NoAdminRequired]
@@ -281,7 +281,17 @@ class ArbeitController extends Controller {
 	#[PlusPflicht('berichte')]
 	public function register(int $id): JSONResponse {
 		$k = $this->zugriff->kanal($this->uid(), $id, 'bericht');
-		return new JSONResponse($this->berichte->register($k, $this->zugriff->sichtbareFaelle($this->uid(), $k->id)));
+		$sichtbar = $this->zugriff->sichtbareFaelle($this->uid(), $k->id);
+		return new JSONResponse($this->berichte->register($k, $sichtbar, $this->berichte->verborgen($k, $this->uid(), $sichtbar, $this->zugriff->rollenImKanal($this->uid(), $k->id))));
+	}
+
+	/**
+	 * Nummern vorhandener und gelöschter Fälle, die der Nutzer nicht sehen darf (Prüfung 6 Nr. 131).
+	 *
+	 * @return array<string, true>
+	 */
+	private function verborgen(Kanal $k): array {
+		return $this->berichte->verborgen($k, $this->uid(), $this->zugriff->sichtbareFaelle($this->uid(), $k->id), $this->zugriff->rollenImKanal($this->uid(), $k->id));
 	}
 
 	/**
@@ -294,15 +304,21 @@ class ArbeitController extends Controller {
 	#[Gratis]
 	public function protokoll(int $id, ?string $nummer = null): JSONResponse {
 		$k = $this->zugriff->kanal($this->uid(), $id, 'protokoll');
-		$verborgen = $this->berichte->verborgeneNummern($k, $this->zugriff->sichtbareFaelle($this->uid(), $k->id));
+		$verborgen = $this->verborgen($k);
 		$sichtbar = function (array $e) use ($verborgen): bool {
 			/** @var mixed $nr */
 			$nr = $e['fall_nummer'] ?? null;
 			return !is_string($nr) || !isset($verborgen[$nr]);
 		};
+		$loeschungen = [];
+		foreach (array_filter($this->protokoll->loeschprotokollLesen([$k->id]), $sichtbar) as $l) {
+			// wer ausgeschlossen war, steht im Zugriffsprotokoll (Einträge „ausschluss“), hier nicht noch einmal
+			unset($l['ausgeschlossen'], $l['ausweich']);
+			$loeschungen[] = $l;
+		}
 		return new JSONResponse([
 			'eintraege' => array_values(array_filter($this->protokoll->lesen([$k->id], null, 1000, $nummer !== null && Krypto::istNummer($nummer) ? $nummer : null), $sichtbar)),
-			'loeschungen' => array_values(array_filter($this->protokoll->loeschprotokollLesen([$k->id]), $sichtbar)),
+			'loeschungen' => $loeschungen,
 		]);
 	}
 

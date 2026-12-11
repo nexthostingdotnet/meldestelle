@@ -148,38 +148,6 @@ class FallRepo {
 	}
 
 	/**
-	 * Fehlversuch im Postfach zählen – atomar und nur in den zwei Feldern (Prüfung 2 Nr. 37). Ein Zurückschreiben der
-	 * ganzen, vorher gelesenen Zeile überschrieb sonst eine gleichzeitige Änderung des Bearbeiters, und zwei
-	 * gleichzeitige Versuche zählten nur einmal.
-	 */
-	public function fehlversuch(int $fallId, int $jetzt, int $grenze, int $sperre): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('ms_fall')
-			->set('fehlversuche', $qb->createFunction('fehlversuche + 1'))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($fallId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->lte('gesperrt_bis', $qb->createNamedParameter($jetzt, IQueryBuilder::PARAM_INT)));
-		$qb->executeStatement();
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('ms_fall')
-			->set('fehlversuche', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT))
-			->set('gesperrt_bis', $qb->createNamedParameter($jetzt + $sperre, IQueryBuilder::PARAM_INT))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($fallId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->gte('fehlversuche', $qb->createNamedParameter($grenze, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->lte('gesperrt_bis', $qb->createNamedParameter($jetzt, IQueryBuilder::PARAM_INT)));
-		$qb->executeStatement();
-	}
-
-	/** Nach erfolgreicher Anmeldung: nur den Zähler zurücksetzen (nicht die ganze Zeile schreiben). */
-	public function fehlversucheZuruecksetzen(int $fallId): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('ms_fall')
-			->set('fehlversuche', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($fallId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->neq('fehlversuche', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)));
-		$qb->executeStatement();
-	}
-
-	/**
 	 * Gelöschtes Konto (Prüfung 2 Nr. 34): Freigaben weg und Zuständigkeit leeren. Sonst sähe ein neues Konto mit
 	 * derselben ID die freigegebenen Fälle. Ausschlüsse bleiben (sie schränken nur ein).
 	 */

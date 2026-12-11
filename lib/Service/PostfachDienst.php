@@ -17,8 +17,11 @@ use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * Postfach des Melders (Fallnummer + Code). Schutz gegen Raten ohne IP-Bezug (PLAN-A 6.1 Nr. 7):
- * 120 Bit Code, je Fall nach 10 Fehlversuchen 15 Minuten Sperre, globale Drossel je Kanal, gleiche Antwort und
- * gleicher Rechenweg für unbekannte Nummer und falschen Code, Vergleich mit hash_equals.
+ * 120 Bit Code, globale Drossel je Kanal, gleiche Antwort und gleicher Rechenweg für unbekannte Nummer und falschen
+ * Code, Vergleich mit hash_equals.
+ * Keine Sperre je Fall mehr (Prüfung 6 Nr. 128): Bei 120 Bit schützte sie nichts, aber wer die Fallnummer kannte
+ * (Bearbeiter, Vertretung, Betroffene), sperrte mit 10 falschen Codes je Viertelstunde den Hinweisgeber aus.
+ * Greift die Kanaldrossel, erfahren es die Admins (höchstens einmal je Kanal und Tag).
  * Sitzung: zufällige Marke (nur ihr Hash gespeichert), 15 Minuten, an genau einen Fall gebunden; der private
  * Melder-Schlüssel liegt nur mit einem aus der Marke abgeleiteten Schlüssel verschlossen in der Sitzung.
  * Die ursprüngliche Meldung wird im Postfach nie wieder angezeigt.
@@ -36,8 +39,6 @@ class PostfachDienst {
 		$ende = $jetzt + self::SITZUNG;
 		return $ende + (self::SITZUNG - $ende % self::SITZUNG) % self::SITZUNG;
 	}
-	public const FEHLVERSUCHE = 10;
-	public const SPERRE = 900;
 	public const FEHL_JE_STUNDE_KANAL = 300;
 	public const NACHRICHTEN_JE_STUNDE = 30;
 
@@ -60,6 +61,7 @@ class PostfachDienst {
 	 */
 	public function anmelden(Kanal $k, string $nummerEingabe, #[\SensitiveParameter] string $code): array {
 		if ($this->drossel->erreicht('postfach_fehl', $k->id, self::FEHL_JE_STUNDE_KANAL)) {
+			$this->drosselMelden($k);
 			return ['ok' => false, 'grund' => 'drossel'];
 		}
 		$nummer = Krypto::nummerNormalisieren($nummerEingabe);
@@ -73,27 +75,28 @@ class PostfachDienst {
 		$soll = $fall?->melderAuth ?? str_repeat('0', 64);
 		$stimmt = hash_equals($soll, $abgeleitet['auth_hash']) && $fall !== null && $gueltigesFormat && $fall->melderAuth !== null;
 		$jetzt = $this->zeit->getTime();
-		if ($fall !== null && $fall->gesperrtBis > $jetzt) {
-			$stimmt = false;
-		}
 		if (!$stimmt) {
 			sodium_memzero($abgeleitet['sk']);
-			$this->drossel->zaehlen('postfach_fehl', $k->id, self::FEHL_JE_STUNDE_KANAL);
-			if ($fall !== null && $fall->gesperrtBis <= $jetzt) {
-				// atomar und nur die zwei Felder (Prüfung 2 Nr. 37)
-				$this->faelle->fehlversuch($fall->id, $jetzt, self::FEHLVERSUCHE, self::SPERRE);
+			if ($this->drossel->zaehlen('postfach_fehl', $k->id, self::FEHL_JE_STUNDE_KANAL)) {
+				$this->drosselMelden($k);
 			}
 			return ['ok' => false, 'grund' => 'falsch'];
-		}
-		/** @var Fall $fall */
-		if ($fall->fehlversuche !== 0) {
-			$this->faelle->fehlversucheZuruecksetzen($fall->id);
 		}
 		$marke = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
 		$huelle = Krypto::verschluesseln($abgeleitet['sk'], Krypto::markeSchluessel($marke));
 		sodium_memzero($abgeleitet['sk']);
 		$this->repo->sitzungAnlegen(Krypto::markeHash($marke), $fall->id, self::sitzungsEnde($jetzt), $huelle);
 		return ['ok' => true, 'marke' => $marke];
+	}
+
+	/**
+	 * Postfach-Drossel des Kanals greift: Die Admins erfahren es höchstens einmal je Kanal und Tag (Prüfung 6 Nr. 128).
+	 * Sonst bliebe unbemerkt, dass jemand alle Postfächer eines Kanals blockiert.
+	 */
+	private function drosselMelden(Kanal $k): void {
+		if (!$this->drossel->zaehlenTag('postfach_hinweis', $k->id, 1, 1)) {
+			$this->benachrichtigung->postfachDrossel($k);
+		}
 	}
 
 	/**

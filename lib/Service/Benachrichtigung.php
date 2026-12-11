@@ -47,16 +47,22 @@ class Benachrichtigung {
 	) {
 	}
 
+	/**
+	 * Neue Meldung: nur an die, die den Fall sehen (Zweck kanal oder ausweich). Verzögert je Kanal UND Zweck gebündelt
+	 * (Prüfung 6 Nr. 131): Früher ging der gebündelte Hinweis an Bearbeiter und Ausweichstelle zusammen – ein
+	 * beschuldigter Bearbeiter sah den Hinweis, aber keinen neuen Fall, und wusste so von der Meldung über sich.
+	 */
 	public function neueMeldung(Kanal $k, Fall $f): void {
 		if ($k->einstellungBool('verzoegerung', true)) {
 			$offen = $this->offen();
-			if (!isset($offen[(string)$k->id])) {
-				$offen[(string)$k->id] = $this->zeit->getTime() + random_int(60, 3600);
+			$schl = $k->id . ($f->ausweich ? ':ausweich' : '');
+			if (!isset($offen[$schl])) {
+				$offen[$schl] = $this->zeit->getTime() + random_int(60, 3600);
 				$this->appConfig->setValueArray(Application::APP_ID, 'benachrichtigung_offen', $offen, true);
 			}
 			return;
 		}
-		$this->senden($this->empfaenger($k, $f->ausweich ? 'ausweich' : 'kanal'), 'neue_meldung', ['kanal' => $k->name], 'kanal', (string)$k->id);
+		$this->senden($this->empfaenger($k, $f->zweck()), 'neue_meldung', ['kanal' => $k->name], 'kanal', $k->id . ($f->ausweich ? ':ausweich' : ''));
 	}
 
 	/** Vom BenachrichtigungJob: fällige, gebündelte Meldungen und Melder-Nachrichten verschicken. */
@@ -64,15 +70,19 @@ class Benachrichtigung {
 		$offen = $this->offen();
 		$jetzt = $this->zeit->getTime();
 		$n = 0;
-		foreach ($offen as $kanalId => $ab) {
+		foreach ($offen as $roh => $ab) {
+			// PHP macht aus dem Schlüssel „7“ eine Zahl (Typangabe sagt string), darum als Text einsetzen
+			$schl = "{$roh}";
 			if ($ab > $jetzt) {
 				continue;
 			}
-			unset($offen[$kanalId]);
-			$k = $this->kanaele->finde((int)$kanalId);
+			unset($offen[$roh]);
+			// Schlüssel „<kanal>“ (normale Fälle) oder „<kanal>:ausweich“ (Fälle der Ausweichstelle)
+			$teile = explode(':', $schl, 2);
+			$zweck = ($teile[1] ?? '') === 'ausweich' ? 'ausweich' : 'kanal';
+			$k = $this->kanaele->finde((int)$teile[0]);
 			if ($k !== null) {
-				// gebündelt: ohne Hinweis, ob es eine Ausweich-Meldung ist – an alle, die Fälle des Kanals sehen
-				$this->senden(array_unique(array_merge($this->empfaenger($k, 'kanal'), $this->empfaenger($k, 'ausweich'))), 'neue_meldung', ['kanal' => $k->name], 'kanal', (string)$k->id);
+				$this->senden($this->empfaenger($k, $zweck), 'neue_meldung', ['kanal' => $k->name], 'kanal', $schl);
 				$n++;
 			}
 		}
@@ -179,6 +189,31 @@ class Benachrichtigung {
 	/** Tagesgrenze für Anhänge erreicht (Prüfung 2 Nr. 38): einmal am Tag an die Admins. */
 	public function anhangGrenze(Kanal $k): void {
 		$this->senden($this->admins(), 'anhang_grenze', ['kanal' => $k->name], 'kanal', $k->id . ':anhang_grenze');
+	}
+
+	/** Postfach-Drossel eines Kanals greift (Prüfung 6 Nr. 128): an die Admins; einmal am Tag sorgt PostfachDienst. */
+	public function postfachDrossel(Kanal $k): void {
+		$this->senden($this->admins(), 'postfach_drossel', ['kanal' => $k->name], 'kanal', $k->id . ':postfach_drossel:' . intdiv($this->zeit->getTime(), 86400));
+	}
+
+	/**
+	 * Lösch- oder Protokollregeln eines Kanals geändert (Prüfung 6 Nr. 129): alle, die Fälle des Kanals bearbeiten
+	 * (auch die Ausweichstelle), und alle Admins – außer dem Auslöser. Sonst ließe ein delegierter Admin neue Meldungen
+	 * oder das Protokoll still verschwinden. Welche Werte sich wie geändert haben, steht im Protokoll.
+	 */
+	public function regelnGeaendert(Kanal $k, string $von): void {
+		$an = array_merge($this->empfaenger($k, 'kanal'), $this->empfaenger($k, 'ausweich'), $this->admins());
+		$an = array_values(array_diff(array_unique($an), [$von]));
+		$this->senden($an, 'regeln_geaendert', ['kanal' => $k->name, 'von' => $von], 'kanal', $k->id . ':regeln:' . $this->zeit->getTime());
+	}
+
+	/**
+	 * Fall als „außerhalb des Anwendungsbereichs“ abgeschlossen (Prüfung 6 Nr. 130): Das setzt die kurze Löschfrist und
+	 * wirkt wie ein Löschen – darum dieselben Empfänger wie beim Löschen von Hand (fallEmpfaenger).
+	 */
+	public function ausserhalb(Kanal $k, Fall $f, string $von): void {
+		$an = $this->fallEmpfaenger($k, $f, $von);
+		$this->senden($an, 'ausserhalb', ['kanal' => $k->name, 'nummer' => $f->nummer, 'von' => $von, 'datum' => $f->loeschenAb ?? ''], 'kanal', $k->id . ':ausserhalb:' . $f->id . ':' . $this->zeit->getTime());
 	}
 
 	/**

@@ -319,7 +319,7 @@ class Pruefung2Test extends SicherheitTestCase {
 		self::assertNull($g->loeschenAb, 'ohne Plus kein neues Datum');
 	}
 
-	// ---- Nr. 37: Zähler nicht atomar, Fehlversuch überschreibt die Fall-Zeile ----
+	// ---- Nr. 37: Zähler nicht atomar, Fehlversuch überschreibt die Fall-Zeile (seit Prüfung 6 Nr. 128 gar kein Zähler je Fall mehr) ----
 
 	public function testNr37FehlversuchSchreibtNurDenZaehler(): void {
 		$f = $this->fall();
@@ -327,7 +327,6 @@ class Pruefung2Test extends SicherheitTestCase {
 		$faelle = $this->createMock(FallRepo::class);
 		$faelle->method('findeNummer')->willReturn($f);
 		$faelle->expects(self::never())->method('speichern');
-		$faelle->expects(self::once())->method('fehlversuch')->with(5, self::JETZT, PostfachDienst::FEHLVERSUCHE, PostfachDienst::SPERRE);
 		$this->teile[FallRepo::class] = $faelle;
 		$drossel = $this->createMock(DrosselDienst::class);
 		$drossel->method('erreicht')->willReturn(false);

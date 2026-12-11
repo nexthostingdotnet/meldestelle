@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 – 2026-12-11
+
+- Security review 6: disabling or removing the app never deletes data any more (the switch "delete all reports when the app is removed" is gone; use the "Delete all data" button or `occ meldestelle:daten-loeschen`). No lock per case after wrong mailbox codes (the channel limit stays, admins are notified when it applies). Deletion and protocol periods have a minimum of 1, changes need password confirmation, are logged with old and new value and announced to everyone in charge. Closing a case as outside the scope needs the deletion right and password confirmation and is announced. Hidden cases stay invisible in the annual report, register and notices. Reporters who are signed in to Nextcloud are warned that they are not anonymous.
+
 ## 0.9.2 – 2026-12-10
 
 - Security review 5: requests to lift an exclusion are only accepted from persons who were handlers before the exclusion (also the person who excluded), request handling is locked against parallel changes, the activity log names the affected person for removed or changed roles and for shares.

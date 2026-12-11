@@ -45,15 +45,28 @@ class LoeschDienst {
 	) {
 	}
 
+	/**
+	 * Fall löschen und im Löschprotokoll festhalten. Prüfung 6:
+	 *  - Nr. 130: Läuft die kurze Frist „außerhalb des Anwendungsbereichs“ ab, steht dort Art „ausserhalb“ und die
+	 *    Person, die die Frist gesetzt hat – sonst sähe es wie eine Löschung ohne Verantwortlichen aus.
+	 *  - Nr. 131: ob der Fall verborgen war (Ausweich-Fall, ausgeschlossene Personen), damit Register, Bericht und
+	 *    Protokoll ihn auch nach dem Löschen nicht an die Betroffenen verraten. Vor dem Löschen lesen.
+	 */
 	public function fallLoeschen(Fall $f, string $art, ?string $uid): void {
 		$k = $this->kanaele->finde($f->kanalId);
 		$heute = Tage::ausZeit($this->zeit->getTime());
+		$ausgeschlossen = array_values(array_unique(array_map(fn (array $a): string => $a['user_id'], $this->faelle->ausschluesse($f->id))));
+		if ($art === 'auto' && $f->loeschVon !== null) {
+			$art = 'ausserhalb';
+			$uid = $f->loeschVon;
+		}
 		$this->speicher->fallLoeschen($f->kanalId, $f->id);
 		$this->faelle->transaktion(function () use ($f): void {
 			$this->faelle->loeschen($f->id);
 		});
-		$this->repo->loeschprotokoll($f->kanalId, $f->nummer, $f->eingangTag, $f->abschlussTag, $heute, $k !== null ? $this->profile->regelKennung($k) : 'unbekannt', $art, $uid, $f->rest);
-		$this->protokoll->schreiben($f->kanalId, $f->nummer, $uid, 'loeschung');
+		$this->repo->loeschprotokoll($f->kanalId, $f->nummer, $f->eingangTag, $f->abschlussTag, $heute, $k !== null ? $this->profile->regelKennung($k) : 'unbekannt', $art, $uid, $f->rest, $f->ausweich, $ausgeschlossen);
+		// Zugriffsprotokoll: beim automatischen Löschen weiter ohne Person (das System löscht)
+		$this->protokoll->schreiben($f->kanalId, $f->nummer, $art === 'ausserhalb' ? null : $uid, 'loeschung');
 	}
 
 	/**

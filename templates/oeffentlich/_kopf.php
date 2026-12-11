@@ -40,3 +40,10 @@ $namen = ['de' => 'Deutsch', 'en' => 'English', 'pl' => 'Polski', 'fr' => 'FranÃ
 	</div>
 </header>
 <main id="inhalt" class="ms-inhalt" tabindex="-1">
+<?php if (($_['angemeldet'] ?? false) === true): ?>
+	<?php /* PrÃ¼fung 6 Nr. 132: angemeldete Mitarbeiter sind nicht anonym */ ?>
+	<div class="ms-meldung ms-meldung--warnung ms-meldung--angemeldet" role="alert">
+		<strong><?php p($l->t('You are signed in to Nextcloud in this browser.')); ?></strong>
+		<?php p($l->t('Nextcloud records when your account is active, which can link your visit here to your account. For an anonymous report, use a private browser window or sign out first.')); ?>
+	</div>
+<?php endif; ?>

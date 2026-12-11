@@ -32,7 +32,7 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
 /**
  * Öffentliche Seiten für Hinweisgeber (ohne Konto). Bewusst:
  *  - ohne #[BruteForceProtection] und #[AnonRateLimit]: beide speichern die IP-Adresse. Schutz stattdessen über
- *    Drossel je Kanal und Sperre je Fall (PostfachDienst), ohne IP.
+ *    Drossel je Kanal (PostfachDienst), ohne IP. Eine Sperre je Fall gibt es bewusst nicht (Prüfung 6 Nr. 128).
  *  - ohne Nextcloud-CSRF-Token (dafür bräuchte der Melder eine Nextcloud-Sitzung): POST nur mit passender
  *    Herkunft (Origin/Referer derselbe Host, wenn der Browser sie sendet); im Postfach ist die geheime
  *    Sitzungsmarke im Formular zugleich das CSRF-Merkmal.

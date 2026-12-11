@@ -39,11 +39,12 @@ class Fall {
 	public ?string $letzteVerarbTag = null;
 	public ?string $loeschenAb = null;
 	public ?string $loeschSperreBis = null;
+	/** Wer die kurze Frist „außerhalb des Anwendungsbereichs“ gesetzt hat (Prüfung 6 Nr. 130); sonst null. */
+	public ?string $loeschVon = null;
 	public ?string $zustaendig = null;
 	public ?string $melderAuth = null;
 	public ?string $melderPk = null;
-	public int $fehlversuche = 0;
-	public int $gesperrtBis = 0;
+	// Spalten fehlversuche/gesperrt_bis bleiben in der Tabelle, werden aber nicht mehr benutzt (Prüfung 6 Nr. 128)
 	public ?string $mailHinweis = null;
 	public string $kopf = '';
 	public int $gen = 1;
@@ -74,11 +75,10 @@ class Fall {
 		$f->letzteVerarbTag = Zeile::strN($z, 'letzte_verarb_tag');
 		$f->loeschenAb = Zeile::strN($z, 'loeschen_ab');
 		$f->loeschSperreBis = Zeile::strN($z, 'loesch_sperre_bis');
+		$f->loeschVon = Zeile::strN($z, 'loesch_von');
 		$f->zustaendig = Zeile::strN($z, 'zustaendig');
 		$f->melderAuth = Zeile::strN($z, 'melder_auth');
 		$f->melderPk = Zeile::strN($z, 'melder_pk');
-		$f->fehlversuche = Zeile::int($z, 'fehlversuche');
-		$f->gesperrtBis = Zeile::int($z, 'gesperrt_bis');
 		$f->mailHinweis = Zeile::strN($z, 'mail_hinweis');
 		$f->kopf = Zeile::str($z, 'kopf');
 		$f->gen = Zeile::int($z, 'gen');
@@ -109,11 +109,10 @@ class Fall {
 			'letzte_verarb_tag' => $this->letzteVerarbTag,
 			'loeschen_ab' => $this->loeschenAb,
 			'loesch_sperre_bis' => $this->loeschSperreBis,
+			'loesch_von' => $this->loeschVon,
 			'zustaendig' => $this->zustaendig,
 			'melder_auth' => $this->melderAuth,
 			'melder_pk' => $this->melderPk,
-			'fehlversuche' => $this->fehlversuche,
-			'gesperrt_bis' => $this->gesperrtBis,
 			'mail_hinweis' => $this->mailHinweis,
 			'kopf' => $this->kopf,
 			'gen' => $this->gen,

@@ -58,6 +58,7 @@ export function aktionText(a: string): string {
 		eingang: t('meldestelle', 'Report received'),
 		geoeffnet: t('meldestelle', 'Case opened'),
 		status: t('meldestelle', 'Status changed'),
+		ausserhalb: t('meldestelle', 'Closed as outside the scope (short deletion period)'),
 		notiz: t('meldestelle', 'Note added'),
 		nachricht: t('meldestelle', 'Message sent'),
 		frist: t('meldestelle', 'Date set'),
@@ -85,6 +86,30 @@ export function aktionText(a: string): string {
 		ausweich: t('meldestelle', 'Alternative contact added'),
 		ausweich_schluessel: t('meldestelle', 'Key of the alternative contact created'),
 	} as Record<string, string>)[a] ?? a
+}
+
+/**
+ * Geänderte Kanalwerte aus dem Protokoll (Prüfung 6 Nr. 129): JSON {schlüssel: [alt, neu]} → „schlüssel: alt → neu, …“.
+ * Unlesbares ergibt einen leeren Text.
+ */
+export function detailsText(details: string | null | undefined): string {
+	if (!details) {
+		return ''
+	}
+	let d: unknown
+	try {
+		d = JSON.parse(details)
+	} catch {
+		return ''
+	}
+	if (typeof d !== 'object' || d === null || Array.isArray(d)) {
+		return ''
+	}
+	const wert = (v: unknown) => (v === null || v === undefined || v === '' ? '–' : String(v))
+	return Object.entries(d as Record<string, unknown>)
+		.filter((e): e is [string, unknown[]] => Array.isArray(e[1]) && e[1].length === 2)
+		.map(([schl, [alt, neu]]) => `${schl}: ${wert(alt)} → ${wert(neu)}`)
+		.join(', ')
 }
 
 export function datum(tag: string | null): string {

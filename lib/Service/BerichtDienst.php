@@ -12,6 +12,7 @@ use OCA\Meldestelle\Db\FallRepo;
 use OCA\Meldestelle\Db\Json;
 use OCA\Meldestelle\Db\Kanal;
 use OCA\Meldestelle\Db\ProtokollRepo;
+use OCA\Meldestelle\Db\Rolle;
 use OCA\Meldestelle\Plus\Plus;
 
 /**
@@ -31,8 +32,15 @@ class BerichtDienst {
 	) {
 	}
 
-	/** @return array<string, mixed> */
-	public function jahr(Kanal $k, int $jahr): array {
+	/**
+	 * Jahresbericht. Prüfung 6 Nr. 131: Gezählt wird nur, was der Abrufende sehen darf ($verborgen aus verborgen()).
+	 * Sonst erführe ein beschuldigter Bearbeiter aus der Zahl der Eingänge oder der Zeile „Ausweichstelle“, dass es eine
+	 * Meldung gibt, die er nicht sieht. Vollständige Zahlen sieht, wer alle Fälle des Kanals sehen darf.
+	 *
+	 * @param array<string, true> $verborgen
+	 * @return array<string, mixed>
+	 */
+	public function jahr(Kanal $k, int $jahr, array $verborgen): array {
 		$this->plus->pruefe('berichte');
 		$w = $this->profile->werte($k);
 		$z = ['eingang' => 0, 'abgeschlossen' => 0, 'offen' => 0, 'ausweich' => 0, 'von_hand' => 0,
@@ -49,6 +57,9 @@ class BerichtDienst {
 			}
 		};
 		foreach ($this->faelle->vonKanal($k->id) as $f) {
+			if (isset($verborgen[$f->nummer])) {
+				continue;
+			}
 			if (str_starts_with($f->eingangTag, $j)) {
 				$z['eingang']++;
 				$f->status === Fall::ABGESCHLOSSEN ? $z['abgeschlossen']++ : $z['offen']++;
@@ -68,6 +79,9 @@ class BerichtDienst {
 			}
 		}
 		foreach ($this->repo->loeschprotokollLesen([$k->id]) as $l) {
+			if (isset($verborgen[$l['fall_nummer']])) {
+				continue;
+			}
 			if (str_starts_with($l['eingang_tag'], $j)) {
 				$z['eingang']++;
 				$z['abgeschlossen']++;
@@ -86,10 +100,13 @@ class BerichtDienst {
 	 * Nur Fälle, die der Nutzer sehen darf ($sichtbar aus ZugriffDienst::sichtbareFaelle): Wer ausgeschlossen ist
 	 * oder keine Ausweich-Rolle hat, sieht diese Fälle nicht einmal im Register.
 	 *
+	 * Gelöschte Fälle nur, wenn sie nicht verborgen waren ($verborgen aus verborgen(), Prüfung 6 Nr. 131).
+	 *
 	 * @param list<Fall> $sichtbar
+	 * @param array<string, true> $verborgen
 	 * @return list<array<string, mixed>>
 	 */
-	public function register(Kanal $k, array $sichtbar): array {
+	public function register(Kanal $k, array $sichtbar, array $verborgen): array {
 		$this->plus->pruefe('berichte');
 		$ids = [];
 		foreach ($sichtbar as $f) {
@@ -103,8 +120,10 @@ class BerichtDienst {
 			$aus[] = ['id' => $f->id, 'nummer' => $f->nummer, 'eingang' => $f->eingangTag, 'bestaetigt' => $f->bestaetigtTag, 'rueckmeldung' => $f->rueckmTag,
 				'abschluss' => $f->abschlussTag, 'status' => $f->status, 'quelle' => $f->quelle, 'loeschen_ab' => $f->loeschenAb, 'kopf' => $f->kopf];
 		}
-		// gelöschte Fälle: siehe Grenze bei verborgeneNummern()
 		foreach ($this->repo->loeschprotokollLesen([$k->id]) as $l) {
+			if (isset($verborgen[$l['fall_nummer']])) {
+				continue;
+			}
 			$aus[] = ['id' => null, 'nummer' => $l['fall_nummer'], 'eingang' => $l['eingang_tag'], 'bestaetigt' => null, 'rueckmeldung' => null,
 				'abschluss' => $l['abschluss_tag'], 'status' => 'geloescht', 'quelle' => '', 'loeschen_ab' => $l['geloescht_am'], 'kopf' => null];
 		}
@@ -112,9 +131,40 @@ class BerichtDienst {
 	}
 
 	/**
-	 * Nummern der vorhandenen Fälle des Kanals, die der Nutzer nicht sehen darf (für Register und Protokoll).
-	 * Grenze: Nach dem Löschen eines Falls weiß die App nicht mehr, ob er ein Ausweich-Fall war oder wer
-	 * ausgeschlossen war; Einträge gelöschter Fälle bleiben im Protokoll stehen (Nachweis der Löschung).
+	 * Alle Fallnummern des Kanals, die der Nutzer nicht sehen darf: vorhandene Fälle (verborgeneNummern) und gelöschte
+	 * (verborgeneGeloeschte). Für Bericht, Register und Protokoll.
+	 *
+	 * @param list<Fall> $sichtbar
+	 * @param list<string> $rollen heute gültige Rollen des Nutzers im Kanal
+	 * @return array<string, true>
+	 */
+	public function verborgen(Kanal $k, string $uid, array $sichtbar, array $rollen): array {
+		return $this->verborgeneNummern($k, $sichtbar) + $this->verborgeneGeloeschte($k, $uid, $rollen);
+	}
+
+	/**
+	 * Gelöschte Fälle, die der Nutzer vor dem Löschen nicht sehen durfte (Prüfung 6 Nr. 131): Ausweich-Fälle für alle
+	 * ohne Ausweich-Rolle, normale Fälle für die, die nur Ausweichstelle sind, und jeder Fall für die Personen, die von
+	 * ihm ausgeschlossen waren. Das Löschprotokoll hält beides beim Löschen fest. Einträge aus der Zeit davor (ohne
+	 * diese Angaben) gelten als normale Fälle ohne Ausschluss.
+	 *
+	 * @param list<string> $rollen
+	 * @return array<string, true>
+	 */
+	public function verborgeneGeloeschte(Kanal $k, string $uid, array $rollen): array {
+		$ausweichRolle = in_array(Rolle::AUSWEICH, $rollen, true);
+		$normaleRolle = array_diff($rollen, [Rolle::AUSWEICH]) !== [];
+		$aus = [];
+		foreach ($this->repo->loeschprotokollLesen([$k->id]) as $l) {
+			if (($l['ausweich'] ? !$ausweichRolle : !$normaleRolle) || in_array($uid, $l['ausgeschlossen'], true)) {
+				$aus[$l['fall_nummer']] = true;
+			}
+		}
+		return $aus;
+	}
+
+	/**
+	 * Nummern der vorhandenen Fälle des Kanals, die der Nutzer nicht sehen darf.
 	 *
 	 * @param list<Fall> $sichtbar
 	 * @return array<string, true>

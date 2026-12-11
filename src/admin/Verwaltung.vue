@@ -99,16 +99,19 @@
 			<NcCheckboxRadioSwitch :model-value="stand.einstellungen.menue_link" type="switch" @update:model-value="(an: boolean) => einstellung('menue_link', an)">
 				{{ t('meldestelle', 'Show „Report a concern“ in the app menu for all users') }}
 			</NcCheckboxRadioSwitch>
+			<!-- Prüfung 6 Nr. 132: Wer über den Menü-Link kommt, ist angemeldet und damit nicht anonym -->
+			<NcNoteCard :type="stand.einstellungen.menue_link ? 'warning' : 'info'" :text="t('meldestelle', 'Users who open the reporting page while signed in to Nextcloud are not anonymous: Nextcloud records when their account is active. The reporting page warns them and recommends a private browser window or signing out first.')" />
 			<NcCheckboxRadioSwitch :model-value="stand.einstellungen.ip_schutz" type="switch" @update:model-value="(an: boolean) => einstellung('ip_schutz', an)">
 				{{ t('meldestelle', 'Extra protection against mass login attempts on the mailbox (uses Nextcloud rate limiting with IP addresses for 15 minutes; shown to reporters)') }}
-			</NcCheckboxRadioSwitch>
-			<NcCheckboxRadioSwitch :model-value="stand.einstellungen.daten_bei_entfernen" type="switch" @update:model-value="(an: boolean) => einstellung('daten_bei_entfernen', an)">
-				{{ t('meldestelle', 'Delete all reports when the app is removed') }}
 			</NcCheckboxRadioSwitch>
 
 			<h3>{{ t('meldestelle', 'Delete all data') }}</h3>
 			<p class="ms-leise">
 				{{ t('meldestelle', 'Deletes all channels, reports, attachments and logs of this app. This cannot be undone.') }}
+			</p>
+			<!-- Prüfung 6 Nr. 125: Deaktivieren und Deinstallieren lassen alle Daten stehen -->
+			<p class="ms-leise">
+				{{ t('meldestelle', 'Disabling or removing the app keeps all data. To delete it, use this button or the command {befehl}.', { befehl: 'occ meldestelle:daten-loeschen --ja-alles-loeschen' }) }}
 			</p>
 			<div class="ms-zeile">
 				<NcTextField v-model="loeschText" :label="t('meldestelle', 'Type ALLES LOESCHEN to confirm')" />
@@ -165,6 +168,7 @@ function checkTitel(p: string): string {
 		apps: t('meldestelle', 'Apps that record access'),
 		ip_schutz: t('meldestelle', 'Extra login protection'),
 		pdf_ohne_js: t('meldestelle', 'PDF without JavaScript'),
+		angemeldet: t('meldestelle', 'Reporters signed in to Nextcloud'),
 		webserver_log: t('meldestelle', 'Web server access log'),
 		proxy: t('meldestelle', 'Proxy and load balancer'),
 		php_upload: t('meldestelle', 'PHP upload directory'),
@@ -180,6 +184,7 @@ function checkText(p: string): string {
 		apps: t('meldestelle', 'These apps can record IP addresses or activity.'),
 		ip_schutz: t('meldestelle', 'Switched on: IP addresses are kept for 15 minutes by Nextcloud.'),
 		pdf_ohne_js: t('meldestelle', 'Reporters without JavaScript upload PDFs uncleaned. With JavaScript the browser cleans them.'),
+		angemeldet: t('meldestelle', 'Employees who report while signed in to Nextcloud in the same browser are not anonymous: Nextcloud records when their account is active, and whoever can read the database can compare that with the time of a report. The reporting page warns signed-in users. Tell employees to use a private browser window or a private device. The menu link „Report a concern“ (General) leads signed-in users straight to the form.'),
 		webserver_log: t('meldestelle', 'Switch off IP logging for /apps/meldestelle/m/ or anonymise it. Times in the app are rounded to the full hour, but case and attachment numbers count up in order – together with a log that keeps the order of requests, they can still point to a request.'),
 		proxy: t('meldestelle', 'Reverse proxies and CDNs often log IP addresses.'),
 		php_upload: t('meldestelle', 'Uploaded files pass the PHP temp directory; it should be on encrypted storage.'),

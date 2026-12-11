@@ -113,7 +113,10 @@
 						<td>{{ zeit(p.zeit) }}</td>
 						<td>{{ p.fall_nummer ?? '–' }}</td>
 						<td>{{ p.user_id ?? t('meldestelle', 'System') }}</td>
-						<td>{{ p.betrifft ? t('meldestelle', '{aktion} – concerns {person}', { aktion: aktionText(p.aktion), person: p.betrifft }) : aktionText(p.aktion) }}</td>
+						<td>
+							{{ p.betrifft ? t('meldestelle', '{aktion} – concerns {person}', { aktion: aktionText(p.aktion), person: p.betrifft }) : aktionText(p.aktion) }}
+							<span v-if="detailsText(p.details)" class="ms-leise">({{ detailsText(p.details) }})</span>
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -127,6 +130,7 @@
 							<th>{{ t('meldestelle', 'Closed') }}</th>
 							<th>{{ t('meldestelle', 'Deleted on') }}</th>
 							<th>{{ t('meldestelle', 'Rule') }}</th>
+							<th>{{ t('meldestelle', 'Person') }}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -136,6 +140,8 @@
 							<td>{{ datum(l.abschluss_tag) }}</td>
 							<td>{{ datum(l.geloescht_am) }}</td>
 							<td>{{ l.regel }} ({{ l.art }})</td>
+							<!-- bei Art „ausserhalb“: wer die kurze Frist gesetzt hat (Prüfung 6 Nr. 130) -->
+							<td>{{ l.user_id ?? t('meldestelle', 'System') }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -155,7 +161,7 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { computed, ref, watch } from 'vue'
 import PlusHinweis from './PlusHinweis.vue'
 import { fehlerText, holen } from './api.ts'
-import { aktionText, datum, statusText, zeit } from './texte.ts'
+import { aktionText, datum, detailsText, statusText, zeit } from './texte.ts'
 
 const props = defineProps<{ art: 'bericht' | 'loeschung' | 'protokoll', kanaele: Kanal[] }>()
 const emit = defineEmits<{ fall: [id: number] }>()
@@ -163,8 +169,8 @@ const emit = defineEmits<{ fall: [id: number] }>()
 interface Bericht { kanal: string, jahr: number, zahlen: Record<string, number | Record<string, number>> & { kategorien: Record<string, number>, ergebnisse: Record<string, number> } }
 interface RegisterZeile { nummer: string, eingang: string, bestaetigt: string | null, rueckmeldung: string | null, abschluss: string | null, status: string, loeschen_ab: string | null }
 /** betrifft: Person, die die Aktion betrifft (Ausschluss, Antrag, neue Rolle) */
-interface Protokoll { fall_nummer: string | null, user_id: string | null, aktion: string, zeit: number, betrifft?: string | null }
-interface Loeschung { fall_nummer: string, eingang_tag: string, abschluss_tag: string | null, geloescht_am: string, regel: string, art: string }
+interface Protokoll { fall_nummer: string | null, user_id: string | null, aktion: string, zeit: number, betrifft?: string | null, details?: string | null }
+interface Loeschung { fall_nummer: string, eingang_tag: string, abschluss_tag: string | null, geloescht_am: string, regel: string, art: string, user_id: string | null }
 
 const titel = computed(() => ({
 	bericht: t('meldestelle', 'Reports and register'),

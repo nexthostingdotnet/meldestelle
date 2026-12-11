@@ -23,6 +23,18 @@ database stores only a checksum of the shortened network (at most 30 days, for t
 address only. Never sent: content, files, user names, email addresses, user counts. If our server cannot be reached,
 Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
 
+## Disabling and removing the app
+
+Disabling or removing the app keeps all data: channels, reports, attachments, keys and logs (reports can be subject to
+retention duties, and Nextcloud also disables apps during upgrades). To delete everything, use **Delete all data** in
+the administration settings (administrators only) or run
+
+```
+occ meldestelle:daten-loeschen --ja-alles-loeschen
+```
+
+before removing the app.
+
 ## Development
 
 ```

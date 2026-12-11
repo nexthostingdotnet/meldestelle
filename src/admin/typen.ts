@@ -25,7 +25,7 @@ export interface AdminStand {
 	kanaele: AdminKanal[]
 	profile: Record<string, unknown>[]
 	grenze: number
-	einstellungen: { daten_bei_entfernen: boolean, menue_link: boolean, ip_schutz: boolean }
+	einstellungen: { menue_link: boolean, ip_schutz: boolean }
 	check: { punkt: string, stufe: string, wert?: string, bestaetigt?: number | null }[]
 	sprachen: string[]
 	typen: string[]

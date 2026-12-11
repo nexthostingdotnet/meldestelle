@@ -150,7 +150,7 @@ curl -s -o "$TMP/falsch2.html" -w '%{http_code}' -H "Origin: $BASIS" --form-stri
 pruefe "falscher Code → 403" gleich "$(cat "$TMP/s4")" 403
 pruefe "unbekannte Nummer → gleiche Antwort wie falscher Code" gleich "$(sed 's/value="[^"]*"//g' "$TMP/falsch1.html" | md5sum)" "$(sed 's/value="[^"]*"//g' "$TMP/falsch2.html" | md5sum)"
 
-echo "-- 5 Sperre nach 10 Fehlversuchen (zweite Testmeldung)"
+echo "-- 5 Keine Sperre je Fall nach Fehlversuchen (zweite Testmeldung, Prüfung 6 Nr. 128)"
 curl -s -o "$TMP/f2.html" -c "$TMP/kekse3" "$M/melden"
 MARKE2=$(grep -o 'name="marke" value="[^"]*"' "$TMP/f2.html" | head -1 | sed 's/.*value="//; s/"$//')
 sleep 4
@@ -158,9 +158,9 @@ curl -s -o "$TMP/danke2.html" -H "Origin: $BASIS" -b "$TMP/kekse3" --form-string
 NUMMER2=$(grep -o 'data-feld="nummer">[^<]*' "$TMP/danke2.html" | head -1 | cut -d'>' -f2)
 CODE2=$(grep -o 'data-feld="code">[^<]*' "$TMP/danke2.html" | head -1 | cut -d'>' -f2)
 for i in $(seq 1 10); do curl -s -o /dev/null -H "Origin: $BASIS" --form-string "nummer=$NUMMER2" --form-string "code=$FALSCH" "$M/postfach"; done
-curl -s -o "$TMP/gesperrt.html" -w '%{http_code}' -H "Origin: $BASIS" --form-string "nummer=$NUMMER2" --form-string "code=$CODE2" "$M/postfach" > "$TMP/s6"
-pruefe "nach 10 Fehlversuchen hilft auch der richtige Code nicht (15 min)" gleich "$(cat "$TMP/s6")" 403
-pruefe "Sperre wird nicht verraten (gleiche Seite wie falscher Code)" gleich "$(sed 's/value="[^"]*"//g' "$TMP/gesperrt.html" | md5sum)" "$(sed 's/value="[^"]*"//g' "$TMP/falsch1.html" | md5sum)"
+curl -s -o "$TMP/nach-fehlern.html" -w '%{http_code}' -H "Origin: $BASIS" --form-string "nummer=$NUMMER2" --form-string "code=$CODE2" "$M/postfach" > "$TMP/s6"
+pruefe "nach 10 Fehlversuchen anderer gilt der richtige Code weiter (200)" gleich "$(cat "$TMP/s6")" 200
+pruefe "… und öffnet das Postfach dieses Falls" test "$(grep -c "$NUMMER2" "$TMP/nach-fehlern.html")" -ge 1
 
 echo "-- 6 Bearbeiter-API: Anmeldung, CSRF, Plus"
 pruefe "ohne Anmeldung → 401" gleich "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' "$APP_URL/api/faelle")" 401

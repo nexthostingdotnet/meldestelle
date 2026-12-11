@@ -108,6 +108,18 @@ class Hinweise implements INotifier {
 				$notification->setParsedSubject($l->t('The alternative contact in channel "%s" has created its key', [$kanal]));
 				$notification->setParsedMessage($l->t('From now on, reports about the persons in charge of this channel are sent to the alternative contact. Check the protocol if this was not agreed.'));
 				break;
+			case 'postfach_drossel':
+				$notification->setParsedSubject($l->t('Many wrong mailbox logins in channel "%s" – mailbox logins are paused for up to one hour', [$kanal]));
+				$notification->setParsedMessage($l->t('Reporters cannot open their mailbox during this time. If this happens again, someone may be blocking the mailbox on purpose. The extra login protection in the settings can help.'));
+				break;
+			case 'regeln_geaendert':
+				$notification->setParsedSubject($l->t('%1$s changed the deletion or protocol rules of channel "%2$s"', [self::text($p, 'von'), $kanal]));
+				$notification->setParsedMessage($l->t('The protocol shows the old and new values. Check it if this was not agreed.'));
+				break;
+			case 'ausserhalb':
+				$notification->setParsedSubject($l->t('%1$s closed case %2$s in channel "%3$s" as outside the scope', [self::text($p, 'von'), $nummer, $kanal]));
+				$notification->setParsedMessage($l->t('The case will be deleted from %s. Set a deletion hold if this was not agreed.', [self::text($p, 'datum')]));
+				break;
 			case 'anhang_grenze':
 				$notification->setParsedSubject($l->t('Channel "%s" has reached its daily limit for attachments', [$kanal]));
 				$notification->setParsedMessage($l->t('Reports with attachments are refused until tomorrow. Raise the limit in the channel settings if this is expected.'));
@@ -152,7 +164,7 @@ class Hinweise implements INotifier {
 		$teile = explode(':', $objektId);
 		if ($typ === 'fall') {
 			$id = (int)$teile[0];
-		} elseif (($teile[1] ?? '') === 'ausschluss' && isset($teile[2])) {
+		} elseif (in_array($teile[1] ?? '', ['ausschluss', 'ausserhalb'], true) && isset($teile[2])) {
 			$id = (int)$teile[2];
 		} else {
 			return null;

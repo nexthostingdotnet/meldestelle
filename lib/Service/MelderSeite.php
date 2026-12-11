@@ -21,6 +21,7 @@ use OCP\Defaults;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUserSession;
 use OCP\L10N\IFactory;
 
 /**
@@ -38,6 +39,7 @@ class MelderSeite {
 		private ProfilDienst $profile,
 		private CheckDienst $check,
 		private Kategorien $kategorien,
+		private IUserSession $session,
 	) {
 	}
 
@@ -91,6 +93,9 @@ class MelderSeite {
 			'webserver_ok' => $this->check->webserverBestaetigt(),
 			'ip_schutz' => $this->check->ipSchutz(),
 			'kategorien' => $this->kategorien->fuerKanal($k, $l),
+			// Prüfung 6 Nr. 132: Wer im selben Browser bei Nextcloud angemeldet ist, ist nicht anonym (Nextcloud schreibt die
+			// Aktivität der Sitzung fort). Die Seiten warnen dann deutlich; gespeichert wird davon nichts.
+			'angemeldet' => $this->session->isLoggedIn(),
 		];
 		$antwort = new StilleSeite(Application::APP_ID, 'oeffentlich/' . $vorlage, array_merge($basis, $daten), TemplateResponse::RENDER_AS_BLANK);
 		$antwort->setStatus($status);

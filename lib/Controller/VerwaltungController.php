@@ -98,10 +98,15 @@ class VerwaltungController extends Controller {
 		]);
 	}
 
-	/** @return array{daten_bei_entfernen: bool, menue_link: bool, ip_schutz: bool} */
+	/**
+	 * Kein Schalter „Daten beim Entfernen löschen“ mehr (Prüfung 6 Nr. 125): Nextcloud führt die Uninstall-Schritte schon
+	 * beim Deaktivieren und bei Upgrades aus. Gelöscht wird nur über „Alle Daten löschen“ (echte Admins) oder
+	 * occ meldestelle:daten-loeschen.
+	 *
+	 * @return array{menue_link: bool, ip_schutz: bool}
+	 */
 	private function einstellungen(): array {
 		return [
-			'daten_bei_entfernen' => $this->appConfig->getValueBool(Application::APP_ID, 'daten_bei_entfernen', false),
 			'menue_link' => $this->appConfig->getValueBool(Application::APP_ID, 'menue_link', false),
 			'ip_schutz' => $this->appConfig->getValueBool(Application::APP_ID, 'ip_schutz', false),
 		];
@@ -117,9 +122,12 @@ class VerwaltungController extends Controller {
 	}
 
 	/**
+	 * Passwortbestätigung (Prüfung 6 Nr. 129): Fristen und Löschregeln entscheiden, wann Fälle und Protokoll gelöscht werden.
+	 *
 	 * @param array<string, mixed>|null $einstellungen
 	 * @param array<string, mixed>|null $fristen
 	 */
+	#[PasswordConfirmationRequired]
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'PUT', url: '/api/admin/kanal/{id}')]
 	#[Gratis]
@@ -189,8 +197,8 @@ class VerwaltungController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/admin/einstellungen')]
 	#[Gratis]
-	public function einstellungenSetzen(?bool $daten_bei_entfernen = null, ?bool $menue_link = null, ?bool $ip_schutz = null): JSONResponse {
-		foreach (['daten_bei_entfernen' => $daten_bei_entfernen, 'menue_link' => $menue_link, 'ip_schutz' => $ip_schutz] as $k => $v) {
+	public function einstellungenSetzen(?bool $menue_link = null, ?bool $ip_schutz = null): JSONResponse {
+		foreach (['menue_link' => $menue_link, 'ip_schutz' => $ip_schutz] as $k => $v) {
 			if ($v !== null) {
 				$this->appConfig->setValueBool(Application::APP_ID, $k, $v);
 			}

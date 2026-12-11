@@ -76,7 +76,20 @@
 			<NcTextField v-model="fristBestaetigung" type="number" :label="t('meldestelle', 'Confirm receipt within days ({wert} by profile)', { wert: String(kanal.werte.bestaetigung_tage) })" />
 			<NcTextField v-model="fristRueckmeldung" type="number" :label="t('meldestelle', 'Feedback within months ({wert} by profile)', { wert: String(kanal.werte.rueckmeldung_monate) })" />
 			<NcTextField v-model="fristLoeschung" type="number" :label="t('meldestelle', 'Delete after years ({wert} by profile)', { wert: String(kanal.werte.loesch_jahre) })" />
+			<!-- Prüfung 6 Nr. 129: Untergrenze 1, der Server lehnt kleinere Werte ab -->
+			<NcTextField v-if="kanal.werte.loesch_regel === 'ohne_untersuchung'"
+				v-model="fristOhneUntersuchung"
+				type="number"
+				min="1"
+				:label="t('meldestelle', 'Delete reports without investigation after months ({wert} by profile, at least 1)', { wert: String(kanal.werte.ohne_untersuchung_monate) })" />
+			<NcTextField v-model="fristProtokoll"
+				type="number"
+				min="1"
+				:label="t('meldestelle', 'Keep the protocol for years ({wert} by profile, at least 1)', { wert: String(kanal.werte.protokoll_jahre ?? 10) })" />
 		</div>
+		<p class="ms-profil__stand">
+			{{ t('meldestelle', 'Changes to deletion periods and protocol retention are recorded in the protocol with old and new value, and all persons in charge of the channel are notified.') }}
+		</p>
 
 		<div class="ms-zeile">
 			<NcButton type="submit" variant="primary">
@@ -192,10 +205,13 @@ const profilStand = computed(() => {
 const fristBestaetigung = ref(props.kanal.fristen.bestaetigung_tage == null ? '' : String(props.kanal.fristen.bestaetigung_tage))
 const fristRueckmeldung = ref(props.kanal.fristen.rueckmeldung_monate == null ? '' : String(props.kanal.fristen.rueckmeldung_monate))
 const fristLoeschung = ref(props.kanal.fristen.loesch_jahre == null ? '' : String(props.kanal.fristen.loesch_jahre))
+const fristOhneUntersuchung = ref(props.kanal.fristen.ohne_untersuchung_monate == null ? '' : String(props.kanal.fristen.ohne_untersuchung_monate))
+const fristProtokoll = ref(props.kanal.fristen.protokoll_jahre == null ? '' : String(props.kanal.fristen.protokoll_jahre))
 
 function fristen(): Record<string, number> {
 	const aus: Record<string, number> = {}
-	for (const [schl, wert] of [['bestaetigung_tage', fristBestaetigung.value], ['rueckmeldung_monate', fristRueckmeldung.value], ['loesch_jahre', fristLoeschung.value]] as const) {
+	for (const [schl, wert] of [['bestaetigung_tage', fristBestaetigung.value], ['rueckmeldung_monate', fristRueckmeldung.value], ['loesch_jahre', fristLoeschung.value],
+		['ohne_untersuchung_monate', fristOhneUntersuchung.value], ['protokoll_jahre', fristProtokoll.value]] as const) {
 		if (String(wert).trim() !== '') {
 			aus[schl] = Number(wert)
 		}
@@ -205,6 +221,8 @@ function fristen(): Record<string, number> {
 
 async function speichern() {
 	try {
+		// Prüfung 6 Nr. 129: Fristen und Löschregeln nur mit Passwortbestätigung
+		await confirmPassword()
 		await senden('put', `/api/admin/kanal/${props.kanal.id}`, {
 			name: name.value.trim(),
 			profil: profil.value.id,

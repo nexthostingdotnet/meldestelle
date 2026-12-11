@@ -20,6 +20,13 @@ class ProfilDienst {
 	public const LAENDER = ['eu', 'de', 'at', 'fr', 'nl', 'pl', 'it', 'es', 'dk'];
 	public const PROTOKOLL_AB_EINTRAG = 'eintrag';
 	public const PROTOKOLL_AB_FALL = 'fall_loeschung';
+	/**
+	 * Untergrenzen (Prüfung 6 Nr. 129), gelten für Länderprofile und Überschreibungen: Mit 0 Jahren löschte der nächste
+	 * Löschlauf das ganze Zugriffsprotokoll, mit 0 Monaten jede neue Meldung binnen eines Tages.
+	 */
+	public const MINDEST = ['protokoll_jahre' => 1, 'ohne_untersuchung_monate' => 1];
+	/** Werte, die das Löschen von Fällen oder Protokoll steuern (Änderung → Protokoll mit Alt/Neu und Benachrichtigung). */
+	public const LOESCH_SCHLUESSEL = ['loesch_regel', 'loesch_jahre', 'ohne_untersuchung_monate', 'ausserhalb_monate', 'protokoll_jahre', 'protokoll_ab'];
 
 	/** @var array<string, array<string, mixed>> */
 	private array $cache = [];
@@ -68,9 +75,9 @@ class ProfilDienst {
 			'gespraech_art' => self::str($g, 'art', 'kalender'),
 			'loesch_regel' => self::str($l, 'regel', 'frei'),
 			'loesch_jahre' => self::int($l, 'jahre', 3),
-			'ohne_untersuchung_monate' => self::int($l, 'ohne_untersuchung_monate', 3),
+			'ohne_untersuchung_monate' => max(self::MINDEST['ohne_untersuchung_monate'], self::int($l, 'ohne_untersuchung_monate', 3)),
 			'ausserhalb_monate' => self::int($l, 'ausserhalb_monate', 2),
-			'protokoll_jahre' => isset($p['protokoll_aufbewahrung_jahre']) && is_int($p['protokoll_aufbewahrung_jahre']) ? $p['protokoll_aufbewahrung_jahre'] : null,
+			'protokoll_jahre' => isset($p['protokoll_aufbewahrung_jahre']) && is_int($p['protokoll_aufbewahrung_jahre']) ? max(self::MINDEST['protokoll_jahre'], $p['protokoll_aufbewahrung_jahre']) : null,
 			'protokoll_ab' => ($p['protokoll_ab'] ?? null) === self::PROTOKOLL_AB_FALL ? self::PROTOKOLL_AB_FALL : self::PROTOKOLL_AB_EINTRAG,
 			'anonym_pflicht' => ($a['pflicht'] ?? false) === true,
 		];
@@ -80,12 +87,12 @@ class ProfilDienst {
 			if (!array_key_exists($k, $w) || $k === 'anonym_pflicht') {
 				continue;
 			}
-			if (is_int($v) && $v >= 0 && $v <= 120 && in_array($k, ['bestaetigung_tage', 'rueckmeldung_monate', 'verlaengerbar_monate', 'loesch_jahre', 'ohne_untersuchung_monate', 'ausserhalb_monate'], true)) {
+			if (is_int($v) && $v >= (self::MINDEST[$k] ?? 0) && $v <= 120 && in_array($k, ['bestaetigung_tage', 'rueckmeldung_monate', 'verlaengerbar_monate', 'loesch_jahre', 'ohne_untersuchung_monate', 'ausserhalb_monate'], true)) {
 				$w[$k] = $v;
 			} elseif ($k === 'gespraech_tage' || $k === 'protokoll_jahre') {
 				if ($v === null) {
 					$w[$k] = null;
-				} elseif (is_int($v) && $v >= 0 && $v <= 120) {
+				} elseif (is_int($v) && $v >= (self::MINDEST[$k] ?? 0) && $v <= 120) {
 					$w[$k] = $v;
 				}
 			} elseif ($k === 'bestaetigung_art' && in_array($v, ['kalender', 'werktage'], true)) {

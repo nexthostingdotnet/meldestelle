@@ -28,7 +28,7 @@ Never sent: content, files, user names, email addresses, user counts.
 If our server cannot be reached, Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
 
 Support: support@nexthosting.net]]></description>
-	<version>0.9.2</version>
+	<version>0.9.3</version>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>
@@ -58,7 +58,6 @@ Support: support@nexthosting.net]]></description>
 	<repair-steps>
 		<uninstall>
 			<step>OCA\Meldestelle\Lizenz\Aufraeumen</step>
-			<step>OCA\Meldestelle\Migration\DatenEntfernen</step>
 			<step>OCA\Meldestelle\Migration\HintergrundJobsEntfernen</step>
 		</uninstall>
 	</repair-steps>

@@ -58,6 +58,7 @@ class RoutenRechteTest extends TestCase {
 		'FallController::detail GET /api/faelle/{id}' => self::NUTZER,
 		'FallController::vonHand POST /api/faelle' => self::NUTZER,
 		'FallController::status POST /api/faelle/{id}/status' => self::NUTZER,
+		'FallController::ausserhalb POST /api/faelle/{id}/ausserhalb' => self::NUTZER,
 		'FallController::kopf POST /api/faelle/{id}/kopf' => self::NUTZER,
 		'FallController::eintrag POST /api/faelle/{id}/eintrag' => self::NUTZER,
 		'FallController::eintragLoeschen DELETE /api/faelle/{id}/eintrag/{eintrag}' => self::NUTZER,
@@ -115,12 +116,14 @@ class RoutenRechteTest extends TestCase {
 	/** Kritische Aktionen: Nextcloud fragt erneut nach dem Passwort. */
 	private const PASSWORT = [
 		'FallController::loeschen',
+		'FallController::ausserhalb',
 		'FallController::eintragLoeschen',
 		'FallController::anhangLoeschen',
 		'FallController::ausschliessen',
 		'FallController::ausschlussAufheben',
 		'ArbeitController::neuerSchluessel',
 		'ArbeitController::ausweichEinrichten',
+		'VerwaltungController::kanalAendern',
 		'VerwaltungController::kanalLoeschen',
 		'VerwaltungController::rolleHinzu',
 		'VerwaltungController::rolleZeitraum',

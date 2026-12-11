@@ -87,6 +87,9 @@ class CheckDienst {
 		$lokal = preg_match('#^https?://(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)#', $cli) === 1 || $cli === '';
 		// PDF ohne JavaScript: auf dem Server nicht bereinigbar (mit JavaScript bereinigt der Browser)
 		$aus[] = ['punkt' => 'pdf_ohne_js', 'stufe' => 'hinweis'];
+		// Prüfung 6 Nr. 132: Wer im selben Browser angemeldet ist, ist nicht anonym (Nextcloud schreibt die Aktivität des
+		// Kontos fort). Die Melder-Seiten warnen; der Menü-Link lädt angemeldete Mitarbeiter genau dazu ein.
+		$aus[] = ['punkt' => 'angemeldet', 'stufe' => $this->appConfig->getValueBool(Application::APP_ID, 'menue_link', false) ? 'warnung' : 'hinweis'];
 		foreach (self::BESTAETIGBAR as $p) {
 			$stufe = isset($b[$p]) ? 'ok' : 'offen';
 			if ($p === 'internet' && $lokal && !isset($b[$p])) {

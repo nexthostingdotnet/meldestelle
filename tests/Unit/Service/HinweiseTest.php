@@ -72,6 +72,9 @@ class HinweiseTest extends TestCase {
 			'Fall gelöscht' => ['fall_geloescht', 'kanal', '2:fall_geloescht:MS-AAAA-BBBB', ['kanal' => 'Nord', 'nummer' => 'MS-AAAA-BBBB', 'von' => 'anna'], 'anna deleted case MS-AAAA-BBBB'],
 			'Melder-Fehler' => ['melder_fehler', 'kanal', 'melder_fehler:20796', ['art' => 'TypeError'], 'report page (TypeError)'],
 			'Schlüsselwechsel' => ['schluesselwechsel', 'kanal', '2:wechsel:1', ['kanal' => 'Nord', 'von' => 'anna'], 'anna changed the key of channel "Nord"'],
+			'Postfach-Drossel' => ['postfach_drossel', 'kanal', '2:postfach_drossel:20796', ['kanal' => 'Nord'], 'mailbox logins are paused'],
+			'Regeln geändert' => ['regeln_geaendert', 'kanal', '2:regeln:1796774400', ['kanal' => 'Nord', 'von' => 'anna'], 'anna changed the deletion or protocol rules of channel "Nord"'],
+			'Außerhalb' => ['ausserhalb', 'kanal', '2:ausserhalb:5:1796774400', ['kanal' => 'Nord', 'nummer' => 'MS-AAAA-BBBB', 'von' => 'anna', 'datum' => '2026-12-11'], 'anna closed case MS-AAAA-BBBB in channel "Nord" as outside the scope'],
 			'Wechsel empfohlen' => ['wechsel_empfohlen', 'kanal', '2:wechsel_empfohlen:kanal', ['kanal' => 'Nord'], 'change the channel key'],
 		];
 	}

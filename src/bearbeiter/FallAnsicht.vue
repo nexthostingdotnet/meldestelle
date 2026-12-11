@@ -99,9 +99,13 @@
 						:options="ergebnisOptionen"
 						:input-label="t('meldestelle', 'Result (for the anonymous annual statistics)')"
 						label="label" />
-					<NcCheckboxRadioSwitch v-if="neuerStatus?.id === 'abgeschlossen'" v-model="ausserhalb">
+					<!-- Prüfung 6 Nr. 130: setzt die kurze Löschfrist, darum nur mit dem Recht zu löschen (und Passwort) -->
+					<NcCheckboxRadioSwitch v-if="neuerStatus?.id === 'abgeschlossen' && fall.status !== 'abgeschlossen' && darf('loeschen')" v-model="ausserhalb">
 						{{ t('meldestelle', 'Report was outside the scope of the law') }}
 					</NcCheckboxRadioSwitch>
+					<p v-if="ausserhalb && neuerStatus?.id === 'abgeschlossen'" class="ms-leise">
+						{{ t('meldestelle', 'The case is then deleted after the short period of the country profile (in some countries right away). All persons in charge are notified.') }}
+					</p>
 					<NcButton :disabled="neuerStatus?.id === fall.status" @click="statusSetzen">
 						{{ t('meldestelle', 'Save status') }}
 					</NcButton>
@@ -515,7 +519,16 @@ function statusSetzen() {
 		return
 	}
 	const rest = st === 'abgeschlossen' ? JSON.stringify({ kategorie: kopf.value?.kategorie ?? '', ergebnis: ergebnis.value?.id ?? '' }) : null
-	aktion(() => senden('post', `/api/faelle/${props.id}/status`, { status: st, ausserhalb: ausserhalb.value, rest }), t('meldestelle', 'Status saved'))
+	if (st === 'abgeschlossen' && ausserhalb.value && darf('loeschen')) {
+		// Prüfung 6 Nr. 130: eigene Route mit Passwortbestätigung
+		aktion(async () => {
+			await confirmPassword()
+			await senden('post', `/api/faelle/${props.id}/ausserhalb`, { rest })
+			ausserhalb.value = false
+		}, t('meldestelle', 'Status saved'))
+		return
+	}
+	aktion(() => senden('post', `/api/faelle/${props.id}/status`, { status: st, rest }), t('meldestelle', 'Status saved'))
 }
 
 function zustaendigSetzen() {

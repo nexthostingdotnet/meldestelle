@@ -112,6 +112,8 @@ class KanalDienst {
 	 */
 	public function aendern(int $id, array $eingabe, string $userId): Kanal {
 		$k = $this->kanal($id);
+		$vorher = $this->profile->werte($k);
+		$profilVorher = $k->profil;
 		if (isset($eingabe['name']) && is_string($eingabe['name'])) {
 			$n = trim($eingabe['name']);
 			if ($n === '' || mb_strlen($n) > 200) {
@@ -146,6 +148,10 @@ class KanalDienst {
 			/** @var mixed $wert */
 			foreach ($eingabe['fristen'] as $name => $wert) {
 				if (is_string($name) && (is_int($wert) || is_string($wert) || $wert === null)) {
+					// Untergrenzen (Prüfung 6 Nr. 129): ablehnen statt still auf den Profilwert zurückfallen
+					if (is_int($wert) && isset(ProfilDienst::MINDEST[$name]) && $wert < ProfilDienst::MINDEST[$name]) {
+						throw Fehler::ungueltig('frist_zu_kurz');
+					}
 					$f[$name] = $wert;
 				}
 			}
@@ -160,7 +166,22 @@ class KanalDienst {
 		}
 		$k->updatedAt = $this->zeit->getTime();
 		$this->repo->speichern($k);
-		$this->protokoll->schreiben($k->id, null, $userId, 'kanal');
+		// Prüfung 6 Nr. 129: geänderte Fristen und Regeln mit Alt- und Neuwert ins Protokoll (wirksame Werte, also auch
+		// eine Änderung über das Länderprofil); bei Lösch- oder Protokollregeln zusätzlich alle Beteiligten benachrichtigen.
+		$nachher = $this->profile->werte($k);
+		$details = [];
+		if ($profilVorher !== $k->profil) {
+			$details['profil'] = [$profilVorher, $k->profil];
+		}
+		foreach ($nachher as $schl => $neu) {
+			if ($vorher[$schl] !== $neu) {
+				$details[$schl] = [$vorher[$schl], $neu];
+			}
+		}
+		$this->protokoll->schreiben($k->id, null, $userId, 'kanal', null, $details);
+		if (array_intersect(array_keys($details), ProfilDienst::LOESCH_SCHLUESSEL) !== []) {
+			$this->benachrichtigung->regelnGeaendert($k, $userId);
+		}
 		return $k;
 	}
 

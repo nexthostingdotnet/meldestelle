@@ -47,6 +47,7 @@ export function fehlerText(e: unknown): string {
 			beschaeftigt: t('meldestelle', 'Someone else is changing this right now. Please try again in a moment.'),
 			zweite_person: t('meldestelle', 'You have already requested lifting this exclusion. Another person with access to the case must confirm it.'),
 			notfall_fehlt: t('meldestelle', 'The emergency key must be renewed together with the channel key. Reload the page and try again.'),
+			frist_zu_kurz: t('meldestelle', 'The deletion period for reports without investigation and the retention period of the protocol must be at least 1.'),
 		}
 		if (d?.fehler && bekannt[d.fehler]) {
 			return bekannt[d.fehler]!

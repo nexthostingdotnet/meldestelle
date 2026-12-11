@@ -19,7 +19,7 @@ class ProtokollRepo {
 	) {
 	}
 
-	public function schreiben(int $kanalId, ?string $nummer, ?string $userId, string $aktion, int $zeit, ?string $betrifft = null): void {
+	public function schreiben(int $kanalId, ?string $nummer, ?string $userId, string $aktion, int $zeit, ?string $betrifft = null, ?string $details = null): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert('ms_protokoll')->values([
 			'kanal_id' => $qb->createNamedParameter($kanalId, IQueryBuilder::PARAM_INT),
@@ -28,6 +28,7 @@ class ProtokollRepo {
 			'aktion' => $qb->createNamedParameter(substr($aktion, 0, 32)),
 			'zeit' => $qb->createNamedParameter($zeit, IQueryBuilder::PARAM_INT),
 			'betrifft' => $qb->createNamedParameter($betrifft),
+			'details' => $qb->createNamedParameter($details),
 		]);
 		$qb->executeStatement();
 	}
@@ -35,7 +36,7 @@ class ProtokollRepo {
 	/**
 	 * @param list<int> $kanalIds
 	 * @param list<string>|null $aktionen nur diese Aktionen
-	 * @return list<array{kanal_id: int, fall_nummer: ?string, user_id: ?string, aktion: string, zeit: int, betrifft: ?string}>
+	 * @return list<array{kanal_id: int, fall_nummer: ?string, user_id: ?string, aktion: string, zeit: int, betrifft: ?string, details: ?string}>
 	 */
 	public function lesen(array $kanalIds, ?array $aktionen = null, int $grenze = 500, ?string $nummer = null): array {
 		if ($kanalIds === []) {
@@ -58,6 +59,7 @@ class ProtokollRepo {
 			'aktion' => Zeile::str($z, 'aktion'),
 			'zeit' => Zeile::int($z, 'zeit'),
 			'betrifft' => Zeile::strN($z, 'betrifft'),
+			'details' => Zeile::strN($z, 'details'),
 		], Zeile::alle($qb->executeQuery()));
 	}
 
@@ -112,7 +114,13 @@ class ProtokollRepo {
 		return $aus;
 	}
 
-	public function loeschprotokoll(int $kanalId, string $nummer, string $eingang, ?string $abschluss, string $heute, string $regel, string $art, ?string $userId, ?string $rest): void {
+	/**
+	 * $ausweich und $ausgeschlossen (Prüfung 6 Nr. 131): Für wen der Fall verborgen war. Register, Bericht und Protokoll
+	 * zeigen die Zeile dann weiter nur denen, die den Fall vor dem Löschen sehen durften.
+	 *
+	 * @param list<string> $ausgeschlossen
+	 */
+	public function loeschprotokoll(int $kanalId, string $nummer, string $eingang, ?string $abschluss, string $heute, string $regel, string $art, ?string $userId, ?string $rest, bool $ausweich = false, array $ausgeschlossen = []): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert('ms_loeschprot')->values([
 			'kanal_id' => $qb->createNamedParameter($kanalId, IQueryBuilder::PARAM_INT),
@@ -124,13 +132,15 @@ class ProtokollRepo {
 			'art' => $qb->createNamedParameter($art),
 			'user_id' => $qb->createNamedParameter($userId),
 			'rest' => $qb->createNamedParameter($rest),
+			'ausweich' => $qb->createNamedParameter($ausweich ? 1 : 0, IQueryBuilder::PARAM_INT),
+			'ausgeschlossen' => $qb->createNamedParameter($ausgeschlossen === [] ? null : Json::text($ausgeschlossen)),
 		]);
 		$qb->executeStatement();
 	}
 
 	/**
 	 * @param list<int> $kanalIds
-	 * @return list<array{kanal_id: int, fall_nummer: string, eingang_tag: string, abschluss_tag: ?string, geloescht_am: string, regel: string, art: string, user_id: ?string, rest: ?string}>
+	 * @return list<array{kanal_id: int, fall_nummer: string, eingang_tag: string, abschluss_tag: ?string, geloescht_am: string, regel: string, art: string, user_id: ?string, rest: ?string, ausweich: bool, ausgeschlossen: list<string>}>
 	 */
 	public function loeschprotokollLesen(array $kanalIds): array {
 		if ($kanalIds === []) {
@@ -150,7 +160,21 @@ class ProtokollRepo {
 			'art' => Zeile::str($z, 'art'),
 			'user_id' => Zeile::strN($z, 'user_id'),
 			'rest' => Zeile::strN($z, 'rest'),
+			'ausweich' => Zeile::bool($z, 'ausweich'),
+			'ausgeschlossen' => self::nutzerListe(Zeile::strN($z, 'ausgeschlossen')),
 		], Zeile::alle($qb->executeQuery()));
+	}
+
+	/** @return list<string> */
+	private static function nutzerListe(?string $json): array {
+		$aus = [];
+		/** @var mixed $v */
+		foreach (Json::objekt($json) as $v) {
+			if (is_string($v)) {
+				$aus[] = $v;
+			}
+		}
+		return $aus;
 	}
 
 	// ---- Drossel ohne IP-Bezug ----

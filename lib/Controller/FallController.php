@@ -8,9 +8,11 @@ declare(strict_types=1);
 namespace OCA\Meldestelle\Controller;
 
 use OCA\Meldestelle\AppInfo\Application;
+use OCA\Meldestelle\Db\Fall;
 use OCA\Meldestelle\Lizenz\Gratis;
 use OCA\Meldestelle\Lizenz\Plus as PlusPflicht;
 use OCA\Meldestelle\Service\FallDienst;
+use OCA\Meldestelle\Service\Fehler;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -72,7 +74,24 @@ class FallController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/api/faelle/{id}/status')]
 	#[Gratis]
 	public function status(int $id, string $status, bool $ausserhalb = false, ?string $rest = null): JSONResponse {
-		$this->dienst->status($this->uid(), $id, $status, $ausserhalb, $rest);
+		// „außerhalb des Anwendungsbereichs“ nur über die eigene Route mit Passwort (Prüfung 6 Nr. 130)
+		if ($ausserhalb) {
+			throw Fehler::ungueltig('ausserhalb');
+		}
+		$this->dienst->status($this->uid(), $id, $status, false, $rest);
+		return new JSONResponse(['ok' => true]);
+	}
+
+	/**
+	 * Abschluss „außerhalb des Anwendungsbereichs“: setzt die kurze Löschfrist (FR, ES: sofort) und wirkt damit wie ein
+	 * Löschen. Darum Recht „loeschen“ (prüft FallDienst) und Passwortbestätigung (Prüfung 6 Nr. 130).
+	 */
+	#[NoAdminRequired]
+	#[PasswordConfirmationRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/faelle/{id}/ausserhalb')]
+	#[Gratis]
+	public function ausserhalb(int $id, ?string $rest = null): JSONResponse {
+		$this->dienst->status($this->uid(), $id, Fall::ABGESCHLOSSEN, true, $rest);
 		return new JSONResponse(['ok' => true]);
 	}
 

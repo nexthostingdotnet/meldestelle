@@ -164,25 +164,34 @@ class FallDienst {
 
 	/**
 	 * Status ändern. Beim Abschluss: Löschdatum nach Regel (Plus loeschung), anonymisierter Statistik-Rest.
+	 * $ausserhalb (Abschluss „außerhalb des Anwendungsbereichs“, kurze Löschfrist – in FR/ES sofort): wirkt wie ein
+	 * Löschen und braucht darum das Recht „loeschen“ (Prüfung 6 Nr. 130; die Vertretung hat es nicht), die Route fragt
+	 * nach dem Passwort. Die Beteiligten werden wie beim Löschen von Hand benachrichtigt, und der Fall merkt sich, wer
+	 * die Frist gesetzt hat (steht später im Löschprotokoll).
 	 */
 	public function status(string $uid, int $id, string $status, bool $ausserhalb, ?string $rest): void {
-		$f = $this->zugriff->fall($uid, $id, 'bearbeiten');
+		$f = $this->zugriff->fall($uid, $id, $ausserhalb ? 'loeschen' : 'bearbeiten');
 		if (!in_array($status, Fall::STATUS, true)) {
 			throw Fehler::ungueltig('status');
+		}
+		$vorher = $f->status;
+		if ($ausserhalb && ($status !== Fall::ABGESCHLOSSEN || $vorher === Fall::ABGESCHLOSSEN)) {
+			throw Fehler::ungueltig('ausserhalb');
 		}
 		$k = $this->kanal($f);
 		$w = $this->profile->werte($k);
 		$heute = $this->zugriff->heute();
-		$vorher = $f->status;
 		$f->status = $status;
 		if ($status === Fall::ABGESCHLOSSEN && $vorher !== Fall::ABGESCHLOSSEN) {
 			$f->abschlussTag = $heute;
 			$f->rest = $rest !== null ? self::restPruefen($rest, $heute) : null;
 			$f->letzteVerarbTag = $heute;
 			$f->loeschenAb = $this->loeschdatum($f, $w, $ausserhalb);
+			$f->loeschVon = $ausserhalb && $f->loeschenAb !== null ? $uid : null;
 		} elseif ($status !== Fall::ABGESCHLOSSEN && $vorher === Fall::ABGESCHLOSSEN) {
 			$f->abschlussTag = null;
 			$f->loeschenAb = $this->loeschdatum($f, $w);
+			$f->loeschVon = null;
 		}
 		if (in_array($status, [Fall::PRUEFUNG, Fall::BEARBEITUNG], true) && $f->untersuchungTag === null && $k->profil === 'es') {
 			// ES: Beginn der Untersuchung hebt die 3-Monats-Löschung auf
@@ -192,7 +201,10 @@ class FallDienst {
 			}
 		}
 		$this->geaendert($f);
-		$this->protokoll->schreiben($f->kanalId, $f->nummer, $uid, 'status');
+		$this->protokoll->schreiben($f->kanalId, $f->nummer, $uid, $ausserhalb ? 'ausserhalb' : 'status');
+		if ($ausserhalb && $f->loeschenAb !== null) {
+			$this->benachrichtigung->ausserhalb($k, $f, $uid);
+		}
 	}
 
 	private static function restPruefen(string $rest, string $heute): string {

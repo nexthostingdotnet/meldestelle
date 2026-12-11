@@ -338,38 +338,34 @@ class FachlogikTest extends TestCase {
 		self::assertSame(Bereinigung::NICHT, $kaputt['status']);
 	}
 
-	public function testPostfachSperreNachZehnFehlversuchen(): void {
+	/**
+	 * Prüfung 6 Nr. 128: keine Sperre je Fall mehr. Wer Fallnummern kennt, konnte sonst den Melder gezielt aus seinem
+	 * Postfach aussperren. Vor Raten schützt der 24-stellige Code; die Kanal-Drossel bleibt.
+	 */
+	public function testPostfachKeineSperreJeFall(): void {
+		$richtig = Krypto::neuerCode();
 		$f = new Fall();
 		$f->id = 3;
 		$f->kanalId = 1;
 		$f->nummer = 'MS-ABCD-EFGH';
-		$f->melderAuth = Krypto::ausCode(Krypto::neuerCode())['auth_hash'];
+		$f->melderAuth = Krypto::ausCode($richtig)['auth_hash'];
 		$faelle = $this->createMock(FallRepo::class);
 		$faelle->method('findeNummer')->willReturn($f);
-		// wie die Datenbank: atomar hochzählen, ab der Grenze sperren (Prüfung 2 Nr. 37)
-		$faelle->method('fehlversuch')->willReturnCallback(function (int $id, int $jetzt, int $grenze, int $sperre) use ($f): void {
-			if ($f->gesperrtBis <= $jetzt && ++$f->fehlversuche >= $grenze) {
-				$f->fehlversuche = 0;
-				$f->gesperrtBis = $jetzt + $sperre;
-			}
-		});
+		$faelle->expects(self::never())->method('speichern');
 		$zeit = $this->createMock(ITimeFactory::class);
 		$zeit->method('getTime')->willReturn(1796774400);
 		$drossel = $this->createMock(DrosselDienst::class);
 		$drossel->method('erreicht')->willReturn(false);
+		$drossel->method('zaehlen')->willReturn(false);
 		$p = new PostfachDienst($faelle, $this->createMock(KanalRepo::class), $this->createMock(ProtokollRepo::class), $drossel,
 			$this->createMock(Plus::class), $zeit, new Bereinigung(), $this->createMock(AnhangSpeicher::class), $this->createMock(Benachrichtigung::class),
 			$this->createMock(LoeschDienst::class));
 		$k = new Kanal();
 		$k->id = 1;
-		for ($i = 0; $i < PostfachDienst::FEHLVERSUCHE; $i++) {
-			self::assertFalse($p->anmelden($k, $f->nummer, Krypto::neuerCode())['ok']);
+		for ($i = 0; $i < 20; $i++) {
+			self::assertSame(['ok' => false, 'grund' => 'falsch'], $p->anmelden($k, $f->nummer, Krypto::neuerCode()));
 		}
-		self::assertSame(1796774400 + PostfachDienst::SPERRE, $f->gesperrtBis);
-		// während der Sperre hilft auch der richtige Code nicht – ohne Hinweis darauf
-		$richtig = Krypto::neuerCode();
-		$f->melderAuth = Krypto::ausCode($richtig)['auth_hash'];
-		self::assertSame(['ok' => false, 'grund' => 'falsch'], $p->anmelden($k, $f->nummer, $richtig));
+		self::assertTrue($p->anmelden($k, $f->nummer, $richtig)['ok'], 'der richtige Code gilt weiter');
 	}
 
 	public function testPostfachGleicheAntwortFuerUnbekannteNummer(): void {

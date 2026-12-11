@@ -9,7 +9,7 @@ declare(strict_types=1);
 /** @var \OCP\IL10N $l */
 $l = $_['l'];
 $texte = [
-	'falsch' => $l->t('Case number or code is not correct. After several wrong attempts the mailbox is locked for 15 minutes.'),
+	'falsch' => $l->t('Case number or code is not correct. Please check both and try again.'),
 	'drossel' => $l->t('Too many attempts. Please try again later.'),
 	'abgelaufen' => $l->t('Your session has expired. Please sign in again.'),
 ];
