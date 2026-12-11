@@ -32,11 +32,18 @@ Support: support@nexthosting.net]]></description>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>
+	<documentation>
+		<user>https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/</user>
+	</documentation>
 	<category>security</category>
 	<category>organization</category>
-	<website>https://nexthosting.net</website>
-	<bugs>https://github.com/KONTO-FEHLT/meldestelle/issues</bugs>
-	<repository type="git">https://github.com/KONTO-FEHLT/meldestelle</repository>
+	<website>https://nexthosting.net/en/apps/whistleblowing</website>
+	<bugs>https://github.com/nexthostingdotnet/meldestelle/issues</bugs>
+	<repository type="git">https://github.com/nexthostingdotnet/meldestelle</repository>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/meldeformular.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/fall-bearbeiten.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/kanal-einrichten.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/meldestelle/main/screenshots/eingangsbestaetigung.webp</screenshot>
 	<dependencies>
 		<php min-version="8.2"/>
 		<nextcloud min-version="34" max-version="35"/>
@@ -52,6 +59,7 @@ Support: support@nexthosting.net]]></description>
 		<uninstall>
 			<step>OCA\Meldestelle\Lizenz\Aufraeumen</step>
 			<step>OCA\Meldestelle\Migration\DatenEntfernen</step>
+			<step>OCA\Meldestelle\Migration\HintergrundJobsEntfernen</step>
 		</uninstall>
 	</repair-steps>
 	<commands>
