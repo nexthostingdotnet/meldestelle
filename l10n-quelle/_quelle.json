@@ -1960,7 +1960,7 @@
 		"Encrypted internal reporting channel for whistleblowers – helps with the EU Directive 2019/1937": {
 			"plural": false,
 			"fundstellen": [
-				"appinfo/info.xml:10"
+				"appinfo/info.xml:11"
 			]
 		},
 		"Encrypting your report …": {

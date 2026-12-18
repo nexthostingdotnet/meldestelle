@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 – 2026-12-18
+
+- Plus page: if you remove the key of a running free trial, you can continue the trial on the same Nextcloud until its original end date (button "Continue free trial"). The confirmation dialog says so.
+- Plus page: when the free trial has already been used, the page says so and shows "Buy Plus" instead of the trial button.
+- Plus page: the links "Buy Plus" and "Prices and plans" open the right shop page. The message after too many attempts no longer says "wait a minute".
+
 ## 0.11.0 – 2026-12-11
 
 - New: channels for security vulnerabilities (EU Cyber Resilience Act, Regulation 2024/2847), separate from whistleblowing channels. Public form with product, version, steps to reproduce, impact and "is it being exploited", same encryption and anonymous return channel. Finders choose whether they may be named.

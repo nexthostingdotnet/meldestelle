@@ -7,7 +7,9 @@
 	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>meldestelle</id>
 	<name>Whistleblowing Channel</name>
+	<name lang="de">Meldestelle</name>
 	<summary>Encrypted internal reporting channel for whistleblowers – helps with the EU Directive 2019/1937</summary>
+	<summary lang="de">Verschlüsseltes Hinweisgebersystem für deine interne Meldestelle – hilft bei der EU-Richtlinie 2019/1937 und beim HinSchG</summary>
 	<description><![CDATA[**A secure whistleblowing channel – inside your own Nextcloud.**
 
 Give employees and partners a safe way to report misconduct, without handing sensitive reports to an outside platform.
@@ -37,7 +39,36 @@ Helps you implement the EU Whistleblower Directive 2019/1937, national laws and 
 **Privacy:** Without a key and without a trial this app sends nothing to us. With a key or trial it checks the licence once a day with lizenz.nexthosting.net (server in Germany) – never reports, files or user names. Timestamps send only a hash value. Anonymous usage statistics stay off unless an admin switches them on. [Details](https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/)
 
 [Prices and ordering](https://nexthosting.net/en/apps/whistleblowing) · [Documentation](https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
-	<version>0.11.0</version>
+	<description lang="de"><![CDATA[**Ein sicheres Hinweisgebersystem – in deiner eigenen Nextcloud.**
+
+Gib Mitarbeitenden und Partnern einen sicheren Weg, Missstände zu melden – ohne sensible Meldungen an eine fremde Plattform weiterzugeben.
+
+- 📝 **Meldeseite ohne Nextcloud-Konto** – mit Namen oder anonym
+- 🔑 **Fallnummer und persönlicher Code**, mit denen die meldende Person später Antworten abrufen kann
+- 📋 **Fallliste für die zuständigen Personen** mit Status, Verlauf und Eingangsbestätigung
+- 🌍 **Länderprofile** (z. B. Deutschland, Österreich) legen die gesetzlichen Fristen fest
+- 🛡️ **Meldekanal für Sicherheitslücken** für den EU Cyber Resilience Act: Meldeformular, CVSS-Bewertung und Fristenuhr für 24 Std. / 72 Std. / 14 Tage
+- 🏠 **Meldungen bleiben auf deinem Server** – Nexthosting sieht sie nie
+
+**Plus** – Abo von Nexthosting, 30 Tage kostenlos testen in der App:
+- ⏰ Fristenüberwachung mit Erinnerungen und Eskalation
+- 💬 Postfach für den Austausch in beide Richtungen mit der hinweisgebenden Person
+- 🔐 Ende-zu-Ende-Verschlüsselung, die Schlüssel liegen nur bei den Fallbearbeitenden
+- 👥 Mehrere Fallbearbeitende, Vertretungen und Prüfende
+- 🗑️ Automatisches Löschen nach Länderprofil, die Profile hält Nexthosting aktuell
+- 📊 Registerexport, Jahresbericht und Statistiken
+- 📄 Vorlagen für Datenschutzhinweis, Verfahrensbeschreibung und Aushang
+- 🏢 Mehrere Meldekanäle, z. B. einer pro Standort
+- 🧾 Täglicher signierter Zeitstempel für das Verarbeitungsprotokoll
+
+**CRA-Zusatzpaket:** mehr Produkte, ein gepflegtes Fristenprofil, CSAF-2.0-Hinweise und eine Ausfüllhilfe für die Meldeplattform. Die App übermittelt nichts an die ENISA oder ein CSIRT.
+
+Hilft dir bei der Umsetzung der EU-Hinweisgeberrichtlinie 2019/1937, des Hinweisgeberschutzgesetzes (HinSchG) und weiterer nationaler Gesetze sowie der Meldepflichten des Cyber Resilience Act. Die App liefert Werkzeuge; sie ist keine Rechtsberatung.
+
+**Datenschutz:** Ohne Schlüssel und ohne Test sendet diese App nichts an uns. Mit Schlüssel oder Test prüft sie einmal am Tag die Lizenz bei lizenz.nexthosting.net (Server in Deutschland) – nie Meldungen, Dateien oder Benutzernamen. Zeitstempel senden nur einen Hashwert. Anonyme Nutzungsstatistiken bleiben aus, solange kein Administrator sie einschaltet. [Details](https://docs.nexthosting.net/nextcloud-apps/meldestelle/)
+
+[Preise und Bestellung](https://nexthosting.net/apps/meldestelle) · [Anleitung](https://docs.nexthosting.net/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
+	<version>0.11.1</version>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>
