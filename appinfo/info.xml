@@ -68,7 +68,7 @@ Hilft dir bei der Umsetzung der EU-Hinweisgeberrichtlinie 2019/1937, des Hinweis
 **Datenschutz:** Ohne Schlüssel und ohne Test sendet diese App nichts an uns. Mit Schlüssel oder Test prüft sie einmal am Tag die Lizenz bei lizenz.nexthosting.net (Server in Deutschland) – nie Meldungen, Dateien oder Benutzernamen. Zeitstempel senden nur einen Hashwert. Anonyme Nutzungsstatistiken bleiben aus, solange kein Administrator sie einschaltet. [Details](https://docs.nexthosting.net/nextcloud-apps/meldestelle/)
 
 [Preise und Bestellung](https://nexthosting.net/apps/meldestelle) · [Anleitung](https://docs.nexthosting.net/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
-	<version>0.11.1</version>
+	<version>0.11.2</version>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>
