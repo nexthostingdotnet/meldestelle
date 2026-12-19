@@ -13,6 +13,7 @@ use OCA\Meldestelle\Diagnose\AppDiagnose;
 use OCA\Meldestelle\Listener\NutzerGeloescht;
 use OCA\Meldestelle\Lizenz\DiagnoseQuelle;
 use OCA\Meldestelle\Lizenz\FunktionenQuelle;
+use OCA\Meldestelle\Lizenz\HinweisQuelle;
 use OCA\Meldestelle\Lizenz\InhaltQuelle;
 use OCA\Meldestelle\Lizenz\Notifier;
 use OCA\Meldestelle\Lizenz\PlusMiddleware;
@@ -20,6 +21,7 @@ use OCA\Meldestelle\Middleware\FehlerMiddleware;
 use OCA\Meldestelle\Notification\Hinweise;
 use OCA\Meldestelle\Plus\Funktionen;
 use OCA\Meldestelle\Plus\GepflegteInhalte;
+use OCA\Meldestelle\Plus\Hinweise as KartenHinweise;
 use OCA\Meldestelle\Service\ZugriffDienst;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -44,6 +46,7 @@ class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		// Lizenzpaket (lib/Lizenz, erzeugt aus pakete/lizenz): Plus-Funktionen der App und Benachrichtigungen
 		$context->registerServiceAlias(FunktionenQuelle::class, Funktionen::class);
+		$context->registerServiceAlias(HinweisQuelle::class, KartenHinweise::class);
 		$context->registerServiceAlias(DiagnoseQuelle::class, AppDiagnose::class);
 		// gepflegte Länderprofile vom Lizenzserver (SCHNITTSTELLE 3.15)
 		$context->registerServiceAlias(InhaltQuelle::class, GepflegteInhalte::class);

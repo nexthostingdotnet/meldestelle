@@ -12,6 +12,10 @@
 	<summary lang="de">Verschlüsseltes Hinweisgebersystem für deine interne Meldestelle – hilft bei der EU-Richtlinie 2019/1937 und beim HinSchG</summary>
 	<description><![CDATA[**A secure whistleblowing channel – inside your own Nextcloud.**
 
+- Free version: works fully without any connection to us.
+- Plus: optional subscription, 30-day trial in the app, no account needed.
+- Provider: Friedl & Friedl GbR (Nexthosting), Germany · [Imprint](https://nexthosting.net/en/impressum)
+
 Give employees and partners a safe way to report misconduct, without handing sensitive reports to an outside platform.
 
 - 📝 **Reporting page without a Nextcloud account** – named or anonymous
@@ -41,6 +45,10 @@ Helps you implement the EU Whistleblower Directive 2019/1937, national laws and 
 [Prices and ordering](https://nexthosting.net/en/apps/whistleblowing) · [Documentation](https://docs.nexthosting.net/en/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
 	<description lang="de"><![CDATA[**Ein sicheres Hinweisgebersystem – in deiner eigenen Nextcloud.**
 
+- Gratis-Version: läuft vollständig ohne Verbindung zu uns.
+- Plus: freiwilliges Abo, 30 Tage Test in der App, ohne Konto.
+- Anbieter: Friedl & Friedl GbR (Nexthosting), Deutschland · [Impressum](https://nexthosting.net/impressum)
+
 Gib Mitarbeitenden und Partnern einen sicheren Weg, Missstände zu melden – ohne sensible Meldungen an eine fremde Plattform weiterzugeben.
 
 - 📝 **Meldeseite ohne Nextcloud-Konto** – mit Namen oder anonym
@@ -68,7 +76,7 @@ Hilft dir bei der Umsetzung der EU-Hinweisgeberrichtlinie 2019/1937, des Hinweis
 **Datenschutz:** Ohne Schlüssel und ohne Test sendet diese App nichts an uns. Mit Schlüssel oder Test prüft sie einmal am Tag die Lizenz bei lizenz.nexthosting.net (Server in Deutschland) – nie Meldungen, Dateien oder Benutzernamen. Zeitstempel senden nur einen Hashwert. Anonyme Nutzungsstatistiken bleiben aus, solange kein Administrator sie einschaltet. [Details](https://docs.nexthosting.net/nextcloud-apps/meldestelle/)
 
 [Preise und Bestellung](https://nexthosting.net/apps/meldestelle) · [Anleitung](https://docs.nexthosting.net/nextcloud-apps/meldestelle/) · support@nexthosting.net]]></description>
-	<version>0.11.2</version>
+	<version>0.12.0</version>
 	<licence>agpl</licence>
 	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
 	<namespace>Meldestelle</namespace>

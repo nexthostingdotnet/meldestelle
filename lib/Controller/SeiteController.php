@@ -9,6 +9,7 @@ namespace OCA\Meldestelle\Controller;
 
 use OCA\Meldestelle\AppInfo\Application;
 use OCA\Meldestelle\Lizenz\Gratis;
+use OCA\Meldestelle\Lizenz\Hinweise;
 use OCA\Meldestelle\Lizenz\Uebersicht;
 use OCA\Meldestelle\Service\Fehler;
 use OCA\Meldestelle\Service\ZugriffDienst;
@@ -33,6 +34,7 @@ class SeiteController extends Controller {
 		private ZugriffDienst $zugriff,
 		private IInitialState $initialState,
 		private Uebersicht $uebersicht,
+		private Hinweise $hinweise,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -47,6 +49,8 @@ class SeiteController extends Controller {
 			throw Fehler::nichtGefunden();
 		}
 		$this->uebersicht->bereitstellen($this->initialState);
+		// Test- oder Bewertungskarte (nur Admins, höchstens eine je Aufruf; Beschluss Reichweite 19.12.)
+		$this->hinweise->bereitstellen($this->initialState);
 		$this->initialState->provideInitialState('nutzer', $uid);
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-main');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');

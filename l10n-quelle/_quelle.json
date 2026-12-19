@@ -59,7 +59,7 @@
 		"_%n open case_::_%n open cases_": {
 			"plural": true,
 			"fundstellen": [
-				"src/App.vue:74"
+				"src/App.vue:75"
 			]
 		},
 		"_%n person receives the key._::_%n persons receive the key._": {
@@ -144,13 +144,13 @@
 		"{n} d": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:144"
+				"src/App.vue:146"
 			]
 		},
 		"{n} h": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:144"
+				"src/App.vue:146"
 			]
 		},
 		"{name} – excluded by others": {
@@ -337,7 +337,7 @@
 		"active": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:78",
+				"src/App.vue:79",
 				"src/admin/KanalEinstellungen.vue:145",
 				"src/admin/Verwaltung.vue:246"
 			]
@@ -502,8 +502,8 @@
 		"All channels": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:125",
-				"src/App.vue:127"
+				"src/App.vue:127",
+				"src/App.vue:129"
 			]
 		},
 		"All check values match": {
@@ -521,7 +521,7 @@
 		"All deadlines met": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:151",
+				"src/App.vue:153",
 				"src/bearbeiter/FallAnsicht.vue:49"
 			]
 		},
@@ -647,7 +647,7 @@
 		"archived": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:78",
+				"src/App.vue:79",
 				"src/admin/KanalEinstellungen.vue:147",
 				"src/admin/Verwaltung.vue:246"
 			]
@@ -3332,7 +3332,7 @@
 		"One of your channels is end-to-end encrypted. Set up your report key under “Keys”.": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:85"
+				"src/App.vue:86"
 			]
 		},
 		"Only people with access to this case can read notes. The reporter never sees them.": {
@@ -3432,7 +3432,7 @@
 		"overdue": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:141",
+				"src/App.vue:143",
 				"src/bearbeiter/CraTriage.vue:17"
 			]
 		},
@@ -3472,7 +3472,7 @@
 		"paused": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:78",
+				"src/App.vue:79",
 				"src/admin/KanalEinstellungen.vue:146",
 				"src/admin/Verwaltung.vue:246"
 			]
@@ -3956,7 +3956,7 @@
 		"Report a concern": {
 			"plural": false,
 			"fundstellen": [
-				"lib/AppInfo/Application.php:87",
+				"lib/AppInfo/Application.php:90",
 				"templates/oeffentlich/_kopf.php:23",
 				"templates/oeffentlich/start.php:19"
 			]
@@ -5303,7 +5303,7 @@
 		"waiting for approval": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:82"
+				"src/App.vue:83"
 			]
 		},
 		"Waiting for approval": {
@@ -5413,8 +5413,8 @@
 		"Whistleblowing": {
 			"plural": false,
 			"fundstellen": [
-				"lib/AppInfo/Application.php:75",
-				"src/App.vue:73",
+				"lib/AppInfo/Application.php:78",
+				"src/App.vue:74",
 				"src/admin/Verwaltung.vue:221"
 			]
 		},
@@ -5644,7 +5644,7 @@
 		"Your roles: {rollen}": {
 			"plural": false,
 			"fundstellen": [
-				"src/App.vue:82"
+				"src/App.vue:83"
 			]
 		},
 		"Your session has expired. Please sign in again.": {

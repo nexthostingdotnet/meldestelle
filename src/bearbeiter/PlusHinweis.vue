@@ -6,10 +6,12 @@
 	<p v-if="!hat(funktion)" class="ms-plus">
 		<span class="ms-plus__marke">Plus</span>
 		<span>{{ text }}</span>
+		<PlusTestZeile />
 	</p>
 </template>
 
 <script setup lang="ts">
+import PlusTestZeile from '../lizenz/PlusTestZeile.vue'
 import { usePlus } from '../lizenz/usePlus.ts'
 
 defineProps<{ funktion: string, text: string }>()

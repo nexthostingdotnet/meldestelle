@@ -53,6 +53,7 @@
 			</template>
 		</NcAppNavigation>
 		<NcAppContent>
+			<HinweisKarte />
 			<NcLoadingIcon v-if="laden && !start" :size="40" class="ms-mitte" />
 			<NcEmptyContent v-else-if="fehler" :name="fehler" />
 			<template v-else-if="start">
@@ -113,6 +114,7 @@ import { kanaeleMerken } from './bearbeiter/schluessel.ts'
 import Schluessel from './bearbeiter/Schluessel.vue'
 import { datum, fristText, rolleText, statusText } from './bearbeiter/texte.ts'
 import Vorlagen from './bearbeiter/Vorlagen.vue'
+import HinweisKarte from './lizenz/HinweisKarte.vue'
 
 type Ansicht = { art: 'start' } | { art: 'fall', id: number } | { art: 'erfassen' | 'bericht' | 'loeschung' | 'protokoll' | 'vorlagen' | 'schluessel' }
 
