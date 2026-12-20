@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\Defaults;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -64,6 +65,7 @@ class VerwaltungController extends Controller {
 		private CraDienst $cra,
 		private CraProfil $craProfil,
 		private CraServer $craServer,
+		private Defaults $theming,
 		private ?NachweisDienst $nachweis = null,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -111,6 +113,7 @@ class VerwaltungController extends Controller {
 			'check' => $this->check->ergebnis(),
 			'nachweis' => $this->nachweisStand(),
 			'sprachen' => KanalDienst::SPRACHEN,
+			'instanzname' => $this->theming->getName(),
 			'typen' => KanalDienst::STANDARD_TYPEN,
 		]);
 	}
@@ -136,8 +139,8 @@ class VerwaltungController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/admin/kanal')]
 	#[Gratis]
-	public function kanalAnlegen(string $name, string $profil = 'eu', string $art = 'hinweis'): JSONResponse {
-		$k = $this->kanalDienst->anlegen($name, $profil, $this->uid(), $art);
+	public function kanalAnlegen(string $name, string $profil = 'eu', string $art = 'hinweis', string $organisation = ''): JSONResponse {
+		$k = $this->kanalDienst->anlegen($name, $profil, $this->uid(), $art, $organisation);
 		return new JSONResponse(['id' => $k->id]);
 	}
 

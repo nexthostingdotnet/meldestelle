@@ -21,7 +21,7 @@
 					@click="zeige({ art: 'erfassen' })" />
 				<NcAppNavigationCaption :name="t('meldestelle', 'Cases')" />
 				<NcAppNavigationItem v-for="f in sichtbare"
-					:key="f.id"
+					:key="`${f.id}-${f.status}-${f.ampel?.ampel ?? ''}`"
 					:name="f.nummer"
 					:active="ansicht.art === 'fall' && ansicht.id === f.id"
 					:class="{ 'ms-ungelesen': f.ungelesen }"
@@ -30,13 +30,7 @@
 						<span class="ms-punkt" :class="'ms-punkt--' + (f.ampel?.ampel ?? 'aus')" :title="ampelText(f)" />
 					</template>
 					<template #counter>
-						<span v-if="craNaechste(f)"
-							class="ms-cra-uhr"
-							:class="{ 'ms-cra-uhr--rot': craNaechste(f)!.zustand === 'ueberfaellig' }"
-							:title="t('meldestelle', 'CRA deadline')">
-							{{ craKurz(craNaechste(f)!) }}
-						</span>
-						<span v-else class="ms-leise">{{ statusText(f.status) }}</span>
+						<NavZaehler :fall="f" />
 					</template>
 				</NcAppNavigationItem>
 				<NcAppNavigationItem v-if="start && !sichtbare.length && !laden"
@@ -112,7 +106,8 @@ import Erfassen from './bearbeiter/Erfassen.vue'
 import FallAnsicht from './bearbeiter/FallAnsicht.vue'
 import { kanaeleMerken } from './bearbeiter/schluessel.ts'
 import Schluessel from './bearbeiter/Schluessel.vue'
-import { datum, fristText, rolleText, statusText } from './bearbeiter/texte.ts'
+import { datum, fristText, rolleText } from './bearbeiter/texte.ts'
+import NavZaehler from './bearbeiter/NavZaehler.vue'
 import Vorlagen from './bearbeiter/Vorlagen.vue'
 import HinweisKarte from './lizenz/HinweisKarte.vue'
 
@@ -132,19 +127,6 @@ const offene = computed(() => faelle.value.filter((f) => f.status !== 'abgeschlo
 const darfErfassen = computed(() => start.value?.kanaele.some((x) => x.rollen.some((r) => r.gilt && ['bearbeiter', 'vertretung', 'ausweich'].includes(r.rolle))) ?? false)
 const kanaeleMitRecht = computed(() => start.value?.kanaele.filter((x) => x.rollen.some((r) => r.gilt)) ?? [])
 const brauchtSchluessel = computed(() => start.value !== null && start.value.schluessel === null && start.value.kanaele.some((x) => x.ort === 'bearbeiter' || x.ort_aw === 'bearbeiter'))
-
-/** nächste offene oder überfällige Stufe der CRA-Fristuhr */
-function craNaechste(f: Fall): { bis: number | null, zustand: string } | null {
-	return f.cra_uhr?.stufen.find((s) => s.zustand === 'ueberfaellig' || s.zustand === 'offen') ?? null
-}
-
-function craKurz(s: { bis: number | null, zustand: string }): string {
-	if (s.zustand === 'ueberfaellig' || s.bis === null) {
-		return t('meldestelle', 'overdue')
-	}
-	const std = Math.max(0, Math.floor((s.bis * 1000 - Date.now()) / 3600000))
-	return std < 48 ? t('meldestelle', '{n} h', { n: std }) : t('meldestelle', '{n} d', { n: Math.floor(std / 24) })
-}
 
 function ampelText(f: Fall): string {
 	if (!f.ampel || f.ampel.ampel === 'aus') {
@@ -191,15 +173,6 @@ onMounted(() => { neuLaden() })
 </script>
 
 <style scoped>
-.ms-cra-uhr {
-	font-weight: bold;
-	color: var(--color-warning-text);
-}
-
-.ms-cra-uhr--rot {
-	color: var(--color-error-text);
-}
-
 .ms-filter {
 	margin: 4px 8px;
 }

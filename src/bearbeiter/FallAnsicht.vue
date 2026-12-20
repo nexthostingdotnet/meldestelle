@@ -39,6 +39,12 @@
 
 			<NcNoteCard v-if="meldungText" :type="meldungArt" :text="meldungText" />
 
+			<!-- Ein einziger Plus-Hinweis je Fall (statt eines Testangebots an jeder gesperrten Stelle) -->
+			<PlusHinweis v-if="plusFehlt"
+				id="ms-plus-hinweis"
+				:funktion="plusFehlt"
+				:text="t('meldestelle', 'Plus adds replies to the reporter, deadline reminders, extended deadlines, deletion holds and sharing single cases.')" />
+
 			<section class="ms-fristen" :aria-label="t('meldestelle', 'Deadlines')">
 				<div v-if="fall.ampel && fall.ampel.ampel !== 'aus'" class="ms-ampel" :class="'ms-ampel--' + fall.ampel.ampel">
 					<template v-if="fall.ampel.art">
@@ -49,7 +55,6 @@
 						{{ t('meldestelle', 'All deadlines met') }}
 					</template>
 				</div>
-				<PlusHinweis funktion="fristen" :text="t('meldestelle', 'Deadline traffic light and reminders come with Plus. The dates below are always shown.')" />
 				<dl class="ms-daten">
 					<dt>{{ t('meldestelle', 'Confirm receipt by') }}</dt>
 					<dd>
@@ -220,8 +225,11 @@
 
 			<section v-if="darf('melder')" class="ms-block">
 				<h3>{{ t('meldestelle', 'Reply to the reporter') }}</h3>
-				<PlusHinweis funktion="rueckkanal" :text="t('meldestelle', 'Replies to the reporter through the mailbox come with Plus. Without Plus, give feedback by the means the reporter chose.')" />
-				<template v-if="fall.melder_zugang">
+				<p v-if="!hat('rueckkanal')" class="ms-leise" data-test="antwort-gesperrt">
+					{{ t('meldestelle', 'Replies through the mailbox need Plus. Until then, give feedback by the means the reporter chose.') }}
+					<a href="#ms-plus-hinweis">{{ t('meldestelle', 'How to get Plus') }}</a>
+				</p>
+				<template v-else-if="fall.melder_zugang">
 					<NcTextArea v-model="antwort" :label="t('meldestelle', 'Message to the reporter')" rows="5" />
 					<NcCheckboxRadioSwitch v-model="istRueckmeldung">
 						{{ t('meldestelle', 'This message is the feedback on follow-up actions (counts for the 3-month deadline)') }}
@@ -260,7 +268,6 @@
 
 			<section v-if="darf('bearbeiten')" class="ms-block">
 				<h3>{{ t('meldestelle', 'Deadlines and meeting') }}</h3>
-				<PlusHinweis funktion="fristen" :text="t('meldestelle', 'Extending deadlines and meeting dates come with Plus.')" />
 				<div class="ms-zeile">
 					<NcDateTimePickerNative v-model="verlaengerBis" type="date" :label="t('meldestelle', 'Extend feedback deadline to')" />
 					<NcTextField v-model="verlaengerGrund" :label="t('meldestelle', 'Reason')" />
@@ -273,7 +280,7 @@
 				</p>
 				<div class="ms-zeile">
 					<NcDateTimePickerNative v-model="gespraechWunsch" type="date" :label="t('meldestelle', 'Reporter asked for a meeting on')" />
-					<NcButton :disabled="!gespraechWunsch" @click="gespraech">
+					<NcButton class="ms-umbruch" :disabled="!gespraechWunsch" @click="gespraech">
 						{{ t('meldestelle', 'Set meeting deadline') }}
 					</NcButton>
 				</div>
@@ -281,7 +288,6 @@
 
 			<section v-if="darf('loeschen')" class="ms-block">
 				<h3>{{ t('meldestelle', 'Deletion hold') }}</h3>
-				<PlusHinweis funktion="loeschung" :text="t('meldestelle', 'Deletion deadlines and holds come with Plus.')" />
 				<div class="ms-zeile">
 					<NcDateTimePickerNative v-model="sperreBis" type="date" :label="t('meldestelle', 'Keep until (e.g. ongoing proceedings)')" />
 					<NcTextField v-model="sperreGrund" :label="t('meldestelle', 'Reason')" />
@@ -296,7 +302,6 @@
 
 			<section v-if="darf('teilen')" class="ms-block">
 				<h3>{{ t('meldestelle', 'Access to this case') }}</h3>
-				<PlusHinweis funktion="rollen" :text="t('meldestelle', 'Excluding persons and sharing single cases come with Plus.')" />
 				<ul v-if="fall.ausschluesse.length" class="ms-liste">
 					<li v-for="a in fall.ausschluesse" :key="a.user_id">
 						{{ a.grund_art === 'selbst' ? t('meldestelle', '{name} – excluded themselves', { name: name(a.user_id) }) : t('meldestelle', '{name} – excluded by others', { name: name(a.user_id) }) }}
@@ -375,6 +380,8 @@ import { rueckfrage } from './rueckfrage.ts'
 const props = defineProps<{ id: number, kanaele: Kanal[], heute: string }>()
 const emit = defineEmits<{ geaendert: [], geloescht: [] }>()
 const { hat } = usePlus()
+/** erste gesperrte Plus-Funktion dieses Falls (null: alles freigeschaltet) */
+const plusFehlt = computed(() => ['rueckkanal', 'fristen', 'loeschung', 'rollen'].find((f) => !hat(f)) ?? null)
 
 interface Zeile extends Eintrag { text: string | null, meldung: Meldung | null }
 interface AnhangOffen { id: number, eintrag_id: number | null, schl_art: 'fall' | 'dialog', groesse: number, name: string, typ: string, status: string }
@@ -845,6 +852,14 @@ watch(() => props.id, () => {
 	gap: 8px;
 	align-items: flex-end;
 	margin: 8px 0;
+}
+
+.ms-leise a {
+	text-decoration: underline;
+}
+
+.ms-umbruch :deep(.button-vue__text) {
+	white-space: normal;
 }
 
 .ms-zeile > * {

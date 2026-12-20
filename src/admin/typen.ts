@@ -50,6 +50,8 @@ export interface AdminStand {
 	check: { punkt: string, stufe: string, wert?: string, bestaetigt?: number | null }[]
 	nachweis: { tage: { tag: string, anzahl: number, verankert: boolean }[], anker: boolean, fehler: string | null }
 	sprachen: string[]
+	/** Name dieser Nextcloud-Instanz (Rückfall für die öffentliche Organisation) */
+	instanzname: string
 	typen: string[]
 }
 

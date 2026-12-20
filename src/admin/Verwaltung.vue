@@ -75,13 +75,22 @@
 				</div>
 
 				<h3>{{ t('meldestelle', 'New channel') }}</h3>
-				<div class="ms-zeile">
+				<div class="ms-neukanal">
 					<NcSelect v-model="neuArt"
 						:options="artOptionen"
 						:input-label="t('meldestelle', 'Type of channel')"
 						:clearable="false"
 						label="label" />
-					<NcTextField v-model="neuName" :label="t('meldestelle', 'Name (e.g. company name)')" />
+					<NcTextField v-model="neuName"
+						:label="t('meldestelle', 'Channel name (internal)')"
+						:helper-text="t('meldestelle', 'Only your team sees this name.')" />
+					<NcTextField v-if="neuArt.id === 'hinweis'"
+						v-model="neuOrganisation"
+						data-test="neu-organisation"
+						:label="t('meldestelle', 'Organisation (shown to reporters)')"
+						:placeholder="stand.instanzname"
+						:helper-text="t('meldestelle', 'This name stands on the public reporting page.')"
+						@update:model-value="organisationGeaendert = true" />
 					<NcSelect v-if="neuArt.id === 'hinweis'"
 						v-model="neuProfil"
 						:options="profilOptionen"
@@ -92,6 +101,14 @@
 						{{ t('meldestelle', 'Create channel') }}
 					</NcButton>
 				</div>
+				<NcNoteCard v-if="neuArt.id === 'hinweis'" type="info" data-test="neu-vorschau">
+					<template v-if="neuOrganisation.trim() !== ''">
+						{{ t('meldestelle', 'Reporters will read: “…serious misconduct in {organisation}”.', { organisation: neuOrganisation.trim() }) }}
+					</template>
+					<template v-else>
+						{{ t('meldestelle', 'No organisation entered. The public page then names this Nextcloud instance: “…serious misconduct in {organisation}”. Enter your organisation above to change that.', { organisation: stand.instanzname }) }}
+					</template>
+				</NcNoteCard>
 				<p v-if="neuArt.id === 'cra'" class="ms-leise">
 					{{ t('meldestelle', 'A vulnerability channel receives reports about security vulnerabilities in your products (Cyber Resilience Act). It is separate from whistleblowing reports: own address, own persons in charge, own keys.') }}
 				</p>
@@ -204,10 +221,10 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import KanalCra from './KanalCra.vue'
 import KanalEinstellungen from './KanalEinstellungen.vue'
-import { beiPlusWechsel } from './plusWechsel.ts'
+import { beiPlusWechsel } from '../lizenz/plusWechsel.ts'
 import { profilName as profilAnzeigeName } from './profilTexte.ts'
 import { fehlerText, holen, senden } from '../bearbeiter/api.ts'
 import PlusHinweis from '../bearbeiter/PlusHinweis.vue'
@@ -216,6 +233,8 @@ import type { AdminStand } from './typen.ts'
 
 const stand = ref<AdminStand | null>(null)
 const neuName = ref('')
+const neuOrganisation = ref('')
+const organisationGeaendert = ref(false)
 const neuProfil = ref<{ id: string, label: string } | null>(null)
 const artOptionen = [
 	{ id: 'hinweis', label: t('meldestelle', 'Whistleblowing') },
@@ -342,12 +361,21 @@ function nutzerSuchen(suche: string) {
 	}, 250)
 }
 
+// Solange niemand das Feld anfasst, folgt die öffentliche Organisation dem Kanalnamen (der Admin sieht es in der Vorschau)
+watch(neuName, (v) => {
+	if (!organisationGeaendert.value) {
+		neuOrganisation.value = v
+	}
+})
+
 function kanalAnlegen() {
 	aktion(async () => {
 		await senden('post', '/api/admin/kanal', neuArt.value.id === 'cra'
 			? { name: neuName.value.trim(), art: 'cra' }
-			: { name: neuName.value.trim(), profil: neuProfil.value?.id ?? 'eu', art: 'hinweis' })
+			: { name: neuName.value.trim(), profil: neuProfil.value?.id ?? 'eu', art: 'hinweis', organisation: neuOrganisation.value.trim() })
+		organisationGeaendert.value = false
 		neuName.value = ''
+		neuOrganisation.value = ''
 	}, t('meldestelle', 'Channel created'))
 }
 
@@ -411,6 +439,19 @@ beiPlusWechsel(() => { laden() })
 	gap: 8px;
 	align-items: flex-end;
 	margin: 8px 0;
+}
+
+.ms-neukanal {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: 520px;
+	margin: 8px 0;
+}
+
+.ms-neukanal > :not(button) {
+	width: 100%;
 }
 
 .ms-zeile > * {

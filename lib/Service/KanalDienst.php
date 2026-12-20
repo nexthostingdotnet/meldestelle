@@ -124,7 +124,7 @@ class KanalDienst {
 	 * Neuer Kanal. Art „cra“ (Sicherheitslücken): eigenes Fristprofil „cra“, zählt nicht gegen die Plätze der
 	 * Hinweisgeber-Stufe; ohne Plus-Baustein „cra“ ist ein aktiver CRA-Kanal möglich.
 	 */
-	public function anlegen(string $name, string $profil, string $userId, string $art = Kanal::ART_HINWEIS): Kanal {
+	public function anlegen(string $name, string $profil, string $userId, string $art = Kanal::ART_HINWEIS, string $organisation = ''): Kanal {
 		$name = trim($name);
 		if ($name === '' || mb_strlen($name) > 200) {
 			throw Fehler::ungueltig('name');
@@ -159,6 +159,13 @@ class KanalDienst {
 		$k->skServer = $this->crypto->encrypt(Krypto::b64($paar['sk']));
 		$k->gen = 1;
 		$k->einstellungen = $art === Kanal::ART_CRA ? self::craEinstellungen() + self::standardEinstellungen() : self::standardEinstellungen();
+		$organisation = trim($organisation);
+		if ($art !== Kanal::ART_CRA && $organisation !== '') {
+			if (mb_strlen($organisation) > 200) {
+				throw Fehler::ungueltig('organisation');
+			}
+			$k->einstellungen['organisation'] = $organisation;
+		}
 		if ($this->profile->werte($k)['anonym_pflicht']) {
 			$k->einstellungen['anonym'] = true;
 		}

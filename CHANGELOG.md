@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1 – 2026-12-20
+
+- Cases: after "Status saved" the side navigation now shows the new status at once, like the case header.
+- New channel: the internal channel name and the organisation shown to reporters are two separate fields. A preview shows the exact public wording before saving, and says so when the page falls back to the name of the Nextcloud instance.
+- Administration: the reporting channels now come first, the Plus status is a short line at the top with a link to the Plus section below.
+- Cases without Plus: the reply area is reduced to a short note, no more typing a message that cannot be sent. There is one single Plus hint per case instead of one at every locked place. The internal note stays available.
+- The meeting deadline button now fits on narrow screens.
+
 ## 0.12.0 – 2026-12-19
 
 - Start page (administrators only): after a few days of real use the app may show one quiet card offering the free 30-day trial of Plus, and later one asking for an honest rating in the Nextcloud App Store. At most one card per page view, each with "Later" and "Don't show again". No notification, no pop-up. They can be switched off on the Plus page ("Hints in this app (trial, rating)").

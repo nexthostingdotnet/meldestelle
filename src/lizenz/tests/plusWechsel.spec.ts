@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// Lizenzpaket 1.5.0 – erzeugt aus pakete/lizenz/ui/tests/plusWechsel.spec.ts, nicht hier ändern (node ops/lizenz-kopieren.mjs)
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { plusAktualisieren, plusZuruecksetzen } from '../../lizenz/usePlus.ts'
-import { standFuer } from '../../lizenz/tests/plusStand.ts'
 import { beiPlusWechsel } from '../plusWechsel.ts'
+import { plusAktualisieren, plusZuruecksetzen } from '../usePlus.ts'
+import { standFuer } from './plusStand.ts'
 
 vi.mock('@nextcloud/initial-state', () => ({
 	loadState: (_app: string, _key: string, vorgabe: unknown) => vorgabe,
@@ -14,7 +15,7 @@ afterEach(() => {
 	plusZuruecksetzen()
 })
 
-describe('Verwaltung lädt nach einem Planwechsel neu (Kanalzähler „0 von 1“ → „0 von 3“)', () => {
+describe('beiPlusWechsel: die Verwaltung lädt nach einem Planwechsel neu', () => {
 	it('Test starten löst genau ein Neuladen aus', async () => {
 		const neu = vi.fn()
 		beiPlusWechsel(neu)
