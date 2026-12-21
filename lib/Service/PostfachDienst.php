@@ -21,7 +21,9 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * Code, Vergleich mit hash_equals.
  * Keine Sperre je Fall mehr (Prüfung 6 Nr. 128): Bei 120 Bit schützte sie nichts, aber wer die Fallnummer kannte
  * (Bearbeiter, Vertretung, Betroffene), sperrte mit 10 falschen Codes je Viertelstunde den Hinweisgeber aus.
- * Greift die Kanaldrossel, erfahren es die Admins (höchstens einmal je Kanal und Tag).
+ * Aus demselben Grund sperrt die Kanaldrossel niemanden mit richtigem Code aus: Mit 300 falschen Codes je Stunde ließen
+ * sich sonst alle Postfächer eines Kanals dauerhaft blockieren. Greift sie, erfahren es die Admins (höchstens einmal je
+ * Kanal und Tag) und falsche Eingaben bekommen die Antwort „drossel“.
  * Sitzung: zufällige Marke (nur ihr Hash gespeichert), 15 Minuten, an genau einen Fall gebunden; der private
  * Melder-Schlüssel liegt nur mit einem aus der Marke abgeleiteten Schlüssel verschlossen in der Sitzung.
  * Die ursprüngliche Meldung wird im Postfach nie wieder angezeigt.
@@ -60,10 +62,6 @@ class PostfachDienst {
 	 * @return array{ok: bool, marke?: string, grund?: string} grund: falsch | drossel
 	 */
 	public function anmelden(Kanal $k, string $nummerEingabe, #[\SensitiveParameter] string $code): array {
-		if ($this->drossel->erreicht('postfach_fehl', $k->id, self::FEHL_JE_STUNDE_KANAL)) {
-			$this->drosselMelden($k);
-			return ['ok' => false, 'grund' => 'drossel'];
-		}
 		$nummer = Krypto::nummerNormalisieren($nummerEingabe);
 		$fall = $nummer !== '' ? $this->faelle->findeNummer($nummer) : null;
 		if ($fall !== null && $fall->kanalId !== $k->id) {
@@ -79,6 +77,7 @@ class PostfachDienst {
 			sodium_memzero($abgeleitet['sk']);
 			if ($this->drossel->zaehlen('postfach_fehl', $k->id, self::FEHL_JE_STUNDE_KANAL)) {
 				$this->drosselMelden($k);
+				return ['ok' => false, 'grund' => 'drossel'];
 			}
 			return ['ok' => false, 'grund' => 'falsch'];
 		}
@@ -171,8 +170,9 @@ class PostfachDienst {
 	 * verschlüsselt (den Fallschlüssel hat der Server bei Ende-zu-Ende nicht).
 	 *
 	 * @param list<array{tmp: string, groesse: int}> $dateien
+	 * @return int Zahl der Anhänge, aus denen versteckte Daten nicht entfernt werden konnten (z. B. PDF)
 	 */
-	public function antworten(Kanal $k, Fall $f, string $sk, string $text, array $dateien, bool $bestaetigung = false): void {
+	public function antworten(Kanal $k, Fall $f, string $sk, string $text, array $dateien, bool $bestaetigung = false): int {
 		$this->plus->pruefe('rueckkanal');
 		$text = trim($text);
 		if (($text === '' && $dateien === []) || mb_strlen($text) > MeldungDienst::MAX_TEXT) {
@@ -206,32 +206,26 @@ class PostfachDienst {
 		$jetzt = $this->zeit->getTime();
 		$heute = Tage::ausZeit($jetzt);
 		$stunde = $jetzt - ($jetzt % 3600);
-		$typen = $k->einstellungListe('typen');
-		$eintrag = $this->faelle->eintragAnlegen($f->id, $bestaetigung ? 'bestaetigung' : 'von_melder', null, 'dialog', $f->gen, Krypto::jsonVerschluesseln(['v' => 1, 'text' => $text], $dialog), $heute, $stunde);
-		$nr = count($this->faelle->anhaenge($f->id));
-		// eine Datei nach der anderen: lesen, vernichten, bereinigen, verschlüsselt streamen (Klartext nur einmal im Speicher)
-		foreach ($dateien as $d) {
-			$roh = is_file($d['tmp']) && filesize($d['tmp']) <= $max ? file_get_contents($d['tmp']) : false;
-			MeldungDienst::tmpVernichten($d['tmp']);
-			if ($roh === false) {
-				continue;
+		// Nachricht und Anhänge gehören zusammen: Scheitert ein Anhang (Dateityp, Speicher), bleibt nichts Halbes stehen
+		// und die meldende Person erfährt es. Vorher fiel ein nicht erlaubter Anhang still weg, trotz „gesendet“.
+		$geschrieben = [];
+		try {
+			/** @var int $nichtBereinigt */
+			$nichtBereinigt = $this->faelle->transaktion(function () use ($k, $f, $bestaetigung, $text, $dialog, $heute, $stunde, $dateien, $max, &$geschrieben): int {
+				$eintrag = $this->faelle->eintragAnlegen($f->id, $bestaetigung ? 'bestaetigung' : 'von_melder', null, 'dialog', $f->gen, Krypto::jsonVerschluesseln(['v' => 1, 'text' => $text], $dialog), $heute, $stunde);
+				return $this->anhaengeSpeichern($k, $f, $eintrag, $dateien, $dialog, $max, $geschrieben);
+			});
+		} catch (\Throwable $t) {
+			// Datenbank ist zurückgerollt; schon geschriebene Dateien ebenfalls entfernen
+			foreach ($geschrieben as $id) {
+				$this->speicher->loeschen($k->id, $f->id, $id);
 			}
-			if (!in_array(Bereinigung::typ($roh), $typen, true) && !in_array('andere', $typen, true)) {
-				sodium_memzero($roh);
-				continue;
-			}
-			$b = $this->bereinigung->bereinigen($roh);
-			sodium_memzero($roh);
-			$nr++;
-			$c = MeldungDienst::dateiStrom($b['daten'], $dialog);
-			try {
-				$id = $this->faelle->anhangAnlegen($f->id, $eintrag, 'dialog', $f->gen, strlen($b['daten']), Krypto::jsonVerschluesseln(['v' => 1, 'name' => 'Anhang-' . $nr . '.' . $b['endung'], 'typ' => $b['typ'], 'status' => $b['status']], $dialog));
-				$this->faelle->anhangPfad($id, $this->speicher->schreiben($k->id, $f->id, $id, $c));
-			} finally {
-				fclose($c);
-			}
+			throw $t;
+		} finally {
+			sodium_memzero($dialog);
 		}
-		sodium_memzero($dialog);
+		// frisch laden: Große Anhänge dauern, in der Zeit kann die Stelle den Fall geändert haben
+		$f = $this->faelle->finde($f->id) ?? $f;
 		$f->ungelesen = true;
 		// Nachricht des Melders ist eine Verarbeitung: Löschdatum ggf. nachziehen (AT § 8 Abs. 11 HSchG)
 		$this->loeschen->verarbeitet($f, $k, $heute);
@@ -242,6 +236,47 @@ class PostfachDienst {
 		}
 		$this->faelle->speichern($f);
 		$this->benachrichtigung->nachrichtVomMelder($k, $f);
+		return $nichtBereinigt;
+	}
+
+	/**
+	 * Anhänge einer Antwort: eine Datei nach der anderen lesen, vernichten, bereinigen und verschlüsselt streamen
+	 * (Klartext nur einmal im Speicher).
+	 *
+	 * @param list<array{tmp: string, groesse: int}> $dateien
+	 * @param list<int> $geschrieben IDs der schon gespeicherten Anhänge (für das Aufräumen nach einem Fehler)
+	 * @return int Zahl der nicht bereinigten Anhänge
+	 */
+	private function anhaengeSpeichern(Kanal $k, Fall $f, int $eintrag, array $dateien, string $dialog, int $max, array &$geschrieben): int {
+		$typen = $k->einstellungListe('typen');
+		$nr = count($this->faelle->anhaenge($f->id));
+		$nichtBereinigt = 0;
+		foreach ($dateien as $d) {
+			$roh = is_file($d['tmp']) && filesize($d['tmp']) <= $max ? file_get_contents($d['tmp']) : false;
+			MeldungDienst::tmpVernichten($d['tmp']);
+			if ($roh === false) {
+				throw Fehler::ungueltig('anhang');
+			}
+			if (!in_array(Bereinigung::typ($roh), $typen, true) && !in_array('andere', $typen, true)) {
+				sodium_memzero($roh);
+				throw Fehler::ungueltig('anhang_typ');
+			}
+			$b = $this->bereinigung->bereinigen($roh);
+			sodium_memzero($roh);
+			if ($b['status'] === Bereinigung::NICHT) {
+				$nichtBereinigt++;
+			}
+			$nr++;
+			$c = MeldungDienst::dateiStrom($b['daten'], $dialog);
+			try {
+				$id = $this->faelle->anhangAnlegen($f->id, $eintrag, 'dialog', $f->gen, strlen($b['daten']), Krypto::jsonVerschluesseln(['v' => 1, 'name' => 'Anhang-' . $nr . '.' . $b['endung'], 'typ' => $b['typ'], 'status' => $b['status']], $dialog));
+				$geschrieben[] = $id;
+				$this->faelle->anhangPfad($id, $this->speicher->schreiben($k->id, $f->id, $id, $c));
+			} finally {
+				AnhangSpeicher::schliessen($c);
+			}
+		}
+		return $nichtBereinigt;
 	}
 
 	/**

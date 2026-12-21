@@ -10,10 +10,12 @@ namespace OCA\Meldestelle\Service;
 /**
  * Entfernt versteckte Metadaten aus Anhängen (Byte-Ebene, das Bild selbst bleibt unverändert). Gleiche Regeln wie
  * src/bereinigung/bereinigung.ts (PLAN-A 5.5):
- *  JPEG: APP1 (EXIF/XMP), APP13 (IPTC), COM und alle APPn außer APP0/APP14 entfernen; Ausrichtung als minimales EXIF neu.
- *  PNG:  tEXt, iTXt, zTXt, eXIf, tIME entfernen.        WebP: EXIF, XMP  entfernen, VP8X-Flags anpassen.
- *  DOCX/XLSX/PPTX: docProps/core.xml, app.xml, custom.xml leeren; Autoren in Kommentaren/Änderungen → „Author“.
- *  ODT/ODS/ODP: meta.xml leeren.   PDF: ohne Werkzeug nicht bereinigbar (Status „nicht bereinigt“).
+ *  JPEG: APP1 (EXIF/XMP), APP13 (IPTC), COM und alle APPn außer APP0/APP14 entfernen; Ausrichtung als minimales EXIF neu;
+ *        alles nach dem Bildende abschneiden.
+ *  PNG, WebP: nur bekannte Bild-Chunks behalten.
+ *  DOCX/XLSX/PPTX: docProps/core.xml, app.xml, custom.xml leeren.   ODT/ODS/ODP: meta.xml leeren.
+ *  Office allgemein: eingebettete Fotos bereinigen; Namen, Konten, Speicherort und Druckername ersetzen; feste ZIP-Zeiten.
+ *  PDF: ohne Werkzeug nicht bereinigbar (Status „nicht bereinigt“).
  * Status: bereinigt | teilweise | nicht_bereinigt | nicht_noetig.
  *
  * @psalm-api
@@ -25,6 +27,8 @@ class Bereinigung {
 	public const UNNOETIG = 'nicht_noetig';
 	/** Größter XML-Teil eines Office-ZIPs, der zum Bereinigen entpackt wird (Schutz vor ZIP-Bomben). */
 	public const ZIP_TEIL_MAX = 16777216;
+	/** Zeitangabe aller Einträge bereinigter Office-Dateien (1.1.1980 12:00 UTC) */
+	private const ZIP_ZEIT = 315576000;
 
 	/** @return array{daten: string, status: string, typ: string, endung: string} */
 	public function bereinigen(string $daten): array {
@@ -71,6 +75,10 @@ class Bereinigung {
 		return 'unbekannt';
 	}
 
+	/**
+	 * Nach dem Bildende (EOI) wird abgeschnitten: Handys hängen dort weitere Bilder mit eigenem EXIF (MPF: Vorschau,
+	 * HDR-Karte) oder Aufnahmedaten an. Bildprofile (ICC) fallen wie in allen Formaten weg, sie nennen oft das Gerät.
+	 */
 	public function jpeg(string $d): string {
 		$teile = [];
 		$nachApp0 = 0; // Index in $teile, vor dem das neue minimale EXIF steht
@@ -93,11 +101,17 @@ class Bereinigung {
 				continue;
 			}
 			$laenge = (ord($d[$p + 2]) << 8) | ord($d[$p + 3]);
-			if ($marker === 0xDA) {
-				// Start of Scan: Rest (Bilddaten) unverändert übernehmen
-				$teile[] = substr($d, $p);
-				$scan = true;
+			if ($marker === 0xD9) {
+				// Bildende: alles danach fällt weg (siehe oben)
 				break;
+			}
+			if ($marker === 0xDA) {
+				// Start of Scan: Kopf und Bilddaten bis zum nächsten echten Marker (nicht 0x00, RST0–7, Füllbyte)
+				$ende = preg_match('/\xFF[^\x00\xD0-\xD7\xFF]/', $d, $treffer, PREG_OFFSET_CAPTURE, min($n, $p + 2 + $laenge)) === 1 ? $treffer[0][1] : $n;
+				$teile[] = substr($d, $p, $ende - $p);
+				$scan = true;
+				$p = $ende;
+				continue;
 			}
 			$segment = substr($d, $p, 2 + $laenge);
 			$weg = ($marker >= 0xE1 && $marker <= 0xEF && $marker !== 0xEE) || $marker === 0xFE;
@@ -119,7 +133,7 @@ class Bereinigung {
 		if ($ausrichtung !== null && $ausrichtung > 1) {
 			array_splice($teile, $nachApp0, 0, [self::minimalesExif($ausrichtung)]);
 		}
-		return "\xFF\xD8" . implode('', $teile);
+		return "\xFF\xD8" . implode('', $teile) . "\xFF\xD9";
 	}
 
 	private static function exifAusrichtung(string $s): ?int {
@@ -169,7 +183,8 @@ class Bereinigung {
 			$l = unpack('N', substr($d, $p, 4));
 			$typ = substr($d, $p + 4, 4);
 			$chunk = substr($d, $p, 12 + $l[1]);
-			if (!in_array($typ, ['tEXt', 'iTXt', 'zTXt', 'eXIf', 'tIME'], true)) {
+			// nur Bild-Chunks behalten (wie im Browser): Text, Zeit, EXIF, Bildprofil und Unbekanntes fallen weg
+			if (in_array($typ, ['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'cICP', 'sBIT', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT'], true)) {
 				$aus .= $chunk;
 			}
 			$p += 12 + $l[1];
@@ -194,7 +209,7 @@ class Bereinigung {
 			if ($typ === 'VP8X') {
 				$vp8x = strlen($chunks);
 			}
-			if ($typ !== 'EXIF' && $typ !== 'XMP ') {
+			if (in_array($typ, ['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF'], true)) {
 				$chunks .= $chunk;
 			}
 			$p += $gesamt;
@@ -204,11 +219,52 @@ class Bereinigung {
 			throw new \RuntimeException('webp');
 		}
 		if ($vp8x !== null) {
-			// Flags: EXIF (0x08) und XMP (0x04) löschen
-			$flags = ord($chunks[$vp8x + 8]) & ~0x0C;
+			// Flags: ICC (0x20), EXIF (0x08) und XMP (0x04) löschen
+			$flags = ord($chunks[$vp8x + 8]) & ~0x2C;
 			$chunks[$vp8x + 8] = chr($flags);
 		}
 		return 'RIFF' . pack('V', 4 + strlen($chunks)) . 'WEBP' . $chunks;
+	}
+
+	/**
+	 * Ein Teil eines Office-Dokuments (OOXML oder ODF) ohne Personendaten, null = unverändert. Eingebettete Fotos
+	 * verlieren ihr EXIF (Word behält es, samt Standort), Namen und Konten in Kommentaren, Änderungen und Personenlisten
+	 * werden ersetzt, dazu der Speicherort (oft mit dem Benutzernamen) und der Druckername. Gleiche Regeln im Browser.
+	 */
+	private function bueroTeil(string $name, string $d): ?string {
+		$art = self::typ($d);
+		if (in_array($art, ['jpeg', 'png', 'webp'], true)) {
+			try {
+				return match ($art) {
+					'jpeg' => $this->jpeg($d),
+					'png' => $this->png($d),
+					'webp' => $this->webp($d),
+				};
+			} catch (\Throwable) {
+				return null;
+			}
+		}
+		if (preg_match('#^(word|xl|ppt)/.*\.(xml|rels)$|^(content|styles|settings)\.xml$#', $name) !== 1) {
+			return null;
+		}
+		$ersetzen = [
+			'/\b(w:author|author|w:initials|initials)="[^"]*"/' => '$1="Author"',
+			'/\buserId="[^"]*"/' => 'userId="Author"',
+			'/\bproviderId="[^"]*"/' => 'providerId="None"',
+			'#<author>[^<]*</author>#' => '<author>Author</author>',
+			'#<(dc:creator|meta:creator-initials|loext:sender-initials)>[^<]*</\1>#' => '<$1>Author</$1>',
+			'/(<x15ac:absPath\b[^>]*\burl=")[^"]*/' => '$1',
+			'/(<config:config-item\b[^>]*config:name="(?:PrinterName|PrinterSetup)"[^>]*>)[^<]*/' => '$1',
+		];
+		if (preg_match('#^(xl/persons/|ppt/commentAuthors\.xml$|ppt/authors\.xml$)#', $name) === 1) {
+			$ersetzen['/\b(displayName|name)="[^"]*"/'] = '$1="Author"';
+		}
+		$neu = preg_replace(array_keys($ersetzen), array_values($ersetzen), $d);
+		if (is_string($neu) && str_ends_with($name, '.rels')) {
+			// Pfad der Dokumentvorlage, z. B. file:///C:/Users/<name>/…
+			$neu = preg_replace_callback('#<Relationship\b[^>]*/attachedTemplate"[^>]*>#', static fn (array $m): string => (string)preg_replace('/\bTarget="[^"]*"/', 'Target="Normal.dotm"', $m[0]), $neu);
+		}
+		return is_string($neu) && $neu !== $d ? $neu : null;
 	}
 
 	/** @return array{daten: string, status: string, typ: string, endung: string} */
@@ -228,7 +284,8 @@ class Bereinigung {
 			}
 			$endung = 'zip';
 			$typ = 'application/zip';
-			$status = self::BEREINIGT;
+			// ehrlich „teilweise“ wie im Browser: Office-Dateien kennen zu viele Stellen für Personendaten
+			$status = self::TEILWEISE;
 			if ($art === 'odf') {
 				$mime = (string)$zip->getFromName('mimetype', 200);
 				[$typ, $endung] = match (true) {
@@ -255,26 +312,24 @@ class Bereinigung {
 						$zip->addFromString($name, $inhalt);
 					}
 				}
-				// Autoren in Kommentaren und Änderungsverfolgung (best effort)
-				for ($i = 0; $i < $zip->numFiles; $i++) {
-					$name = (string)$zip->getNameIndex($i);
-					if (preg_match('#^(word|xl|ppt)/.*\.xml$#', $name) !== 1) {
-						continue;
-					}
-					// ZIP-Bombe: entpackte Größe vorher prüfen, zu große Teile nicht entpacken (dann nur teilweise bereinigt)
-					$st = $zip->statIndex($i);
-					if ($st === false || $st['size'] > self::ZIP_TEIL_MAX) {
-						$status = self::TEILWEISE;
-						continue;
-					}
-					$x = $zip->getFromIndex($i);
-					if (!is_string($x) || !str_contains($x, 'author') && !str_contains($x, 'initials')) {
-						continue;
-					}
-					$neu = preg_replace(['/\b(w:author|author|w:initials|initials)="[^"]*"/', '#<author>[^<]*</author>#'], ['$1="Author"', '<author>Author</author>'], $x);
-					if (is_string($neu) && $neu !== $x) {
-						$zip->addFromString($name, $neu);
-					}
+			}
+			for ($i = 0; $i < $zip->numFiles; $i++) {
+				$name = (string)$zip->getNameIndex($i);
+				// feste Zeit: Das ZIP hielte sonst fest, wann das Dokument gespeichert oder gemeldet wurde
+				$zip->setMtimeIndex($i, self::ZIP_ZEIT);
+				if (preg_match('#\.(xml|rels|jpe?g|png|webp)$#i', $name) !== 1) {
+					continue;
+				}
+				// ZIP-Bombe: entpackte Größe vorher prüfen, zu große Teile nicht entpacken
+				$st = $zip->statIndex($i);
+				if ($st === false || $st['size'] > self::ZIP_TEIL_MAX) {
+					continue;
+				}
+				$x = $zip->getFromIndex($i);
+				$neu = is_string($x) ? $this->bueroTeil($name, $x) : null;
+				if ($neu !== null) {
+					$zip->addFromString($name, $neu);
+					$zip->setMtimeName($name, self::ZIP_ZEIT);
 				}
 			}
 			$zip->close();

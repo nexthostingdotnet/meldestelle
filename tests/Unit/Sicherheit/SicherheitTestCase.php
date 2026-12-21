@@ -113,12 +113,21 @@ abstract class SicherheitTestCase extends TestCase {
 		return $f;
 	}
 
+	/** @var list<string> Nutzer ohne (aktives) Konto */
+	protected array $ohneKonto = [];
+	/** @var list<int> Zeitpunkte der Benachrichtigungen */
+	protected array $glockenZeiten = [];
+
 	/** Benachrichtigungen mitschreiben (Empfänger und Betreff). */
 	protected function glocke(): void {
 		$n = $this->createMock(INotification::class);
-		foreach (['setApp', 'setDateTime', 'setObject'] as $m) {
+		foreach (['setApp', 'setObject'] as $m) {
 			$n->method($m)->willReturnSelf();
 		}
+		$n->method('setDateTime')->willReturnCallback(function (\DateTime $z) use ($n): INotification {
+			$this->glockenZeiten[] = $z->getTimestamp();
+			return $n;
+		});
 		$n->method('setSubject')->willReturnCallback(function (string $s) use ($n): INotification {
 			$this->betreffe[] = $s;
 			return $n;
@@ -138,6 +147,11 @@ abstract class SicherheitTestCase extends TestCase {
 		$gm = $this->createMock(IGroupManager::class);
 		$gm->method('get')->willReturn($gruppe);
 		$this->teile[IGroupManager::class] = $gm;
+		$konto = $this->createMock(IUser::class);
+		$konto->method('isEnabled')->willReturn(true);
+		$nutzer = $this->createMock(\OCP\IUserManager::class);
+		$nutzer->method('get')->willReturnCallback(fn (string $u): ?IUser => in_array($u, $this->ohneKonto, true) ? null : $konto);
+		$this->teile[\OCP\IUserManager::class] = $nutzer;
 	}
 
 	protected function appWerte(): void {
@@ -158,6 +172,7 @@ abstract class SicherheitTestCase extends TestCase {
 		$kanaele = $this->createMock(KanalRepo::class);
 		$kanaele->method('finde')->willReturn($k);
 		$kanaele->method('rollenVonKanal')->willReturn($rollen);
+		$kanaele->method('genGesperrt')->willReturnCallback(fn (int $id, string $zweck): int => $k->genFuer($zweck));
 		$this->teile[KanalRepo::class] = $kanaele;
 		return $kanaele;
 	}

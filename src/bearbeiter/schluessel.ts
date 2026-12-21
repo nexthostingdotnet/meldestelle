@@ -370,6 +370,25 @@ export async function ausweichEinrichten(kanalId: number): Promise<{ a: string, 
 	return teile
 }
 
+/**
+ * Fall-Hüllen beim Schlüsselwechsel: mit dem alten Kanalschlüssel öffnen, für den neuen versiegeln. Lässt sich eine
+ * Hülle nicht öffnen, bleibt sie, wie sie ist – lesbar war sie auch vorher nicht. Sonst verhinderte eine einzige
+ * kaputte Hülle jeden Wechsel, und die kann jeder ohne Konto über die Meldeseite einreichen (der Server sieht nur die
+ * Länge). Dass `alt` der richtige Schlüssel ist, hat kanalSk() vorher am öffentlichen Schlüssel geprüft.
+ */
+export async function huellenUmversiegeln(huellen: { id: number, huelle: string }[], alt: Uint8Array, neuPk: Uint8Array): Promise<Record<string, string>> {
+	const s = await k.sodium()
+	const aus: Record<string, string> = {}
+	for (const h of huellen) {
+		try {
+			aus[String(h.id)] = k.versiegeln(s, k.oeffnen(s, h.huelle, alt), neuPk)
+		} catch {
+			aus[String(h.id)] = h.huelle
+		}
+	}
+	return aus
+}
+
 /** Fall- oder Dialogschlüssel eines Falls öffnen. */
 export async function fallSchluessel(f: Fall, art: 'fall' | 'dialog'): Promise<Uint8Array> {
 	const s = await k.sodium()

@@ -26,6 +26,23 @@ class KanalRepo {
 		return $z === null ? null : Kanal::ausZeile($z);
 	}
 
+	/**
+	 * Schlüssel-Generation lesen und die Kanalzeile bis zum Ende der Transaktion sperren. Neue Fälle und der
+	 * Schlüsselwechsel laufen so nacheinander: Sonst entstünde während eines Wechsels ein Fall, dessen Hülle noch für
+	 * den alten Schlüssel versiegelt ist – den könnte danach niemand mehr öffnen. Nur innerhalb einer Transaktion.
+	 * Gesperrt wird mit einem UPDATE ohne Wirkung statt SELECT … FOR UPDATE: Das kennt SQLite nicht.
+	 */
+	public function genGesperrt(int $id, string $zweck): ?int {
+		$spalte = $zweck === 'ausweich' ? 'gen_aw' : 'gen';
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('ms_kanal')->set($spalte, $spalte)->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($spalte)->from('ms_kanal')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$z = Zeile::eine($qb->executeQuery());
+		return $z === null ? null : Zeile::int($z, $spalte);
+	}
+
 	public function findeToken(string $token): ?Kanal {
 		if (!preg_match('/^[A-Za-z0-9]{16,32}$/', $token)) {
 			return null;

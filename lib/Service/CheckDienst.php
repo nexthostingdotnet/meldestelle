@@ -76,7 +76,10 @@ class CheckDienst {
 		$b = $this->bestaetigungen();
 		$aus = [];
 		$loglevel = $this->config->getSystemValueInt('loglevel', 2);
-		$aus[] = ['punkt' => 'loglevel', 'stufe' => $loglevel <= 1 ? 'warnung' : 'ok', 'wert' => (string)$loglevel];
+		// debug => true: Nextcloud schreibt dann auch bei Stufe 2 Anfragen mit vielen Datenbankabfragen ins Log – samt
+		// IP-Adresse und Adresse der Meldeseite (Meldungen mit Anhang kommen auf rund 300 Abfragen)
+		$debug = $this->config->getSystemValueBool('debug', false);
+		$aus[] = ['punkt' => 'loglevel', 'stufe' => $loglevel <= 1 || $debug ? 'warnung' : 'ok', 'wert' => $loglevel . ($debug ? ', debug' : '')];
 		/** @var mixed $bedingung */
 		$bedingung = $this->config->getSystemValue('log.condition', []);
 		$aus[] = ['punkt' => 'log_condition', 'stufe' => is_array($bedingung) && $bedingung !== [] ? 'warnung' : 'ok'];

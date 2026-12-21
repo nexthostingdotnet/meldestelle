@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Kanal } from './typen.ts'
+import type { Kanal, Start } from './typen.ts'
 
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -87,7 +87,7 @@ import { computed, ref } from 'vue'
 import PlusHinweis from './PlusHinweis.vue'
 import * as k from '../krypto/krypto.ts'
 import { usePlus } from '../lizenz/usePlus.ts'
-import { fehlerText, senden } from './api.ts'
+import { fehlerText, holen, senden } from './api.ts'
 import { rueckfrage } from './rueckfrage.ts'
 import * as schl from './schluessel.ts'
 import { wegText } from './texte.ts'
@@ -126,14 +126,19 @@ function tag(d: Date): string {
 }
 
 async function speichern() {
-	const kn = kanal.value
-	if (!kn) {
+	const alt = kanal.value
+	if (!alt) {
 		return
 	}
 	laeuft.value = true
 	fehler.value = ''
 	try {
 		const s = await k.sodium()
+		// Die Seite kann seit Stunden offen sein: Hat inzwischen jemand den Kanalschlüssel gewechselt, wäre die Meldung
+		// unlesbar (und der Abgleich unten schlüge falschen Alarm). Darum den aktuellen Stand holen.
+		const start = await holen<Start>('/api/start')
+		schl.kanaeleMerken(start.kanaele)
+		const kn = start.kanaele.find((x) => x.id === alt.id) ?? alt
 		const pkText = ausweich.value ? kn.pk_aw : kn.pk
 		if (!pkText) {
 			throw new Error('pk')
@@ -155,6 +160,7 @@ async function speichern() {
 			weg: weg.value.id,
 			eingang: tag(eingang.value),
 			ausweich: ausweich.value,
+			pk: pkText,
 			kopf: k.jsonVerschluesseln(s, { v: 1, kategorie: kategorie.value?.wert ?? '', titel: '', anonym }, fallSchl),
 			meldung: k.jsonVerschluesseln(s, {
 				v: 1,

@@ -312,18 +312,23 @@ class SchluesselDienst {
 		if ($notfallPk === null && $notfallHuelle !== null && ($alterNotfall === null || !Krypto::istHuelle($notfallHuelle))) {
 			throw Fehler::ungueltig('notfall');
 		}
-		// Vollständig: jede vorhandene Fall-Hülle dieses Zwecks muss neu versiegelt mitkommen
-		$vorhanden = $this->faelle->huellenVonKanal($k->id, $zweck, $zweck === 'ausweich');
-		if (count($vorhanden) !== count($fallHuellen)) {
-			throw Fehler::ungueltig('unvollstaendig');
-		}
-		foreach ($vorhanden as $h) {
-			if (!isset($fallHuellen[$h['id']]) || !Krypto::istHuelle($fallHuellen[$h['id']])) {
+		$gen = $k->genFuer($zweck) + 1;
+		$this->faelle->transaktion(function () use ($k, $zweck, $gen, $pkNeu, $nutzerHuellen, $notfallPk, $notfallHuelle, $alterNotfall, $fallHuellen): void {
+			// Kanalzeile sperren: Bis zum Ende entsteht kein Fall mit dem alten Schlüssel, und zwei Wechsel
+			// gleichzeitig gibt es nicht (der zweite sieht die neue Generation)
+			if ($this->kanaele->genGesperrt($k->id, $zweck) !== $gen - 1) {
+				throw Fehler::konflikt('schluessel');
+			}
+			// Vollständig: jede vorhandene Fall-Hülle dieses Zwecks muss neu versiegelt mitkommen
+			$vorhanden = $this->faelle->huellenVonKanal($k->id, $zweck, $zweck === 'ausweich');
+			if (count($vorhanden) !== count($fallHuellen)) {
 				throw Fehler::ungueltig('unvollstaendig');
 			}
-		}
-		$gen = $k->genFuer($zweck) + 1;
-		$this->faelle->transaktion(function () use ($k, $zweck, $gen, $pkNeu, $nutzerHuellen, $notfallPk, $notfallHuelle, $alterNotfall, $fallHuellen, $vorhanden): void {
+			foreach ($vorhanden as $h) {
+				if (!isset($fallHuellen[$h['id']]) || !Krypto::istHuelle($fallHuellen[$h['id']])) {
+					throw Fehler::ungueltig('unvollstaendig');
+				}
+			}
 			foreach ($vorhanden as $h) {
 				$this->faelle->huelleErsetzen($h['id'], $fallHuellen[$h['id']], $gen);
 			}

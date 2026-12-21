@@ -383,6 +383,15 @@ input[type="file"] {
 	padding-inline-start: 1.25rem;
 }
 
+.ms-anhang__warnung {
+	color: var(--ms-fehler);
+	font-weight: 600;
+}
+
+.ms-meldung[hidden] {
+	display: none;
+}
+
 .ms-verlauf {
 	list-style: none;
 	padding: 0;

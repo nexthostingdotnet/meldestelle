@@ -21,8 +21,8 @@
 			</ul>
 			<p v-if="cra.uhr" class="ms-leise">
 				{{ cra.uhr.profil.quelle === 'signiert'
-					? t('meldestelle', 'Signed deadline profile as of {stand}', { stand: cra.uhr.profil.stand })
-					: t('meldestelle', 'Deadline profile of the app as of {stand}', { stand: cra.uhr.profil.stand }) }}
+					? t('meldestelle', 'Signed deadline profile as of {stand}', { stand: standText(cra.uhr.profil.stand) })
+					: t('meldestelle', 'Deadline profile of the app as of {stand}', { stand: standText(cra.uhr.profil.stand) }) }}
 			</p>
 			<p v-else class="ms-leise">
 				{{ t('meldestelle', 'The clock is not running.') }}
@@ -31,6 +31,7 @@
 			<template v-if="darfBearbeiten">
 				<div class="ms-zeile">
 					<NcSelect v-model="uhrArt"
+						class="ms-breit"
 						:options="artOptionen"
 						:input-label="t('meldestelle', 'Kind')"
 						:clearable="false"
@@ -251,7 +252,7 @@ import { csafBauen, csafDateiname, csafPruefen } from './cra/csaf.ts'
 import { basiswert31, istVektor40, METRIKEN_31, schwere, vektorLesen31, vektorText31 } from './cra/cvss.ts'
 import { ausfuellhilfe, ausfuellhilfeText } from './cra/enisa.ts'
 import { CVE, CWE, STAATEN, triageLesen } from './cra/triage.ts'
-import { zeit } from './texte.ts'
+import { datum, zeit } from './texte.ts'
 
 const props = defineProps<{ fall: FallDetail, kanal: Kanal | undefined, fallSchl: Uint8Array | null, meldung: CraMeldung | null }>()
 const emit = defineEmits<{ geaendert: [] }>()
@@ -305,6 +306,11 @@ const takt = setInterval(() => {
 	jetzt.value = Date.now()
 }, 30000)
 onBeforeUnmount(() => clearInterval(takt))
+
+/** Stand des Fristprofils: Datum in der Schreibweise der Person, anderer Text unverändert */
+function standText(stand: string): string {
+	return /^\d{4}-\d{2}-\d{2}$/.test(stand) ? datum(stand) : stand
+}
 
 function rest(bis: number): string {
 	const min = Math.max(0, Math.floor((bis * 1000 - jetzt.value) / 60000))
@@ -610,6 +616,10 @@ function csafLaden() {
 </script>
 
 <style scoped>
+.ms-zeile > .ms-breit {
+	width: min(100%, 420px);
+}
+
 .ms-cra {
 	display: flex;
 	flex-direction: column;
@@ -652,16 +662,16 @@ function csafLaden() {
 }
 
 .ms-uhr--offen {
-	border-color: var(--color-warning) !important;
+	border-color: var(--color-element-warning, var(--color-warning)) !important;
 }
 
 .ms-uhr--ueberfaellig {
-	border-color: var(--color-error) !important;
+	border-color: var(--color-element-error, var(--color-error)) !important;
 	background: var(--color-error-hover, transparent);
 }
 
 .ms-uhr--erledigt {
-	border-color: var(--color-success) !important;
+	border-color: var(--color-element-success, var(--color-success)) !important;
 }
 
 .ms-cvss {

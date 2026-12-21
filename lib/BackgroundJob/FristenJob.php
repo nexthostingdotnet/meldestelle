@@ -83,17 +83,16 @@ class FristenJob extends TimedJob {
 				if ($stufe === null || in_array($stufe, $erinnert, true)) {
 					continue;
 				}
-				$an = $f->zustaendig !== null && $tage >= 0 ? [$f->zustaendig] : $this->benachrichtigung->empfaenger($k, $f->zweck());
-				if ($tage < 0 && $f->zustaendig !== null) {
-					$an[] = $f->zustaendig;
-				}
+				// Zuständige Person – hat sie keinen Zugriff mehr oder ist die Frist überschritten, alle Bearbeiter
+				$an = $tage >= 0 ? $this->benachrichtigung->zustaendige($k, $f) : $this->benachrichtigung->empfaenger($k, $f->zweck());
 				$this->benachrichtigung->frist($an, $f, $art, $tage);
 				$erinnert[] = $stufe;
 				$neu = true;
 			}
 			if ($neu) {
 				$f->erinnert = implode(',', array_slice($erinnert, -5));
-				$this->faelle->speichern($f);
+				// nur diese Spalte: Der Lauf hält alle Fälle im Speicher, die ganze Zeile wäre womöglich veraltet (wie CRA-5)
+				$this->faelle->erinnertSetzen($f->id, $f->erinnert);
 			}
 		}
 	}

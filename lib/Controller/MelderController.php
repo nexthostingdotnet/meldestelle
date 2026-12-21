@@ -125,20 +125,34 @@ class MelderController extends Controller {
 	private function formularDaten(Kanal $k): array {
 		return [
 			'marke' => $this->meldung->formularMarke($k),
+			'eingabe' => [],
 			'pk_kanal' => $k->pkKanal,
 			// Ausweich-Weg auch nach Lizenzablauf, solange Schlüssel und Ausweichstelle da sind (PLAN-A 2.3)
 			'pk_ausweich' => $this->meldung->ausweichMoeglich($k) ? $k->pkAusweich : null,
 			'ort_aw' => $k->ortFuer('ausweich'),
 			'rueckkanal' => $this->meldung->rueckkanal(),
 			'gespraech' => $this->meldung->gespraechMoeglich(),
-			'anhang_max_mb' => $k->einstellungInt('anhang_max_mb', 10),
+			'anhang_max_mb' => MeldungDienst::anhangMaxMb($k),
 			'anhang_anzahl' => $k->einstellungInt('anhang_anzahl', 5),
-			'anhang_summe_mb' => intdiv(MeldungDienst::summeGrenze($k), 1048576),
+			'anhang_summe_mb' => MeldungDienst::anhangSummeMb($k),
 			'anonym' => $k->einstellungBool('anonym', true),
 			'ohne_js' => $k->einstellungBool('ohne_js', true),
 			'produkte' => $k->istCra() ? array_map(fn (array $p) => ['id' => is_string($p['id'] ?? null) ? $p['id'] : '', 'name' => is_string($p['name'] ?? null) ? $p['name'] : ''], $k->einstellungListeObjekte('cra_produkte')) : [],
 			'dank' => $k->istCra() && $k->einstellungBool('cra_dank', true),
 		];
+	}
+
+	/** Felder, die nach einem Fehler wieder im Formular stehen (nur in dieser Antwort, nirgends gespeichert). */
+	private const FELDER = ['kategorie', 'beschreibung', 'wann_wo', 'beteiligte', 'anonym', 'name', 'kontakt', 'ausweich', 'gespraech', 'mail',
+		'produkt', 'version', 'schritte', 'auswirkung', 'ausgenutzt', 'cvss', 'nennung'];
+
+	/** Formular mit Fehlermeldung: Die Eingaben bleiben stehen – sonst wäre eine lange Meldung nach einem Tippfehler weg. */
+	private function formularFehler(Kanal $k, string $s, string $fehler, int $status): TemplateResponse {
+		$eingabe = [];
+		foreach (self::FELDER as $f) {
+			$eingabe[$f] = mb_substr($this->text($f), 0, MeldungDienst::MAX_TEXT + 1000);
+		}
+		return $this->seite->seite(self::vorlage($k), $k, $s, ['fehler' => $fehler, 'eingabe' => $eingabe] + $this->formularDaten($k), $status);
 	}
 
 	/** Meldung ohne JavaScript: normales Formular, Antwort ist die Bestätigungsseite mit Nummer und Code. */
@@ -151,13 +165,17 @@ class MelderController extends Controller {
 		$k = $this->kanal($kanal, true);
 		$s = $this->seite->sprache($k, $this->request);
 		$dateien = $this->dateien('anhang');
+		if ($this->uploadFehler('anhang')) {
+			$this->wegwerfen($dateien);
+			return $this->formularFehler($k, $s, 'anhang_groesse', Http::STATUS_BAD_REQUEST);
+		}
 		if (!$k->einstellungBool('ohne_js', true) || $this->text('website') !== '' || !$this->meldung->markeGueltig($k, $this->text('marke'))) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => 'marke'], Http::STATUS_BAD_REQUEST);
+			return $this->formularFehler($k, $s, 'marke', Http::STATUS_BAD_REQUEST);
 		}
 		if (!$this->meldung->drosselOk($k)) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => 'drossel'], Http::STATUS_TOO_MANY_REQUESTS);
+			return $this->formularFehler($k, $s, 'drossel', Http::STATUS_TOO_MANY_REQUESTS);
 		}
 		try {
 			$erg = $this->meldung->ohneJs($k, [
@@ -183,7 +201,7 @@ class MelderController extends Controller {
 			], $dateien);
 		} catch (Fehler $f) {
 			$this->wegwerfen($dateien);
-			return $this->seite->seite(self::vorlage($k), $k, $s, $this->formularDaten($k) + ['fehler' => $f->kuerzel], Http::STATUS_BAD_REQUEST);
+			return $this->formularFehler($k, $s, $f->kuerzel, Http::STATUS_BAD_REQUEST);
 		}
 		return $this->seite->seite('danke', $k, $s, $erg);
 	}
@@ -196,12 +214,22 @@ class MelderController extends Controller {
 	public function sendenJs(string $kanal): JSONResponse {
 		$this->herkunftPruefen();
 		$k = $this->kanal($kanal, true);
+		$s = $this->seite->sprache($k, $this->request);
 		$dateien = $this->dateien('anhang');
 		/** @var mixed $metas */
 		$metas = $this->request->getParam('anhang_meta', []);
+		if ($this->uploadFehler('anhang')) {
+			$this->wegwerfen($dateien);
+			return MelderSeite::json(['fehler' => 'anhang_groesse'], Http::STATUS_BAD_REQUEST);
+		}
 		if ($this->text('website') !== '' || !$this->meldung->markeGueltig($k, $this->text('marke'))) {
 			$this->wegwerfen($dateien);
 			return MelderSeite::json(['fehler' => 'marke'], Http::STATUS_BAD_REQUEST);
+		}
+		// vor der Drossel: Der Browser versiegelt mit dem neuen Schlüssel und schickt die Meldung gleich noch einmal
+		if (!$this->meldung->schluesselAktuell($k, $this->text('pk'), $this->text('ausweich') === '1')) {
+			$this->wegwerfen($dateien);
+			return $this->schluesselNeu($k);
 		}
 		if (!$this->meldung->drosselOk($k)) {
 			$this->wegwerfen($dateien);
@@ -228,9 +256,19 @@ class MelderController extends Controller {
 			], $mitMeta);
 		} catch (Fehler $f) {
 			$this->wegwerfen($dateien);
-			return MelderSeite::json(['fehler' => $f->kuerzel], Http::STATUS_BAD_REQUEST);
+			// Schlüsselwechsel genau während des Speicherns: neuen Stand laden
+			return $f->kuerzel === 'schluessel' ? $this->schluesselNeu($this->kanal($kanal, true)) : MelderSeite::json(['fehler' => $f->kuerzel], Http::STATUS_BAD_REQUEST);
 		}
-		return MelderSeite::json($erg);
+		return MelderSeite::json(['eingang' => $this->seite->datum($s, $erg['eingang']), 'rueckmeldung' => $this->seite->datum($s, $erg['rueckmeldung'])] + $erg);
+	}
+
+	/** Der Kanal hat inzwischen einen anderen Schlüssel als das offene Formular: die neuen öffentlichen Schlüssel mitgeben. */
+	private function schluesselNeu(Kanal $k): JSONResponse {
+		return MelderSeite::json([
+			'fehler' => 'schluessel',
+			'pk' => $k->pkKanal,
+			'pk_ausweich' => $this->meldung->ausweichMoeglich($k) ? (string)$k->pkAusweich : '',
+		], Http::STATUS_CONFLICT);
 	}
 
 	#[PublicPage]
@@ -265,7 +303,7 @@ class MelderController extends Controller {
 		return $this->ansicht($k, $s, $erg['marke'], null);
 	}
 
-	private function ansicht(Kanal $k, string $s, string $marke, ?string $hinweis): TemplateResponse {
+	private function ansicht(Kanal $k, string $s, string $marke, ?string $hinweis, string $entwurf = '', int $nichtBereinigt = 0): TemplateResponse {
 		try {
 			$sitz = $this->postfach->sitzung($k, $marke);
 		} catch (Fehler) {
@@ -277,6 +315,11 @@ class MelderController extends Controller {
 			'marke' => $marke,
 			'nummer' => $sitz['fall']->nummer,
 			'hinweis' => $hinweis,
+			'entwurf' => $entwurf,
+			'nicht_bereinigt' => $nichtBereinigt,
+			'anhang_max_mb' => MeldungDienst::anhangMaxMb($k),
+			'anhang_anzahl' => $k->einstellungInt('anhang_anzahl', 5),
+			'anhang_summe_mb' => MeldungDienst::anhangSummeMb($k),
 			'anhaenge' => $this->postfach->anhaengeFuerMelder($sitz['fall']),
 		]);
 	}
@@ -298,8 +341,12 @@ class MelderController extends Controller {
 			return $this->seite->seite('postfach', $k, $s, ['fehler' => 'abgelaufen'], Http::STATUS_FORBIDDEN);
 		}
 		$hinweis = 'gesendet';
+		$nichtBereinigt = 0;
 		try {
-			$this->postfach->antworten($k, $sitz['fall'], $sitz['sk'], $this->text('text'), $dateien, $this->text('bestaetigung') === '1');
+			if ($this->uploadFehler('anhang')) {
+				throw Fehler::ungueltig('anhang_groesse');
+			}
+			$nichtBereinigt = $this->postfach->antworten($k, $sitz['fall'], $sitz['sk'], $this->text('text'), $dateien, $this->text('bestaetigung') === '1');
 		} catch (Fehler $f) {
 			$this->wegwerfen($dateien);
 			$hinweis = $f->kuerzel;
@@ -309,7 +356,7 @@ class MelderController extends Controller {
 		} finally {
 			sodium_memzero($sitz['sk']);
 		}
-		return $this->ansicht($k, $s, $marke, $hinweis);
+		return $this->ansicht($k, $s, $marke, $hinweis, $hinweis === 'gesendet' ? '' : $this->text('text'), $nichtBereinigt);
 	}
 
 	/** Anhang aus einer Nachricht der Stelle (Dialogschlüssel), auf dem Server entschlüsselt. */
@@ -356,6 +403,22 @@ class MelderController extends Controller {
 		/** @var mixed $v */
 		$v = $this->request->getParam($name, $standard);
 		return is_string($v) ? $v : $standard;
+	}
+
+	/**
+	 * Hat PHP eine Datei verworfen (größer als upload_max_filesize, abgebrochen)? Ohne diese Prüfung ginge die Meldung
+	 * ohne den Anhang durch, und die meldende Person hielte ihren Beleg für übermittelt. Ist die ganze Anfrage größer
+	 * als post_max_size, verwirft PHP alle Felder – auch das fällt hier auf.
+	 */
+	private function uploadFehler(string $feld): bool {
+		$f = $this->request->getUploadedFile($feld);
+		/** @var mixed $e */
+		foreach ((array)($f['error'] ?? []) as $e) {
+			if (!in_array((int)$e, [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE], true)) {
+				return true;
+			}
+		}
+		return $this->text('marke') === '' && (int)$this->request->getHeader('Content-Length') > 1048576;
 	}
 
 	/** @return list<array{tmp: string, groesse: int}> */

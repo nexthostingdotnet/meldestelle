@@ -81,8 +81,7 @@ class FallDienst {
 		$daten['verlaengerung_max'] = $this->fristen->verlaengerungBis($f, $this->profile->werte($k));
 		$daten['cra'] = $k->istCra() ? $this->cra->fallDaten($f) : null;
 		if ($f->ungelesen && $this->zugriff->darfFall($uid, $f, 'bearbeiten')) {
-			$f->ungelesen = false;
-			$this->faelle->speichern($f);
+			$this->faelle->gelesenSetzen($f->id);
 		}
 		$this->protokoll->schreiben($f->kanalId, $f->nummer, $uid, 'geoeffnet');
 		return $daten;
@@ -273,7 +272,8 @@ class FallDienst {
 	public function datum(string $uid, int $id, string $art, ?string $tag): void {
 		$f = $this->zugriff->fall($uid, $id, 'bearbeiten');
 		$heute = $this->zugriff->heute();
-		if ($tag !== null && (!Tage::gueltig($tag) || $tag > $heute)) {
+		// nicht in der Zukunft und nicht vor dem Eingang
+		if ($tag !== null && (!Tage::gueltig($tag) || $tag > $heute || $tag < $f->eingangTag)) {
 			throw Fehler::ungueltig('tag');
 		}
 		$k = $this->kanal($f);
@@ -638,7 +638,7 @@ class FallDienst {
 	 * Optional mit Melder-Zugang (Plus rueckkanal), damit der Melder das Protokoll prüfen und bestätigen kann.
 	 *
 	 * @param array{kanal_id: int, weg: string, eingang: string, kopf: string, meldung: string, h_fall: string, h_dialog: string, ausweich: bool,
-	 *              melder_pk: ?string, melder_auth: ?string, h_melder: ?string, protokoll: ?string} $e
+	 *              melder_pk: ?string, melder_auth: ?string, h_melder: ?string, protokoll: ?string, pk: ?string} $e
 	 * @return array{id: int, nummer: string}
 	 */
 	public function vonHand(string $uid, array $e): array {
@@ -658,6 +658,10 @@ class FallDienst {
 		}
 		if (!Krypto::istChiffrat($e['kopf'], 8192) || !Krypto::istChiffrat($e['meldung'], 200000) || !Krypto::istHuelle($e['h_fall']) || !Krypto::istHuelle($e['h_dialog'])) {
 			throw Fehler::ungueltig('chiffrat');
+		}
+		// Hüllen für einen inzwischen gewechselten Kanalschlüssel wären für immer unlesbar
+		if ($e['pk'] !== null && $e['pk'] !== $k->pk($zweck)) {
+			throw Fehler::konflikt('schluessel');
 		}
 		$mitZugang = $e['melder_pk'] !== null;
 		if ($mitZugang) {
@@ -693,6 +697,9 @@ class FallDienst {
 		}
 		/** @var Fall $fall */
 		$fall = $this->faelle->transaktion(function () use ($f, $e, $k, $zweck, $uid, $heute, $mitZugang): Fall {
+			if ($this->kanaele->genGesperrt($k->id, $zweck) !== $f->gen) {
+				throw Fehler::konflikt('schluessel');
+			}
 			$fall = $this->faelle->anlegen($f);
 			$this->faelle->huelleAnlegen($fall->id, 'fall', $fall->gen, $zweck, (string)$k->id, $e['h_fall']);
 			$this->faelle->huelleAnlegen($fall->id, 'dialog', $fall->gen, $zweck, (string)$k->id, $e['h_dialog']);

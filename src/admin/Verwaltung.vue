@@ -490,15 +490,15 @@ beiPlusWechsel(() => { laden() })
 }
 
 .ms-check--ok {
-	border-color: var(--color-success) !important;
+	border-color: var(--color-element-success, var(--color-success)) !important;
 }
 
 .ms-check--warnung {
-	border-color: var(--color-error) !important;
+	border-color: var(--color-element-error, var(--color-error)) !important;
 }
 
 .ms-check--offen,
 .ms-check--hinweis {
-	border-color: var(--color-warning) !important;
+	border-color: var(--color-element-warning, var(--color-warning)) !important;
 }
 </style>

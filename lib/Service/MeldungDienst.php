@@ -70,6 +70,15 @@ class MeldungDienst {
 		return $alter >= 3 && $alter <= 86400 && hash_equals(bin2hex($this->crypto->calculateHMAC('formular|' . $k->token . '|' . $teile[0])), $teile[1]);
 	}
 
+	/**
+	 * Wurde im Browser für den Schlüssel versiegelt, den der Kanal jetzt hat? Ein Formular kann stundenlang offen
+	 * stehen; stellt die Stelle in der Zeit um oder wechselt den Schlüssel, könnte niemand die Meldung je öffnen – die
+	 * meldende Person bekäme trotzdem eine Eingangsbestätigung. Leer: ältere Seite ohne diese Angabe.
+	 */
+	public function schluesselAktuell(Kanal $k, string $pk, bool $ausweich): bool {
+		return $pk === '' || $pk === $k->pk($ausweich ? 'ausweich' : 'kanal');
+	}
+
 	/** Darf der Kanal gerade Meldungen annehmen (Drossel)? Zählt den Versuch. */
 	public function drosselOk(Kanal $k): bool {
 		$grenze = $k->einstellungInt('meldungen_je_stunde', 30);
@@ -271,7 +280,7 @@ class MeldungDienst {
 					$id = $this->faelle->anhangAnlegen($fall->id, $eintrag, 'fall', $fall->gen, max(0, $n - 25), $d['meta']);
 					$this->faelle->anhangPfad($id, $this->speicher->schreiben($k->id, $fall->id, $id, $h));
 				} finally {
-					fclose($h);
+					AnhangSpeicher::schliessen($h);
 					self::tmpVernichten($d['tmp']);
 				}
 			};
@@ -332,22 +341,49 @@ class MeldungDienst {
 	}
 
 	/**
-	 * Größte Datei, die der Server im Klartext bereinigen kann, ohne an memory_limit zu stoßen: ein Viertel davon
-	 * (Rohdaten, bereinigte Fassung, ZIP-Inhalt liegen zeitweise nebeneinander).
+	 * Größter Anhang in MB, den diese Nextcloud wirklich annimmt: Einstellung des Kanals, höchstens die Grenzen von PHP
+	 * (upload_max_filesize, post_max_size). Sonst verspräche das Formular 10 MB und PHP verwürfe die Datei.
 	 */
-	public static function klartextGrenze(?string $limit = null): int {
-		$roh = strtolower(trim($limit ?? (string)ini_get('memory_limit')));
+	public static function anhangMaxMb(Kanal $k, ?string $datei = null, ?string $anfrage = null): int {
+		$mb = $k->einstellungInt('anhang_max_mb', 10);
+		foreach ([$datei ?? (string)ini_get('upload_max_filesize'), $anfrage ?? (string)ini_get('post_max_size')] as $grenze) {
+			$bytes = self::iniBytes($grenze);
+			if ($bytes > 0) {
+				$mb = min($mb, max(1, intdiv($bytes, 1048576)));
+			}
+		}
+		return $mb;
+	}
+
+	/** Summe aller Anhänge in MB, wie das Formular sie nennt: summeGrenze(), höchstens post_max_size von PHP. */
+	public static function anhangSummeMb(Kanal $k, ?string $anfrage = null): int {
+		$mb = intdiv(self::summeGrenze($k), 1048576);
+		$bytes = self::iniBytes($anfrage ?? (string)ini_get('post_max_size'));
+		return $bytes > 0 ? min($mb, max(1, intdiv($bytes, 1048576))) : $mb;
+	}
+
+	/** Größenangabe aus der php.ini in Byte; 0 = keine Grenze. */
+	private static function iniBytes(string $wert): int {
+		$roh = strtolower(trim($wert));
 		$zahl = (int)$roh;
 		if ($zahl <= 0) {
-			return PHP_INT_MAX;
+			return 0;
 		}
-		$bytes = match (substr($roh, -1)) {
+		return match (substr($roh, -1)) {
 			'g' => $zahl * 1073741824,
 			'm' => $zahl * 1048576,
 			'k' => $zahl * 1024,
 			default => $zahl,
 		};
-		return intdiv($bytes, 4);
+	}
+
+	/**
+	 * Größte Datei, die der Server im Klartext bereinigen kann, ohne an memory_limit zu stoßen: ein Viertel davon
+	 * (Rohdaten, bereinigte Fassung, ZIP-Inhalt liegen zeitweise nebeneinander).
+	 */
+	public static function klartextGrenze(?string $limit = null): int {
+		$bytes = self::iniBytes($limit ?? (string)ini_get('memory_limit'));
+		return $bytes === 0 ? PHP_INT_MAX : intdiv($bytes, 4);
 	}
 
 	/**
@@ -375,6 +411,10 @@ class MeldungDienst {
 	 */
 	public static function dateienFehler(Kanal $k, array $groessen, bool $klartext, ?string $memoryLimit = null): ?string {
 		if (count($groessen) > $k->einstellungInt('anhang_anzahl', 5)) {
+			return 'anhang_anzahl';
+		}
+		// „0 = keine Anhänge“: Der Spielraum unten ließe sonst trotzdem Dateien bis 1 MB durch
+		if ($groessen !== [] && $k->einstellungInt('anhang_max_mb', 10) === 0) {
 			return 'anhang_anzahl';
 		}
 		$max = $k->einstellungInt('anhang_max_mb', 10) * 1048576 + self::TOLERANZ;
@@ -421,7 +461,7 @@ class MeldungDienst {
 			$this->faelle->anhangPfad($id, $this->speicher->schreiben($k->id, $fall->id, $id, $c));
 			return $id;
 		} finally {
-			fclose($c);
+			AnhangSpeicher::schliessen($c);
 		}
 	}
 
@@ -473,6 +513,10 @@ class MeldungDienst {
 		try {
 			/** @var Fall $fall */
 			$fall = $this->faelle->transaktion(function () use ($f, $huellen, $meldung, $anhaenge, $k, $heute, $stunde, &$angelegt): Fall {
+				// Seit dem Laden des Kanals den Schlüssel gewechselt? Dann wären die Hüllen für immer unlesbar.
+				if ($this->kanaele->genGesperrt($k->id, $f->zweck()) !== $f->gen) {
+					throw Fehler::konflikt('schluessel');
+				}
 				$fall = $this->faelle->anlegen($f);
 				$angelegt = $fall->id;
 				foreach ($huellen as $h) {

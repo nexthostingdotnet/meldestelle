@@ -62,11 +62,11 @@ class FallController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/api/faelle')]
 	#[Gratis]
 	public function vonHand(int $kanal_id, string $weg, string $eingang, string $kopf, string $meldung, string $h_fall, string $h_dialog, bool $ausweich = false,
-		?string $melder_pk = null, ?string $melder_auth = null, ?string $h_melder = null, ?string $protokoll = null): JSONResponse {
+		?string $melder_pk = null, ?string $melder_auth = null, ?string $h_melder = null, ?string $protokoll = null, ?string $pk = null): JSONResponse {
 		return new JSONResponse($this->dienst->vonHand($this->uid(), [
 			'kanal_id' => $kanal_id, 'weg' => $weg, 'eingang' => $eingang, 'kopf' => $kopf, 'meldung' => $meldung, 'h_fall' => $h_fall,
 			'h_dialog' => $h_dialog, 'ausweich' => $ausweich, 'melder_pk' => $melder_pk, 'melder_auth' => $melder_auth, 'h_melder' => $h_melder,
-			'protokoll' => $protokoll,
+			'protokoll' => $protokoll, 'pk' => $pk,
 		]));
 	}
 

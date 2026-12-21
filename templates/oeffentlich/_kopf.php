@@ -11,6 +11,8 @@ $l = $_['l'];
 /** @var \OCA\Meldestelle\Db\Kanal $kanal */
 $kanal = $_['kanal'];
 $namen = ['de' => 'Deutsch', 'en' => 'English', 'pl' => 'Polski', 'fr' => 'Français', 'it' => 'Italiano', 'es' => 'Español', 'nl' => 'Nederlands', 'da' => 'Dansk'];
+// Geöffnetes Postfach: Die Adresse (/postfach/antwort) gibt es nur als POST, ein relativer Link endete auf einer Fehlerseite
+$sprachZiel = isset($_['nachrichten']) ? (string)$_['postfach'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="<?php p($_['sprache']); ?>">
@@ -32,7 +34,7 @@ $namen = ['de' => 'Deutsch', 'en' => 'English', 'pl' => 'Polski', 'fr' => 'Fran�
 		<nav class="ms-sprachen" aria-label="<?php p($l->t('Language')); ?>">
 			<ul>
 			<?php foreach ($_['sprachen'] as $s): ?>
-				<li><a href="?sprache=<?php p($s); ?>" lang="<?php p($s); ?>" hreflang="<?php p($s); ?>"<?php if ($s === $_['sprache']): ?> aria-current="true"<?php endif; ?>><?php p($namen[$s] ?? $s); ?></a></li>
+				<li><a href="<?php p($sprachZiel); ?>?sprache=<?php p($s); ?>" lang="<?php p($s); ?>" hreflang="<?php p($s); ?>"<?php if ($s === $_['sprache']): ?> aria-current="true"<?php endif; ?>><?php p($namen[$s] ?? $s); ?></a></li>
 			<?php endforeach; ?>
 			</ul>
 		</nav>

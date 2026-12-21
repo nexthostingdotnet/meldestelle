@@ -124,6 +124,26 @@ class FallRepo {
 	}
 
 	/** Nur die Erinnerungsmarken der CRA-Fristuhr schreiben (Fristjob, Prüfung CRA-5). */
+	public function erinnertSetzen(int $id, string $wert): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('ms_fall')
+			->set('erinnert', $qb->createNamedParameter($wert))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
+	/**
+	 * Fall als gelesen markieren – nur diese Spalte. Beim Öffnen die ganze Zeile zurückzuschreiben, überschrieb
+	 * gleichzeitige Änderungen (Status einer Kollegin, Antwort des Melders) mit dem alten Stand.
+	 */
+	public function gelesenSetzen(int $id): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('ms_fall')
+			->set('ungelesen', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}
+
 	public function craErinnertSetzen(int $id, ?string $wert): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('ms_fall')

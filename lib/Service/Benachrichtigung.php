@@ -17,6 +17,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
+use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
@@ -30,6 +31,12 @@ use OCP\Security\ICrypto;
  * @psalm-api
  */
 class Benachrichtigung {
+	/**
+	 * Hinweise, die eine meldende Person auslöst: Zeitpunkt nur auf die volle Stunde. Die Glocke zeigte sonst die
+	 * Sekunde des Zugriffs, und zusammen mit dem Zugriffslog des Webservers führte das zur IP-Adresse.
+	 */
+	private const VOM_MELDER = ['neue_meldung', 'nachricht', 'drossel', 'anhang_grenze', 'postfach_drossel', 'melder_fehler'];
+
 	/** App-Wert: Fall-ID => Zeitpunkt, ab dem die Benachrichtigung über eine Melder-Nachricht fällig ist. */
 	public const NACHRICHTEN_OFFEN = 'nachricht_offen';
 
@@ -44,6 +51,7 @@ class Benachrichtigung {
 		private ICrypto $crypto,
 		private IURLGenerator $url,
 		private IFactory $l10n,
+		private IUserManager $nutzer,
 	) {
 	}
 
@@ -135,8 +143,23 @@ class Benachrichtigung {
 	}
 
 	private function nachrichtSenden(Kanal $k, Fall $f): void {
-		$an = $f->zustaendig !== null ? [$f->zustaendig] : $this->empfaenger($k, $f->zweck());
-		$this->senden($this->ohneAusgeschlossene($f, $an), 'nachricht', ['nummer' => $f->nummer], 'fall', (string)$f->id);
+		$this->senden($this->ohneAusgeschlossene($f, $this->zustaendige($k, $f)), 'nachricht', ['nummer' => $f->nummer], 'fall', (string)$f->id);
+	}
+
+	/**
+	 * Wer sich um den Fall kümmert: die zuständige Person, solange sie den Fall heute bearbeiten darf, sonst alle
+	 * Bearbeiter dieses Zwecks. Nach Rollenentzug, Ausschluss, Ende der Vertretung oder gesperrtem Konto ginge der
+	 * Hinweis sonst an jemanden ohne Zugriff und niemand anderes erführe von der Nachricht oder der Frist.
+	 *
+	 * @return list<string>
+	 */
+	public function zustaendige(Kanal $k, Fall $f): array {
+		$alle = $this->empfaenger($k, $f->zweck());
+		$z = $f->zustaendig;
+		if ($z === null || !in_array($z, $alle, true) || $this->faelle->ausgeschlossen($f->id, $z) || $this->nutzer->get($z)?->isEnabled() !== true) {
+			return $alle;
+		}
+		return [$z];
 	}
 
 	/**
@@ -353,12 +376,16 @@ class Benachrichtigung {
 	 * @param array<string, string|int> $parameter
 	 */
 	private function senden(array $an, string $betreff, array $parameter, string $objektTyp, string $objektId): void {
+		$zeit = $this->zeit->getTime();
+		if (in_array($betreff, self::VOM_MELDER, true)) {
+			$zeit -= $zeit % 3600;
+		}
 		foreach (array_unique($an) as $uid) {
 			try {
 				$n = $this->notifications->createNotification();
 				$n->setApp(Application::APP_ID)
 					->setUser($uid)
-					->setDateTime(new \DateTime('@' . $this->zeit->getTime()))
+					->setDateTime(new \DateTime('@' . $zeit))
 					->setObject($objektTyp, $objektId)
 					->setSubject($betreff, $parameter);
 				$this->notifications->notify($n);

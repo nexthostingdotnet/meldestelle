@@ -21,7 +21,7 @@
 					@click="zeige({ art: 'erfassen' })" />
 				<NcAppNavigationCaption :name="t('meldestelle', 'Cases')" />
 				<NcAppNavigationItem v-for="f in sichtbare"
-					:key="`${f.id}-${f.status}-${f.ampel?.ampel ?? ''}`"
+					:key="zeilenSchluessel(f)"
 					:name="f.nummer"
 					:active="ansicht.art === 'fall' && ansicht.id === f.id"
 					:class="{ 'ms-ungelesen': f.ungelesen }"
@@ -99,7 +99,7 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { useIsMobile } from '@nextcloud/vue/composables/useIsMobile'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fehlerText, holen } from './bearbeiter/api.ts'
 import Auswertung from './bearbeiter/Auswertung.vue'
 import Erfassen from './bearbeiter/Erfassen.vue'
@@ -128,6 +128,11 @@ const darfErfassen = computed(() => start.value?.kanaele.some((x) => x.rollen.so
 const kanaeleMitRecht = computed(() => start.value?.kanaele.filter((x) => x.rollen.some((r) => r.gilt)) ?? [])
 const brauchtSchluessel = computed(() => start.value !== null && start.value.schluessel === null && start.value.kanaele.some((x) => x.ort === 'bearbeiter' || x.ort_aw === 'bearbeiter'))
 
+/** Alles, was die Zeile zeigt: Der Zählerbereich der Navigationszeile wird sonst nicht neu gezeichnet (auch nicht nach dem Start der Fristenuhr). */
+function zeilenSchluessel(f: Fall): string {
+	return [f.id, f.status, f.ampel?.ampel ?? '', ...(f.cra_uhr?.stufen ?? []).map((s) => `${s.zustand}${s.bis ?? ''}`)].join('-')
+}
+
 function ampelText(f: Fall): string {
 	if (!f.ampel || f.ampel.ampel === 'aus') {
 		return ''
@@ -137,6 +142,10 @@ function ampelText(f: Fall): string {
 
 function zeige(a: Ansicht) {
 	ansicht.value = a
+	if (a.art === 'fall') {
+		// Der Server markiert beim Öffnen als gelesen (nur für Bearbeitende) – die Liste gleich mit
+		faelle.value = faelle.value.map((f) => f.id === a.id && f.rechte.includes('bearbeiten') ? { ...f, ungelesen: false } : f)
+	}
 	// schmale Fenster: Navigation liegt über dem Inhalt, nach der Auswahl schließen
 	if (istMobil.value) {
 		emit('toggle-navigation', { open: false })
@@ -169,12 +178,31 @@ function geloescht() {
 	liste()
 }
 
-onMounted(() => { neuLaden() })
+/**
+ * Zurück im Tab: Fallliste neu holen, sonst bleibt eine neue Meldung bis zum Neuladen unsichtbar – und Neuladen sperrt
+ * den Ende-zu-Ende-Schlüssel. Fehler bleiben still, die Liste steht ja noch da.
+ */
+async function auffrischen() {
+	if (document.visibilityState === 'visible' && start.value !== null) {
+		try {
+			faelle.value = await holen<Fall[]>('/api/faelle')
+		} catch {
+			// nächster Versuch beim nächsten Wechsel
+		}
+	}
+}
+
+onMounted(() => {
+	neuLaden()
+	document.addEventListener('visibilitychange', auffrischen)
+})
+onBeforeUnmount(() => { document.removeEventListener('visibilitychange', auffrischen) })
 </script>
 
 <style scoped>
-.ms-filter {
-	margin: 4px 8px;
+.ms-filter.v-select.select {
+	/* oben Platz für die Beschriftung, die auf dem Rahmen sitzt (NcSelect setzt sonst eigene Abstände) */
+	margin: 12px 8px 4px;
 }
 
 .ms-punkt {
@@ -186,18 +214,18 @@ onMounted(() => { neuLaden() })
 }
 
 .ms-punkt--gruen {
-	background: var(--color-success);
+	background: var(--color-element-success, var(--color-success));
 }
 
 .ms-punkt--gelb {
-	background: var(--color-warning);
+	background: var(--color-element-warning, var(--color-warning));
 }
 
 .ms-punkt--rot {
-	background: var(--color-error);
+	background: var(--color-element-error, var(--color-error));
 }
 
-.ms-ungelesen :deep(.app-navigation-entry__name) {
+.ms-ungelesen :deep(.app-navigation-entry .app-navigation-entry-link .app-navigation-entry__name) {
 	font-weight: bold;
 }
 

@@ -31,7 +31,13 @@ class AnhangSpeicher {
 	) {
 	}
 
-	/** @param string|resource $chiffrat Stream: wird gelesen, nicht geschlossen (große Anhänge ohne Kopie im Speicher) */
+	/**
+	 * Achtung: Nextcloud schließt einen übergebenen Stream beim Schreiben selbst (View::file_put_contents). Wer ihn
+	 * danach noch einmal schließt, bekommt einen TypeError – so scheiterte bis 0.12.1 jede Meldung mit Anhang. Aufrufer
+	 * schließen deshalb nur über {@see self::schliessen()}.
+	 *
+	 * @param string|resource $chiffrat Stream: große Anhänge ohne Kopie im Speicher
+	 */
 	public function schreiben(int $kanalId, int $fallId, int $anhangId, $chiffrat): string {
 		$ordner = $this->ordner($kanalId, $fallId, true);
 		$name = $anhangId . '.bin';
@@ -84,6 +90,13 @@ class AnhangSpeicher {
 	public function lesen(int $kanalId, int $fallId, int $anhangId): string {
 		$ordner = $this->ordner($kanalId, $fallId, false);
 		return $ordner->getFile($anhangId . '.bin')->getContent();
+	}
+
+	/** Stream schließen, falls ihn noch niemand geschlossen hat (siehe schreiben()). */
+	public static function schliessen(mixed $strom): void {
+		if (is_resource($strom)) {
+			fclose($strom);
+		}
 	}
 
 	/** @return resource Lese-Stream (der Aufrufer schließt ihn) */

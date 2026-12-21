@@ -87,9 +87,6 @@ class CraJob extends TimedJob {
 					continue;
 				}
 				$an = $this->benachrichtigung->empfaenger($k, $f->zweck());
-				if ($f->zustaendig !== null) {
-					$an[] = $f->zustaendig;
-				}
 				// Prüfung CRA-4: abrunden, damit -30 Sekunden als überschritten gelten (intdiv ergäbe 0 = „fällig“)
 				$this->benachrichtigung->craFrist($an, $f, $s['stufe'], (int)floor($rest / 60));
 				$erinnert[] = $marke;

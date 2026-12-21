@@ -154,8 +154,11 @@ echo "-- 5 Keine Sperre je Fall nach Fehlversuchen (zweite Testmeldung, Prüfung
 curl -s -o "$TMP/f2.html" -c "$TMP/kekse3" "$M/melden"
 MARKE2=$(grep -o 'name="marke" value="[^"]*"' "$TMP/f2.html" | head -1 | sed 's/.*value="//; s/"$//')
 sleep 4
-curl -s -o "$TMP/danke2.html" -H "Origin: $BASIS" -b "$TMP/kekse3" --form-string "marke=$MARKE2" --form-string "beschreibung=$GEHEIM zweite" "$M/melden"
+# mit Anhang über den echten Dateispeicher (Prüfrunde 21.12.2026: Nextcloud schließt den Stream, jede Meldung mit Anhang scheiterte)
+printf 'Beleg %s\n' "$GEHEIM" > "$TMP/beleg.txt"
+curl -s -o "$TMP/danke2.html" -H "Origin: $BASIS" -b "$TMP/kekse3" --form-string "marke=$MARKE2" --form-string "beschreibung=$GEHEIM zweite" -F "anhang[]=@$TMP/beleg.txt;type=text/plain" "$M/melden"
 NUMMER2=$(grep -o 'data-feld="nummer">[^<]*' "$TMP/danke2.html" | head -1 | cut -d'>' -f2)
+pruefe "Meldung mit Anhang angenommen" test -n "$NUMMER2"
 CODE2=$(grep -o 'data-feld="code">[^<]*' "$TMP/danke2.html" | head -1 | cut -d'>' -f2)
 for i in $(seq 1 10); do curl -s -o /dev/null -H "Origin: $BASIS" --form-string "nummer=$NUMMER2" --form-string "code=$FALSCH" "$M/postfach"; done
 curl -s -o "$TMP/nach-fehlern.html" -w '%{http_code}' -H "Origin: $BASIS" --form-string "nummer=$NUMMER2" --form-string "code=$CODE2" "$M/postfach" > "$TMP/s6"

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.2 – 2026-12-21
+
+- Fixed: reports with an attachment could not be sent (with and without JavaScript), and a reply in the mailbox was stored without its attachment. Please update.
+- Fixed: a report written in a form that was opened before the channel key was changed (or before switching to end-to-end encryption) could never be read. The page now fetches the new key and encrypts the report again; the server refuses reports sealed for an old key.
+- Fixed: a single damaged report made it impossible to change the channel key or to switch to end-to-end encryption, and could not be opened or deleted. Anyone could cause this through the reporting page.
+- Reporting page: hidden data is removed as soon as a file is chosen and the result is shown per file, so reporters see before sending when a file (for example a video or HEIC photo) could not be cleaned. Attachments of mailbox replies are cleaned in the browser, too.
+- Hidden data: images appended to phone photos (with their own location data), photos inside office documents, account names, storage paths, printer names and file times in office documents are now removed as well. Colour profiles are dropped. An ordinary ZIP archive is no longer shown as partly cleaned.
+- Reporting page: files larger than the PHP limits of the server are reported instead of being dropped silently, and the form states the real limit. "0 MB per attachment" really switches attachments off. After an error without JavaScript the entries stay in the form. Dates follow the language of the page. Mailbox errors name the actual reason.
+- Mailbox: many wrong codes no longer lock out reporters with the right code.
+- Anonymity check: warns when the debug mode of Nextcloud is on, because it logs requests of the reporting page with IP address.
+- Notices triggered by a reporter show only the full hour. If the responsible person no longer has access to a case or the account is disabled, all case handlers are notified instead.
+- Cases: the deadline colours are visible in the light theme, overdue cases say "overdue" instead of a negative number of days, unread cases are bold, a long status no longer hides the case number in the list, and the list refreshes when you return to the tab. Opening a case no longer overwrites a change made at the same moment. Dates before the receipt are not accepted.
+
 ## 0.12.1 – 2026-12-20
 
 - Cases: after "Status saved" the side navigation now shows the new status at once, like the case header.

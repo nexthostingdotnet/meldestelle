@@ -49,7 +49,7 @@
 				<div v-if="fall.ampel && fall.ampel.ampel !== 'aus'" class="ms-ampel" :class="'ms-ampel--' + fall.ampel.ampel">
 					<template v-if="fall.ampel.art">
 						{{ fristText(fall.ampel.art) }}: {{ datum(fall.ampel.faellig) }}
-						({{ n('meldestelle', '%n day left', '%n days left', fall.ampel.tage ?? 0) }})
+						({{ (fall.ampel.tage ?? 0) < 0 ? t('meldestelle', 'overdue') : n('meldestelle', '%n day left', '%n days left', fall.ampel.tage ?? 0) }})
 					</template>
 					<template v-else>
 						{{ t('meldestelle', 'All deadlines met') }}
@@ -363,7 +363,7 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
-import axios from '@nextcloud/axios'
+import axios, { isAxiosError } from '@nextcloud/axios'
 import { strToU8, zipSync } from 'fflate'
 import { computed, ref, watch } from 'vue'
 import CraTriage from './CraTriage.vue'
@@ -505,6 +505,11 @@ async function laden1() {
 	}
 }
 
+/** Angaben zu Anhängen stammen vom Absender: nur echten Text übernehmen. */
+function textOder(v: unknown, ersatz: string): string {
+	return typeof v === 'string' && v !== '' ? v : ersatz
+}
+
 async function aufmachen() {
 	const f = fall.value
 	if (!f) {
@@ -514,8 +519,13 @@ async function aufmachen() {
 	try {
 		fallSchl.value = await fallSchluessel(f, 'fall')
 	} catch (e) {
-		fehler.value = fehlerText(e)
-		return
+		// Hülle passt nicht zum Kanalschlüssel (Meldung aus einem Formular von vor dem Schlüsselwechsel, bis 0.12.1):
+		// Fall trotzdem zeigen, sonst ließe er sich nicht einmal löschen. Netz-, Sperr- und Warnfälle bleiben Fehler.
+		if (isAxiosError(e) || (e instanceof Error && ['gesperrt', 'keine_huelle', 'abweichung', 'abweichung_eigen'].includes(e.message))) {
+			fehler.value = fehlerText(e)
+			return
+		}
+		fallSchl.value = null
 	}
 	try {
 		dialogSchl.value = await fallSchluessel(f, 'dialog')
@@ -544,7 +554,7 @@ async function aufmachen() {
 	})
 	anhaenge.value = f.anhaenge.map((a) => {
 		const m = offen(a.meta, a.schl_art) as AnhangMeta | null
-		return { id: a.id, eintrag_id: a.eintrag_id, schl_art: a.schl_art, groesse: a.groesse, name: m?.name ?? `Anhang-${a.id}`, typ: m?.typ ?? 'application/octet-stream', status: m?.status ?? 'nicht_bereinigt' }
+		return { id: a.id, eintrag_id: a.eintrag_id, schl_art: a.schl_art, groesse: a.groesse, name: textOder(m?.name, `Anhang-${a.id}`), typ: textOder(m?.typ, 'application/octet-stream'), status: textOder(m?.status, 'nicht_bereinigt') }
 	})
 }
 
@@ -780,11 +790,21 @@ async function exportieren() {
 			kopf: kopf.value,
 			verlauf: eintraege.value.map((e) => ({ art: eintragText(e.typ), zeit: eintragZeit(e), von: e.autor ? name(e.autor) : null, meldung: e.meldung, text: e.text })),
 		}
-		const dateien: Record<string, Uint8Array> = { 'akte.json': strToU8(JSON.stringify(akte, null, 2)) }
+		const dateien: Record<string, Uint8Array> = {}
+		const nichtLesbar: string[] = []
 		for (const a of anhaenge.value) {
-			const d = await anhangInhalt(a)
-			dateien[`anhaenge/${a.id}-${sichererName(d, a.name, 'Anhang')}`] = d
+			try {
+				const d = await anhangInhalt(a)
+				dateien[`anhaenge/${a.id}-${sichererName(d, a.name, 'Anhang')}`] = d
+			} catch (e) {
+				// Ein beschädigter Anhang (kann jeder einreichen) soll nicht den ganzen Export verhindern: in der Akte nennen
+				if (isAxiosError(e)) {
+					throw e
+				}
+				nichtLesbar.push(`${a.id}-${a.name}`)
+			}
 		}
+		dateien['akte.json'] = strToU8(JSON.stringify(nichtLesbar.length ? { ...akte, anhaenge_nicht_lesbar: nichtLesbar } : akte, null, 2))
 		speichern(zipSync(dateien), `${f.nummer}.zip`)
 		await senden('post', `/api/faelle/${props.id}/export`)
 		meldungArt.value = 'success'
@@ -897,15 +917,15 @@ watch(() => props.id, () => {
 }
 
 .ms-ampel--gruen {
-	border-color: var(--color-success);
+	border-color: var(--color-element-success, var(--color-success));
 }
 
 .ms-ampel--gelb {
-	border-color: var(--color-warning);
+	border-color: var(--color-element-warning, var(--color-warning));
 }
 
 .ms-ampel--rot {
-	border-color: var(--color-error);
+	border-color: var(--color-element-error, var(--color-error));
 }
 
 .ms-verlauf {
@@ -927,7 +947,7 @@ watch(() => props.id, () => {
 }
 
 .ms-eintrag--von_melder {
-	border-inline-start: 4px solid var(--color-warning);
+	border-inline-start: 4px solid var(--color-element-warning, var(--color-warning));
 }
 
 .ms-eintrag--notiz,
@@ -950,5 +970,11 @@ watch(() => props.id, () => {
 	flex-direction: column;
 	gap: 4px;
 	margin-top: 8px;
+}
+
+.ms-datei input {
+	max-width: 100%;
+	height: auto;
+	overflow: hidden;
 }
 </style>

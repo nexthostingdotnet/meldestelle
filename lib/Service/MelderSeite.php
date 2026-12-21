@@ -61,8 +61,20 @@ class MelderSeite {
 		return $erlaubt[0];
 	}
 
+	/** Tag „JJJJ-MM-TT“ in der Schreibweise der Sprache (Mittag UTC: keine Verschiebung durch die Zeitzone). */
+	public function datum(string $sprache, ?string $tag): string {
+		return $tag === null || $tag === '' ? '' : self::datumText($this->l10n($sprache), $tag);
+	}
+
+	public static function datumText(IL10N $l, string $tag): string {
+		/** @var mixed $t */
+		$t = Tage::gueltig($tag) ? $l->l('date', new \DateTime($tag . ' 12:00:00', new \DateTimeZone('UTC')), ['width' => 'long']) : $tag;
+		return is_string($t) && $t !== '' ? $t : $tag;
+	}
+
 	public function l10n(string $sprache): IL10N {
-		return $this->l10nFactory->get(Application::APP_ID, $sprache);
+		// Gebietsschema wie die Sprache: sonst folgten Datumsangaben der Vorgabe der Instanz
+		return $this->l10nFactory->get(Application::APP_ID, $sprache, $sprache);
 	}
 
 	/**

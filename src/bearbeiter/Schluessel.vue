@@ -342,10 +342,7 @@ async function wechseln(z: Zweck) {
 		for (const e of empfaenger) {
 			nutzerHuellen[e.user_id] = k.versiegeln(s, neu.sk, e.pk)
 		}
-		const fallHuellen: Record<string, string> = {}
-		for (const h of await holen<{ id: number, huelle: string }[]>(`/api/kanal/${z.kanal.id}/fall-huellen`, { zweck: z.zweck })) {
-			fallHuellen[String(h.id)] = k.versiegeln(s, k.oeffnen(s, h.huelle, alt), neu.pk)
-		}
+		const fallHuellen = await schl.huellenUmversiegeln(await holen<{ id: number, huelle: string }[]>(`/api/kanal/${z.kanal.id}/fall-huellen`, { zweck: z.zweck }), alt, neu.pk)
 		const nf = k.schluesselpaar(s)
 		const teile = k.notfallTeilen(s, nf.sk)
 		await confirmPassword()

@@ -291,6 +291,18 @@ describe('Prüfung 3 Nr. 80 und 83: Prüfwerte merken, doppelte Personen, Von-Ha
 		expect(schl.bestaetigtePruefwerte()).toEqual({})
 	})
 
+	it('Schlüsselwechsel: eine kaputte Hülle von der Meldeseite blockiert ihn nicht', async () => {
+		const s = await k.sodium()
+		const alt = k.schluesselpaar(s)
+		const neu = k.schluesselpaar(s)
+		const fremd = k.schluesselpaar(s)
+		const fallSchl = k.neuerSchluessel(s)
+		const kaputt = k.versiegeln(s, k.neuerSchluessel(s), fremd.pk)
+		const h = await schl.huellenUmversiegeln([{ id: 1, huelle: k.versiegeln(s, fallSchl, alt.pk) }, { id: 2, huelle: kaputt }], alt.sk, neu.pk)
+		expect(k.oeffnen(s, h['1']!, neu.sk)).toEqual(fallSchl)
+		expect(h['2']).toBe(kaputt)
+	})
+
 	it('Nr. 83: Von-Hand-Erfassung mit getauschtem Kanalschlüssel wird abgelehnt und gemeldet', async () => {
 		const s = await k.sodium()
 		const kanalPaar = k.schluesselpaar(s)

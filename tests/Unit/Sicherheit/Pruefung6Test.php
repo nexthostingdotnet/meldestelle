@@ -86,7 +86,7 @@ class Pruefung6Test extends SicherheitTestCase {
 		$f->melderAuth = Krypto::ausCode(Krypto::neuerCode())['auth_hash'];
 		$tag = 0;
 		$drossel = $this->createMock(DrosselDienst::class);
-		$drossel->method('erreicht')->willReturn(true);
+		$drossel->method('zaehlen')->willReturn(true);
 		$drossel->expects(self::exactly(3))->method('zaehlenTag')->with('postfach_hinweis', 7, 1, 1)
 			->willReturnCallback(function () use (&$tag): bool {
 				return ++$tag > 1;

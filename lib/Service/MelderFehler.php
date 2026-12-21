@@ -30,7 +30,9 @@ class MelderFehler {
 		}
 		try {
 			if (!$this->drossel->zaehlenTag('melder_fehler', 'alle', 1, 1)) {
-				$this->benachrichtigung->melderFehler((new \ReflectionClass($e))->getShortName());
+				// Nextcloud verpackt PHP-Fehler (TypeError …) in eine nichtssagende Exception: die Ursache nennen
+				$ursache = $e::class === \Exception::class && $e->getPrevious() !== null ? $e->getPrevious() : $e;
+				$this->benachrichtigung->melderFehler((new \ReflectionClass($ursache))->getShortName());
 			}
 		} catch (\Throwable) {
 			// nie die neutrale Fehlerseite gefährden

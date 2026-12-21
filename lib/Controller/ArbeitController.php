@@ -283,6 +283,10 @@ class ArbeitController extends Controller {
 	#[PlusPflicht('berichte')]
 	public function bericht(int $id, int $jahr): JSONResponse {
 		$k = $this->zugriff->kanal($this->uid(), $id, 'bericht');
+		// Der Bericht vergleicht den Anfang des Datums: „2“ zählte sonst alle Jahre mit
+		if ($jahr < 1000 || $jahr > 9999) {
+			throw Fehler::ungueltig('jahr');
+		}
 		return new JSONResponse($this->berichte->jahr($k, $jahr, $this->verborgen($k)));
 	}
 

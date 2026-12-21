@@ -11,7 +11,12 @@
 		:title="t('meldestelle', 'CRA deadline')">
 		{{ kurz(naechste) }}
 	</span>
-	<span v-else class="ms-leise" data-test="nav-status">{{ statusText(fall.status) }}</span>
+	<!-- überschrittene Frist auch als Wort, nicht nur als roter Punkt -->
+	<span v-else-if="fall.ampel?.ampel === 'rot'" class="ms-cra-uhr ms-cra-uhr--rot" data-test="nav-status">{{ t('meldestelle', 'overdue') }}</span>
+	<span v-else
+		class="ms-leise ms-kurz"
+		:title="statusText(fall.status)"
+		data-test="nav-status">{{ statusText(fall.status) }}</span>
 </template>
 
 <script setup lang="ts">
@@ -47,5 +52,15 @@ function kurz(s: { bis: number | null, zustand: string }): string {
 
 .ms-leise {
 	color: var(--color-text-maxcontrast);
+}
+
+/* Langer Status („Frage an die hinweisgebende Person“) verdrängte sonst die Fallnummer aus der Zeile */
+.ms-kurz {
+	display: inline-block;
+	max-width: 110px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	vertical-align: bottom;
 }
 </style>

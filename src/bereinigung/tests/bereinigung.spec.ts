@@ -73,6 +73,40 @@ describe('Bereinigung im Browser', () => {
 		expect(neu.getTitle() ?? '').toBe('')
 	})
 
+	it('JPEG: angehängte Bilder (MPF) und Aufnahmedaten nach dem Bildende fallen weg', async () => {
+		const bild = jpegMitExif(1)
+		const e = await bereinigen(new Uint8Array([...bild, ...bild, ...bytes('Image_UTC_Data1797886737195')]))
+		expect(e.status).toBe('bereinigt')
+		expect(text(e.daten)).not.toContain('GPS-Breite')
+		expect(text(e.daten)).not.toContain('UTC_Data')
+		expect([...e.daten.slice(-2)]).toEqual([0xFF, 0xD9])
+	})
+
+	it('DOCX/XLSX: eingebettete Fotos ohne EXIF, Konten, Pfade und Zeiten entfernt', async () => {
+		const d = zipSync({
+			'[Content_Types].xml': strToU8('<Types/>'),
+			'word/media/image1.jpeg': jpegMitExif(1),
+			'word/people.xml': strToU8('<w15:person w15:author="Max Muster"><w15:presenceInfo w15:providerId="AD" w15:userId="max@firma.de"/></w15:person>'),
+			'word/_rels/settings.xml.rels': strToU8('<Relationship Id="rId1" Type="http://x/attachedTemplate" Target="file:///C:/Users/max/V.dotm"/>'),
+			'xl/workbook.xml': strToU8('<x15ac:absPath url="C:\\Users\\max\\" xmlns:x15ac="x"/>'),
+			'xl/persons/person.xml': strToU8('<person displayName="Max Muster" userId="max@firma.de" providerId="AD"/>'),
+		})
+		const e = await bereinigen(d)
+		expect(e.status).toBe('teilweise')
+		const alles = Object.values(unzipSync(e.daten)).map((v) => text(v)).join('')
+		for (const spur of ['GPS-Breite', 'Muster', 'max@firma', 'Users']) {
+			expect(alles).not.toContain(spur)
+		}
+		// DOS-Datum des ersten Eintrags: 1.1.1980
+		expect(e.daten[12]! | (e.daten[13]! << 8)).toBe((0 << 9) | (1 << 5) | 1)
+	})
+
+	it('gewöhnliches ZIP gilt nicht als bereinigtes Office-Dokument', async () => {
+		const d = zipSync({ 'foto.jpg': jpegMitExif(1) })
+		expect(typ(d)).toBe('zip')
+		expect((await bereinigen(d)).status).toBe('nicht_bereinigt')
+	})
+
 	it('kaputte Datei bleibt unverändert und wird ehrlich markiert', async () => {
 		const d = new Uint8Array([0xFF, 0xD8, 0xFF, 0x00, 0x01])
 		const e = await bereinigen(d)

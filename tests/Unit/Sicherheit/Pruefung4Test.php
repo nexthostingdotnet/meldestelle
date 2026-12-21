@@ -75,7 +75,8 @@ class Pruefung4Test extends SicherheitTestCase {
 		$k->einstellungen['verzoegerung'] = false;
 		$b->nachrichtVomMelder($k, $f);
 		$b->frist(['bert', 'anna'], $f, 'rueckmeldung', 3);
-		self::assertSame(['anna'], $this->gesendet, 'Frist nur an anna, Nachricht an niemanden');
+		// seit 0.12.2: Darf die zuständige Person den Fall nicht sehen, geht die Nachricht an die anderen statt an niemanden
+		self::assertEqualsCanonicalizing(['anna', 'carl', 'anna'], $this->gesendet, 'Nachricht an anna und carl, Frist nur an anna, bert nie');
 	}
 
 	/** @return array{INotification, Hinweise} */

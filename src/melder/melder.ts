@@ -7,7 +7,7 @@
  * weiter (Server verschlüsselt sofort im Arbeitsspeicher).
  */
 import './melder.css'
-import { bereinigen } from '../bereinigung/bereinigung.ts'
+import { bereinigen, type Ergebnis } from '../bereinigung/bereinigung.ts'
 import * as k from '../krypto/krypto.ts'
 
 document.documentElement.classList.add('ms-js')
@@ -15,6 +15,10 @@ document.documentElement.classList.add('ms-js')
 const formular = document.querySelector<HTMLFormElement>('#ms-formular')
 if (formular !== null) {
 	einrichten(formular)
+}
+const antwort = document.querySelector<HTMLFormElement>('#ms-antwort')
+if (antwort !== null) {
+	antwortEinrichten(antwort)
 }
 
 function text(name: string): string {
@@ -32,6 +36,138 @@ function feld(f: HTMLFormElement, name: string): string {
 	return e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement || e instanceof HTMLSelectElement ? e.value : ''
 }
 
+type Melden = (t: string, fehler?: boolean) => void
+/** Ausgewählter Anhang: wird sofort bereinigt, damit die Person das Ergebnis sieht, bevor sie sendet. */
+interface Anhang { name: string, groesse: number, ergebnis: Ergebnis | null }
+
+/** Statuszeile unter dem Formular */
+function meldenAn(): Melden {
+	const status = document.querySelector<HTMLElement>('#ms-status')
+	return (t, fehler = false) => {
+		if (status !== null) {
+			status.textContent = t
+			status.classList.toggle('ms-status--fehler', fehler)
+		}
+	}
+}
+
+/** Was aus dem Anhang entfernt wurde. „Nicht bereinigt“ (z. B. HEIC, Video) muss die Person vor dem Senden sehen. */
+function bereinigtText(e: Ergebnis): string {
+	return ({ bereinigt: text('bereinigt'), teilweise: text('teilweise'), nicht_bereinigt: text('nichtBereinigt'), nicht_noetig: text('text') })[e.status]
+}
+
+/**
+ * Dateiauswahl mit Liste: mehrfach auswählen, entfernen, Grenzen, versteckte Daten im Browser entfernen.
+ * Rückgabe wartet, bis alle Dateien bereinigt sind.
+ */
+function anhaengeVerwalten(f: HTMLFormElement, melden: Melden): () => Promise<Ergebnis[]> {
+	const eingabe = f.querySelector<HTMLInputElement>('#ms-anhang')
+	const liste = document.querySelector<HTMLUListElement>('#ms-anhang-liste')
+	const maxMb = Number(f.dataset.maxMb ?? '10')
+	const anzahl = Number(f.dataset.anzahl ?? '5')
+	const summeMb = Number(f.dataset.summeMb ?? '100')
+	let dateien: Anhang[] = []
+	let laeuft: Promise<void> = Promise.resolve()
+
+	const zeichnen = () => {
+		liste?.replaceChildren(...dateien.map((d) => {
+			const li = document.createElement('li')
+			li.append(`${d.name} (${Math.ceil(d.groesse / 1024)} KB) `)
+			if (d.ergebnis !== null) {
+				const st = document.createElement('span')
+				st.className = d.ergebnis.status === 'nicht_bereinigt' ? 'ms-anhang__warnung' : 'ms-klein'
+				st.textContent = `– ${bereinigtText(d.ergebnis)} `
+				li.append(st)
+			}
+			const b = document.createElement('button')
+			b.type = 'button'
+			b.className = 'ms-knopf ms-knopf--klein'
+			b.textContent = text('entfernen')
+			b.setAttribute('aria-label', `${text('entfernen')}: ${d.name}`)
+			b.addEventListener('click', () => {
+				dateien = dateien.filter((x) => x !== d)
+				melden('')
+				zeichnen()
+				eingabe?.focus()
+			})
+			li.append(b)
+			return li
+		}))
+	}
+
+	eingabe?.addEventListener('change', () => {
+		const neu = Array.from(eingabe.files ?? [])
+		eingabe.value = ''
+		const vorher = dateien.reduce((s, d) => s + d.groesse, 0)
+		let fehler = ''
+		let passt = neu.filter((d) => d.size <= maxMb * 1048576)
+		if (passt.length < neu.length) {
+			fehler = text('zuGross')
+		}
+		if (dateien.length + passt.length > anzahl) {
+			passt = passt.slice(0, Math.max(0, anzahl - dateien.length))
+			fehler = text('zuViele')
+		}
+		// Summe je Meldung (Server prüft ebenso): neu gewählte Dateien wieder herausnehmen
+		if (vorher + passt.reduce((s, d) => s + d.size, 0) > summeMb * 1048576) {
+			passt = []
+			fehler = text('summe')
+		}
+		melden(fehler, fehler !== '')
+		const eintraege = passt.map((d): [File, Anhang] => [d, { name: d.name, groesse: d.size, ergebnis: null }])
+		dateien = dateien.concat(eintraege.map(([, a]) => a))
+		zeichnen()
+		laeuft = laeuft.then(async () => {
+			for (const [datei, a] of eintraege) {
+				if (!dateien.includes(a)) {
+					continue
+				}
+				try {
+					a.ergebnis = await bereinigen(new Uint8Array(await datei.arrayBuffer()))
+				} catch {
+					// Datei nicht (mehr) lesbar: lieber sichtbar weglassen als ohne den Beleg senden
+					dateien = dateien.filter((x) => x !== a)
+					melden(text('anhang') || text('fehler'), true)
+				}
+				zeichnen()
+			}
+		})
+	})
+
+	return async () => {
+		await laeuft
+		return dateien.flatMap((d) => d.ergebnis === null ? [] : [d.ergebnis])
+	}
+}
+
+/**
+ * Antwort im Postfach: normales Formular, der Server verschlüsselt. Mit JavaScript werden die Anhänge vorher im
+ * Browser bereinigt – der Server kann das bei PDF nicht. Dateinamen gehen dabei verloren (sie verraten oft den Namen).
+ */
+function antwortEinrichten(f: HTMLFormElement): void {
+	const melden = meldenAn()
+	const anhaenge = anhaengeVerwalten(f, melden)
+	const eingabe = f.querySelector<HTMLInputElement>('#ms-anhang')
+	let fertig = false
+	f.addEventListener('submit', async (e) => {
+		if (fertig || eingabe === null) {
+			return
+		}
+		e.preventDefault()
+		const knopf = f.querySelector<HTMLButtonElement>('button[type="submit"]')
+		if (knopf !== null) {
+			knopf.disabled = true
+		}
+		const dt = new DataTransfer()
+		for (const [i, b] of (await anhaenge()).entries()) {
+			dt.items.add(new File([b.daten as BlobPart], `Anhang-${i + 1}.${b.endung}`, { type: 'application/octet-stream' }))
+		}
+		eingabe.files = dt.files
+		fertig = true
+		f.submit()
+	})
+}
+
 function einrichten(f: HTMLFormElement): void {
 	const nameBlock = document.querySelector<HTMLElement>('#ms-name')
 	const anonymUmschalten = () => {
@@ -42,63 +178,18 @@ function einrichten(f: HTMLFormElement): void {
 	f.querySelectorAll<HTMLInputElement>('input[name="anonym"]').forEach((r) => r.addEventListener('change', anonymUmschalten))
 	anonymUmschalten()
 
-	const eingabe = f.querySelector<HTMLInputElement>('#ms-anhang')
-	const liste = document.querySelector<HTMLUListElement>('#ms-anhang-liste')
-	let dateien: File[] = []
-	const maxMb = Number(f.dataset.maxMb ?? '10')
-	const anzahl = Number(f.dataset.anzahl ?? '5')
-	const summeMb = Number(f.dataset.summeMb ?? '100')
-	const status = document.querySelector<HTMLElement>('#ms-status')
-	const melden = (t: string, fehler = false) => {
-		if (status !== null) {
-			status.textContent = t
-			status.classList.toggle('ms-status--fehler', fehler)
-		}
-	}
-	const zeichnen = () => {
-		if (liste === null) {
-			return
-		}
-		liste.replaceChildren(...dateien.map((d, i) => {
-			const li = document.createElement('li')
-			li.textContent = `${d.name} (${Math.ceil(d.size / 1024)} KB) `
-			const b = document.createElement('button')
-			b.type = 'button'
-			b.className = 'ms-knopf ms-knopf--klein'
-			b.textContent = text('entfernen')
-			b.setAttribute('aria-label', `${text('entfernen')}: ${d.name}`)
-			b.addEventListener('click', () => {
-				dateien.splice(i, 1)
-				zeichnen()
-				eingabe?.focus()
-			})
-			li.append(b)
-			return li
-		}))
-	}
-	eingabe?.addEventListener('change', () => {
-		const neu = Array.from(eingabe.files ?? [])
-		dateien = dateien.concat(neu)
-		eingabe.value = ''
-		if (dateien.length > anzahl) {
-			dateien = dateien.slice(0, anzahl)
-			melden(text('zuViele'), true)
-		} else if (dateien.some((d) => d.size > maxMb * 1048576)) {
-			dateien = dateien.filter((d) => d.size <= maxMb * 1048576)
-			melden(text('zuGross'), true)
-		} else if (dateien.reduce((s, d) => s + d.size, 0) > summeMb * 1048576) {
-			// Summe je Meldung (Server prüft ebenso): neu gewählte Dateien wieder herausnehmen
-			dateien = dateien.slice(0, dateien.length - neu.length)
-			melden(text('zuGross'), true)
-		} else {
-			melden('')
-		}
-		zeichnen()
-	})
+	const melden = meldenAn()
+	const anhaenge = anhaengeVerwalten(f, melden)
 
 	f.addEventListener('submit', async (e) => {
 		e.preventDefault()
 		if (!f.reportValidity()) {
+			return
+		}
+		// nur Leerzeichen: Der Server sieht den verschlüsselten Text nicht und könnte es nicht ablehnen
+		if (feld(f, 'beschreibung').trim() === '') {
+			melden(text('beschreibung'), true)
+			f.querySelector<HTMLElement>('#ms-beschreibung')?.focus()
 			return
 		}
 		const knopf = f.querySelector<HTMLButtonElement>('#ms-senden')
@@ -106,10 +197,28 @@ function einrichten(f: HTMLFormElement): void {
 			knopf.disabled = true
 		}
 		try {
-			await senden(f, dateien, melden)
+			const dateien = await anhaenge()
+			try {
+				await senden(f, dateien, melden)
+			} catch (err) {
+				// Die Stelle hat inzwischen den Schlüssel gewechselt: neue Schlüssel stehen am Formular, einmal neu versiegeln
+				if (!(err instanceof Error) || err.message !== 'schluessel') {
+					throw err
+				}
+				await senden(f, dateien, melden)
+			}
 		} catch (err) {
 			const grund = err instanceof Error ? err.message : ''
-			melden(grund === 'drossel' ? text('drossel') : grund === 'marke' ? text('marke') : grund === 'anhang_tag' ? text('anhangTag') : text('fehler'), true)
+			const bekannt: Record<string, string> = {
+				drossel: text('drossel'),
+				marke: text('marke'),
+				anhang_tag: text('anhangTag'),
+				anhang_groesse: text('zuGross'),
+				anhang_summe: text('summe'),
+				anhang_anzahl: text('zuViele'),
+				mail: text('mail'),
+			}
+			melden(bekannt[grund] || text('fehler'), true)
 			if (knopf !== null) {
 				knopf.disabled = false
 			}
@@ -117,7 +226,7 @@ function einrichten(f: HTMLFormElement): void {
 	})
 }
 
-async function senden(f: HTMLFormElement, dateien: File[], melden: (t: string, fehler?: boolean) => void): Promise<void> {
+async function senden(f: HTMLFormElement, dateien: Ergebnis[], melden: Melden): Promise<void> {
 	melden(text('verschluesseln'))
 	const s = await k.sodium()
 	const ausweich = feld(f, 'ausweich') === '1'
@@ -165,9 +274,9 @@ async function senden(f: HTMLFormElement, dateien: File[], melden: (t: string, f
 	daten.append('gespraech', feld(f, 'gespraech') === '1' ? '1' : '0')
 	daten.append('mail', feld(f, 'mail'))
 
-	for (const [i, d] of dateien.entries()) {
-		melden(text('bereinigen').replace('%s', d.name))
-		const b = await bereinigen(new Uint8Array(await d.arrayBuffer()))
+	daten.append('pk', pkText)
+
+	for (const [i, b] of dateien.entries()) {
 		const c = k.dateiVerschluesseln(s, b.daten, fallSchl)
 		daten.append('anhang[]', new Blob([c as BlobPart], { type: 'application/octet-stream' }), `a${i}.bin`)
 		daten.append('anhang_meta[]', k.jsonVerschluesseln(s, { v: 1, name: `Anhang-${i + 1}.${b.endung}`, typ: b.typ, status: b.status }, fallSchl))
@@ -184,14 +293,18 @@ async function senden(f: HTMLFormElement, dateien: File[], melden: (t: string, f
 		headers: { Accept: 'application/json' },
 		referrerPolicy: 'no-referrer',
 	})
-	const json = await antwort.json().catch(() => ({})) as { nummer?: string, eingang?: string, rueckmeldung?: string, fehler?: string }
+	const json = await antwort.json().catch(() => ({})) as { nummer?: string, eingang?: string, rueckmeldung?: string, fehler?: string, pk?: string, pk_ausweich?: string }
+	if (json.fehler === 'schluessel' && typeof json.pk === 'string') {
+		f.dataset.pk = json.pk
+		f.dataset.pkAw = json.pk_ausweich ?? ''
+	}
 	if (!antwort.ok || typeof json.nummer !== 'string') {
 		throw new Error(json.fehler ?? 'fehler')
 	}
-	danke(json.nummer, k.gruppiert(code), json.eingang ?? '', json.rueckmeldung ?? '')
+	danke(json.nummer, k.gruppiert(code), json.eingang ?? '', json.rueckmeldung ?? '', dateien.some((d) => d.status === 'nicht_bereinigt'))
 }
 
-function danke(nummer: string, code: string, eingang: string, rueckmeldung: string): void {
+function danke(nummer: string, code: string, eingang: string, rueckmeldung: string, nichtBereinigt: boolean): void {
 	const vorlage = document.querySelector<HTMLTemplateElement>('#ms-danke')
 	const inhalt = document.querySelector<HTMLElement>('#inhalt')
 	if (vorlage === null || inhalt === null) {
@@ -203,6 +316,10 @@ function danke(nummer: string, code: string, eingang: string, rueckmeldung: stri
 	setzen('code', code)
 	setzen('eingang', eingang)
 	setzen('rueckmeldung', rueckmeldung)
+	const warnung = kopie.querySelector<HTMLElement>('#ms-danke-nicht-bereinigt')
+	if (warnung !== null) {
+		warnung.hidden = !nichtBereinigt
+	}
 	inhalt.replaceChildren(kopie)
 	const inhaltText = `${nummer}\n${code}\n`
 	inhalt.querySelector('[data-aktion="kopieren"]')?.addEventListener('click', () => {

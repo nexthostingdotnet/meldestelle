@@ -358,6 +358,7 @@ class FundeTest extends TestCase {
 	private function eingang(Kanal $k): MeldungDienst {
 		$kanaele = $this->createMock(KanalRepo::class);
 		$kanaele->method('rollenVonKanal')->willReturn([]);
+		$kanaele->method('genGesperrt')->willReturn($k->gen);
 		$this->teile[KanalRepo::class] = $kanaele;
 		$faelle = $this->createMock(FallRepo::class);
 		$faelle->method('nummerFrei')->willReturn(true);
@@ -609,6 +610,7 @@ class FundeTest extends TestCase {
 		$faelle->method('huellen')->willReturn([['empf_typ' => 'melder', 'art' => 'dialog', 'huelle' => Krypto::versiegeln($dialog, $m['pk'])]]);
 		$faelle->method('anhaenge')->willReturn([]);
 		$faelle->method('anhangAnlegen')->willReturn(12);
+		$faelle->method('transaktion')->willReturnCallback(fn (callable $tun): mixed => $tun());
 		$faelle->expects(self::once())->method('speichern')->with(self::callback(fn (Fall $x) => $x->updatedAt === self::JETZT - self::JETZT % 3600));
 		$this->teile[FallRepo::class] = $faelle;
 		$speicher = $this->createMock(AnhangSpeicher::class);
